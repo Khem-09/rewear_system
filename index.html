@@ -146,11 +146,11 @@
     </div>
   </div>
 
-  <!-- 2. Reserve Item Modal (Anti-No-Show Flow) -->
+  <!-- 2. Reserve Item Modal (Smart Schedule Matching & Clean Buyer Checkout) -->
   <div class="modal fade" id="reserveModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content border-0 rounded-4">
-        <div class="modal-header border-0 px-4 pt-4 pb-2">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 rounded-4 overflow-hidden">
+        <div class="modal-header border-0 px-4 pt-4 pb-2" style="background:var(--rw-cream);">
           <div>
             <span class="rw-eyebrow">SAFE CAMPUS HANDOFF</span>
             <h5 class="modal-title fw-bold" style="color:var(--rw-plum);">Reserve Item for Campus Meetup</h5>
@@ -158,30 +158,42 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <form id="reserveForm" onsubmit="submitReservation(event)">
-          <div class="modal-body px-4 py-2">
+          <div class="modal-body px-4 py-3">
             <input type="hidden" id="resListingId" />
-            <div class="d-flex align-items-center gap-3 p-3 rounded-4 mb-3" style="background:var(--rw-cream);" id="resItemSummary"></div>
+            <input type="hidden" id="resAgreedPrice" />
+            <input type="hidden" id="resDate" />
+            <input type="hidden" id="resTime" />
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 rounded-4 mb-3" style="background:var(--rw-cream);" id="resItemSummary"></div>
 
             <div class="mb-3">
               <label class="rw-form-label">Approved WMSU Campus Handoff Point *</label>
               <select class="form-select rw-select" id="resHandoffPoint" required></select>
             </div>
-            <div class="row g-2 mb-3">
-              <div class="col-6">
-                <label class="rw-form-label">Meetup Date *</label>
-                <input type="date" class="form-control rw-input" id="resDate" required />
+
+            <div class="mb-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <label class="rw-form-label mb-0">Select Campus Meetup Window *</label>
+                <span class="small text-muted" style="font-size:0.74rem;" id="resOverlapSummary"></span>
               </div>
-              <div class="col-6">
-                <label class="rw-form-label">Meetup Time *</label>
-                <select class="form-select rw-select" id="resTime" required>
-                  <option value="9:30 AM">9:30 AM</option>
-                  <option value="11:00 AM">11:00 AM</option>
-                  <option value="1:30 PM" selected>1:30 PM</option>
-                  <option value="3:00 PM">3:00 PM</option>
-                  <option value="4:30 PM">4:30 PM</option>
-                </select>
+              <div id="resScheduleSlotsBox" class="res-slots-grid mb-2"></div>
+
+              <!-- Optional Manual / Fallback Date & Time Adjustment -->
+              <div class="mt-2">
+                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" style="color:var(--rw-plum);font-size:0.76rem;" onclick="toggleManualReserveTime()">
+                  <i class="bi bi-calendar-plus me-1"></i>Pick a specific calendar date or custom time instead
+                </button>
+                <div class="row g-2 mt-1 d-none" id="resManualTimeRow">
+                  <div class="col-sm-6">
+                    <input type="date" class="form-control rw-input form-control-sm" id="resManualDateInput" onchange="applyManualReserveTime()" />
+                  </div>
+                  <div class="col-sm-6">
+                    <input type="text" class="form-control rw-input form-control-sm" id="resManualTimeInput" placeholder="e.g., 1:30 PM – 2:30 PM" oninput="applyManualReserveTime()" />
+                  </div>
+                </div>
               </div>
             </div>
+
             <div class="mb-3">
               <label class="rw-form-label">Payment Method at Handoff *</label>
               <select class="form-select rw-select" id="resPayment" required>
@@ -259,26 +271,33 @@
     </div>
   </div>
 
-  <!-- 6. Quick Message Seller Modal -->
+  <!-- 6. Buyer Negotiation & Proposal Chat Modal (Price, Handoff Spot & Meetup Time) -->
   <div class="modal fade" id="chatModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content border-0 rounded-4">
-        <div class="modal-header border-0 px-4 pt-4 pb-2">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 rounded-4 overflow-hidden">
+        <div class="modal-header border-0 px-4 pt-3 pb-2" style="background:var(--rw-cream);">
           <div>
-            <h6 class="modal-title fw-bold mb-0" id="chatModalTitle" style="color:var(--rw-plum);">Message Seller</h6>
+            <span class="rw-eyebrow">CAMPUS PEER NEGOTIATION</span>
+            <h6 class="modal-title fw-bold mb-0 mt-1" id="chatModalTitle" style="color:var(--rw-plum);">Negotiate with Seller</h6>
             <small class="text-muted" id="chatModalSubtitle"></small>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
-        <div class="modal-body px-4 py-2">
-          <div class="chat-thread mb-3" id="chatThreadBox"></div>
+        <div class="modal-body px-4 py-3">
+          <div class="chat-thread mb-3" id="chatThreadBox" style="max-height:340px;"></div>
+
+          <!-- Buyer Structured Proposal Picker Bar -->
+          <div id="buyerProposalPickerBar" class="mb-2"></div>
+
+          <!-- Dynamic Inline Proposal Drawer (Price / Handoff Spot / Meetup Time) -->
+          <div id="buyerProposalDrawer" class="mb-2"></div>
+
           <div class="d-flex flex-wrap gap-1 mb-2">
-            <button type="button" class="btn btn-sm btn-rw-soft py-1 px-2" style="font-size:0.74rem;" onclick="sendQuickChat('Is this still available for campus meetup?')">Still available?</button>
-            <button type="button" class="btn btn-sm btn-rw-soft py-1 px-2" style="font-size:0.74rem;" onclick="sendQuickChat('Can we meet at the WMSU Library Lobby?')">Meet at Library?</button>
-            <button type="button" class="btn btn-sm btn-rw-soft py-1 px-2" style="font-size:0.74rem;" onclick="sendQuickChat('Could you confirm the exact length measurement?')">Confirm sizing?</button>
+            <button type="button" class="btn btn-sm btn-rw-soft py-1 px-2" style="font-size:0.74rem;" onclick="sendQuickChat('Hi! Is this still available for campus meetup?')">Still available?</button>
+            <button type="button" class="btn btn-sm btn-rw-soft py-1 px-2" style="font-size:0.74rem;" onclick="sendQuickChat('Could you confirm the exact fit and measurements?')">Confirm sizing?</button>
           </div>
           <form class="d-flex gap-2" onsubmit="sendChatInput(event)">
-            <input type="text" class="form-control rw-input" id="chatMessageInput" placeholder="Write a message..." required />
+            <input type="text" class="form-control rw-input" id="chatMessageInput" placeholder="Write a message to seller..." required />
             <button type="submit" class="btn btn-rw-primary px-3"><i class="bi bi-send"></i></button>
           </form>
         </div>
@@ -383,6 +402,282 @@
           <div class="modal-footer border-0 px-4 pb-4">
             <button type="button" class="btn btn-rw-outline" onclick="switchRole('student')" data-bs-dismiss="modal">Use Verified Demo Student</button>
             <button type="submit" class="btn btn-rw-primary">Submit for Approval</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Seller Cancel Order Modal (4-Hour Window & 2-Strike Policy) -->
+  <div class="modal fade" id="cancelOrderModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 overflow-hidden">
+        <div class="modal-header border-0 px-4 pt-4 pb-2" style="background:var(--rw-cream);">
+          <div>
+            <span class="rw-eyebrow" style="color:#9B3B2E;">ORDER CANCELLATION</span>
+            <h5 class="modal-title fw-bold mt-1" style="color:var(--rw-plum);">Cancel Campus Handoff Order</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form onsubmit="submitSellerCancelOrder(event)">
+          <div class="modal-body px-4 py-3">
+            <input type="hidden" id="cancelOrderResId" />
+            <div class="p-3 rounded-4 mb-3 small" style="background:var(--rw-cream);" id="cancelOrderSummary"></div>
+
+            <label class="rw-form-label">Select Cancellation Reason *</label>
+            <div class="d-flex flex-column gap-2 mb-3">
+              <label class="rw-radio-card">
+                <input type="radio" name="cancelReason" value="Buyer No-Show" class="form-check-input mt-0 me-2" checked onchange="updateCancelStrikeNotice()" />
+                <div>
+                  <div class="fw-bold small" style="color:var(--rw-ink);">Buyer No-Show</div>
+                  <div class="text-muted" style="font-size:0.76rem;">Buyer did not arrive at the agreed WMSU campus handoff point.</div>
+                </div>
+              </label>
+              <label class="rw-radio-card">
+                <input type="radio" name="cancelReason" value="Seller Conflict" class="form-check-input mt-0 me-2" onchange="updateCancelStrikeNotice()" />
+                <div>
+                  <div class="fw-bold small" style="color:var(--rw-ink);">Seller Conflict</div>
+                  <div class="text-muted" style="font-size:0.76rem;">Unable to make the scheduled meetup or item is no longer available.</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="p-3 rounded-4 small mb-3" style="background:#FFF3E0; border:1px solid #F2D2A9;" id="cancelStrikeNotice"></div>
+
+            <div class="small text-muted">
+              <i class="bi bi-arrow-repeat me-1"></i>Cancelling this order will automatically return the listing to <strong>Active</strong> status on <strong>Browse</strong> and <strong>My Listings</strong>.
+            </div>
+          </div>
+          <div class="modal-footer border-0 px-4 pb-4">
+            <button type="button" class="btn btn-rw-outline" data-bs-dismiss="modal">Keep Order</button>
+            <button type="submit" class="btn btn-danger rounded-pill px-4 fw-semibold">Confirm Cancellation</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. Convert Listing to Student Council Donation Modal -->
+  <div class="modal fade" id="convertDonationModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 overflow-hidden">
+        <div class="modal-header border-0 px-4 pt-4 pb-2" style="background:#EDF3E9;">
+          <div>
+            <span class="rw-eyebrow" style="color:var(--rw-sage-dark);">WMSU STUDENT COUNCIL DROP-OFF</span>
+            <h5 class="modal-title fw-bold mt-1" style="color:var(--rw-plum);">Convert Listing to Donation</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form onsubmit="confirmConvertToDonation(event)">
+          <div class="modal-body px-4 py-3">
+            <input type="hidden" id="convertDonListingId" />
+            <div class="p-3 rounded-4 mb-3 small" style="background:var(--rw-cream);" id="convertDonSummary"></div>
+            <div class="mb-3">
+              <label class="rw-form-label">WMSU Student Council Drop-Off Drive *</label>
+              <select class="form-select rw-select" id="convertDonDrive" required></select>
+            </div>
+            <div class="mb-3">
+              <label class="rw-form-label">Preferred Campus Booth Drop-Off Slot *</label>
+              <select class="form-select rw-select" id="convertDonSlot" required>
+                <option value="Tomorrow · 9:00 AM – 12:00 PM">Tomorrow · 9:00 AM – 12:00 PM</option>
+                <option value="Tomorrow · 1:00 PM – 4:30 PM" selected>Tomorrow · 1:00 PM – 4:30 PM</option>
+                <option value="This Friday · 1:00 PM – 4:00 PM">This Friday · 1:00 PM – 4:00 PM</option>
+              </select>
+            </div>
+            <div class="p-3 rounded-4 small" style="background:#EDF3E9; color:var(--rw-sage-dark);">
+              <i class="bi bi-heart-fill me-1"></i>This item will be removed from sale (<strong>₱0 payout</strong>), marked <strong>Donated</strong>, and issued a Student Council Drop-Off Slip.
+            </div>
+          </div>
+          <div class="modal-footer border-0 px-4 pb-4">
+            <button type="button" class="btn btn-rw-outline" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-rw-primary">Confirm Donation Pledge</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 13. Quick Mark Reserved Modal (Seller Manual Reservation) -->
+  <div class="modal fade" id="markReservedModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 overflow-hidden">
+        <div class="modal-header border-0 px-4 pt-4 pb-2" style="background:var(--rw-cream);">
+          <div>
+            <span class="rw-eyebrow">CAMPUS HANDOFF</span>
+            <h5 class="modal-title fw-bold mt-1" style="color:var(--rw-plum);">Mark Listing as Reserved</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form onsubmit="submitMarkReserved(event)">
+          <div class="modal-body px-4 py-3">
+            <input type="hidden" id="markResListingId" />
+            <div class="p-3 rounded-4 mb-3 small" style="background:var(--rw-cream);" id="markResSummary"></div>
+            <div class="mb-3">
+              <label class="rw-form-label">Verified WMSU Buyer *</label>
+              <select class="form-select rw-select" id="markResBuyer" required></select>
+            </div>
+            <div class="mb-3">
+              <label class="rw-form-label">Agreed Price (PHP) *</label>
+              <input type="number" class="form-control rw-input" id="markResPrice" min="50" max="5000" required />
+            </div>
+            <div class="mb-3">
+              <label class="rw-form-label">WMSU Handoff Location *</label>
+              <select class="form-select rw-select" id="markResPoint" required></select>
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="rw-form-label">Meetup Day *</label>
+                <input type="text" class="form-control rw-input" id="markResDate" value="Today" required />
+              </div>
+              <div class="col-6">
+                <label class="rw-form-label">Meetup Time *</label>
+                <select class="form-select rw-select" id="markResTime" required>
+                  <option value="11:00 AM">11:00 AM</option>
+                  <option value="1:30 PM">1:30 PM</option>
+                  <option value="3:30 PM" selected>3:30 PM</option>
+                  <option value="4:30 PM">4:30 PM</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-0 px-4 pb-4">
+            <button type="button" class="btn btn-rw-outline" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-rw-primary">Reserve &amp; Create Order</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 14. Delete Listing Confirmation Modal -->
+  <div class="modal fade" id="deleteListingModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 rounded-4 overflow-hidden">
+        <div class="modal-body p-4 text-center">
+          <input type="hidden" id="deleteListingId" />
+          <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-circle" style="width:48px;height:48px;background:#FDECEC;color:#B53A3A;">
+            <i class="bi bi-trash3 fs-5"></i>
+          </div>
+          <h6 class="fw-bold mb-1" style="color:var(--rw-plum);">Delete this listing?</h6>
+          <p class="small text-muted mb-3" id="deleteListingName">This will permanently remove the item from My Listings and Browse.</p>
+          <div class="d-flex gap-2 justify-content-center">
+            <button type="button" class="btn btn-sm btn-rw-outline px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold" onclick="confirmDeleteListing()">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15. Student Council: Mark Donation Distributed Modal -->
+  <div class="modal fade" id="distributeDonationModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 overflow-hidden">
+        <div class="modal-header border-0 px-4 pt-4 pb-2" style="background:var(--rw-sage-soft);">
+          <div>
+            <span class="rw-eyebrow" style="color:var(--rw-sage-dark);">CAMPUS CLOTHING DRIVE · ₱0 FEE</span>
+            <h5 class="modal-title fw-bold mt-1" style="color:var(--rw-plum);">Mark Item Distributed to Students</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form onsubmit="submitCouncilDistribution(event)">
+          <div class="modal-body px-4 py-3">
+            <input type="hidden" id="distDonId" />
+            <div class="p-3 rounded-4 mb-3 small" style="background:var(--rw-cream);" id="distDonSummary"></div>
+            <div class="mb-3">
+              <label class="rw-form-label">Campus Distribution Batch / Program *</label>
+              <select class="form-select rw-select" id="distBatchSelect" required>
+                <option value="WMSU USC Campus Care Free Wardrobe Booth">WMSU USC Campus Care Free Wardrobe Booth</option>
+                <option value="WMSU Dormitory & Scholars Clothing Support">WMSU Dormitory &amp; Scholars Clothing Support</option>
+                <option value="CCS & College Freshmen Starter Closet">CCS &amp; College Freshmen Starter Closet</option>
+                <option value="USC Emergency Student Relief Batch">USC Emergency Student Relief Batch</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="rw-form-label">Council Officer Distribution Note</label>
+              <input type="text" class="form-control rw-input" id="distOfficerNote" placeholder="e.g., Claimed by verified WMSU student at USC booth (₱0 fee)" />
+            </div>
+          </div>
+          <div class="modal-footer border-0 px-4 pb-4">
+            <button type="button" class="btn btn-rw-outline" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-rw-primary"><i class="bi bi-check2-circle me-1"></i>Confirm Distribution</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 16. Student Council: Edit Drive Schedule & Drop-Off Point Modal -->
+  <div class="modal fade" id="editDriveScheduleModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 overflow-hidden">
+        <div class="modal-header border-0 px-4 pt-4 pb-2" style="background:var(--rw-cream);">
+          <div>
+            <span class="rw-eyebrow">CAMPUS DROP-OFF SCHEDULE</span>
+            <h5 class="modal-title fw-bold mt-1" style="color:var(--rw-plum);">Edit Drop-Off Point &amp; Hours</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form onsubmit="submitEditDriveSchedule(event)">
+          <div class="modal-body px-4 py-3">
+            <input type="hidden" id="editDriveId" />
+            <div class="mb-3">
+              <label class="rw-form-label">Drive / Collection Program Title *</label>
+              <input type="text" class="form-control rw-input" id="editDriveTitle" required />
+            </div>
+            <div class="mb-3">
+              <label class="rw-form-label">Campus Drop-Off Point *</label>
+              <select class="form-select rw-select" id="editDriveBooth" required></select>
+            </div>
+            <div class="mb-3">
+              <label class="rw-form-label">Collection Days &amp; Hours *</label>
+              <input type="text" class="form-control rw-input" id="editDriveSchedule" placeholder="e.g., Mon–Fri · 9:00 AM – 4:30 PM" required />
+            </div>
+            <div class="mb-2">
+              <label class="rw-form-label">Accepted Garment Categories *</label>
+              <input type="text" class="form-control rw-input" id="editDriveCategories" required />
+            </div>
+          </div>
+          <div class="modal-footer border-0 px-4 pb-4">
+            <button type="button" class="btn btn-rw-outline" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-rw-primary">Save Schedule</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 17. ReWear Admin: Remove Rule-Breaking Listing Modal -->
+  <div class="modal fade" id="adminRemoveListingModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 overflow-hidden">
+        <div class="modal-header border-0 px-4 pt-4 pb-2" style="background:#FDECEC;">
+          <div>
+            <span class="rw-eyebrow" style="color:#9B3B2E;">MARKETPLACE MODERATION</span>
+            <h5 class="modal-title fw-bold mt-1" style="color:var(--rw-plum);">Remove Non-Compliant Listing</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form onsubmit="confirmAdminRemoveListing(event)">
+          <div class="modal-body px-4 py-3">
+            <input type="hidden" id="adminRemoveListingId" />
+            <div class="p-3 rounded-4 mb-3 small" style="background:var(--rw-cream);" id="adminRemoveListingSummary"></div>
+            <div class="mb-3">
+              <label class="rw-form-label">Moderation Violation Reason *</label>
+              <select class="form-select rw-select" id="adminRemoveReason" required>
+                <option value="Missing or inaccurate flaw disclosure">Missing or inaccurate flaw disclosure</option>
+                <option value="Hygiene & laundering standard violation">Hygiene &amp; laundering standard violation</option>
+                <option value="Missing required exact garment measurements">Missing required exact garment measurements</option>
+                <option value="Prohibited or non-apparel campus item">Prohibited or non-apparel campus item</option>
+              </select>
+            </div>
+            <div class="small text-muted">
+              <i class="bi bi-shield-exclamation me-1"></i>Removing this listing immediately delists it from Browse, cancels any active pending offers, and logs the action in the Moderation Log.
+            </div>
+          </div>
+          <div class="modal-footer border-0 px-4 pb-4">
+            <button type="button" class="btn btn-rw-outline" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger rounded-pill px-4 fw-semibold">Remove Post</button>
           </div>
         </form>
       </div>

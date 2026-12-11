@@ -11,6 +11,21 @@ const REWEAR_CONFIG = {
     "WMSU Student Council Booth",
     "Campus Covered Court Entrance"
   ],
+  campusDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  campusDayLabels: {
+    Mon: "Monday",
+    Tue: "Tuesday",
+    Wed: "Wednesday",
+    Thu: "Thursday",
+    Fri: "Friday",
+    Sat: "Saturday"
+  },
+  campusSchedulePresets: [
+    "Morning Break (9:00 AM – 11:30 AM)",
+    "Lunch Break (12:00 PM – 1:30 PM)",
+    "Afternoon Vacant (2:00 PM – 4:00 PM)",
+    "After Class (4:00 PM – 6:00 PM)"
+  ],
   wmsuColleges: [
     "College of Computing Studies (CCS)",
     "College of Liberal Arts (CLA)",
@@ -134,7 +149,15 @@ function getInitialSeedState() {
         ratingCount: 6,
         handoffRate: 100,
         strikes: 0,
-        wishlist: ["itm-1", "itm-3"]
+        wishlist: ["itm-1", "itm-3"],
+        campusSchedule: {
+          Mon: ["Lunch Break (12:00 PM – 1:30 PM)", "Afternoon Vacant (2:00 PM – 4:00 PM)"],
+          Tue: ["Morning Break (9:00 AM – 11:30 AM)", "After Class (4:00 PM – 6:00 PM)"],
+          Wed: ["Lunch Break (12:00 PM – 1:30 PM)"],
+          Thu: ["Morning Break (9:00 AM – 11:30 AM)", "Afternoon Vacant (2:00 PM – 4:00 PM)"],
+          Fri: ["Afternoon Vacant (2:00 PM – 4:00 PM)", "After Class (4:00 PM – 6:00 PM)"],
+          Sat: []
+        }
       },
       "u-mia": {
         id: "u-mia",
@@ -148,7 +171,15 @@ function getInitialSeedState() {
         ratingCount: 11,
         handoffRate: 100,
         strikes: 0,
-        wishlist: []
+        wishlist: [],
+        campusSchedule: {
+          Mon: ["Morning Break (9:00 AM – 11:30 AM)", "Afternoon Vacant (2:00 PM – 4:00 PM)"],
+          Tue: ["Lunch Break (12:00 PM – 1:30 PM)"],
+          Wed: ["Afternoon Vacant (2:00 PM – 4:00 PM)"],
+          Thu: ["Morning Break (9:00 AM – 11:30 AM)"],
+          Fri: ["Lunch Break (12:00 PM – 1:30 PM)"],
+          Sat: ["Morning Break (9:00 AM – 11:30 AM)"]
+        }
       },
       "u-carlo": {
         id: "u-carlo",
@@ -162,7 +193,15 @@ function getInitialSeedState() {
         ratingCount: 8,
         handoffRate: 96,
         strikes: 0,
-        wishlist: []
+        wishlist: [],
+        campusSchedule: {
+          Mon: ["After Class (4:00 PM – 6:00 PM)"],
+          Tue: ["After Class (4:00 PM – 6:00 PM)"],
+          Wed: ["Morning Break (9:00 AM – 11:30 AM)"],
+          Thu: ["Lunch Break (12:00 PM – 1:30 PM)"],
+          Fri: ["Afternoon Vacant (2:00 PM – 4:00 PM)"],
+          Sat: []
+        }
       },
       "u-hannah": {
         id: "u-hannah",
@@ -176,7 +215,37 @@ function getInitialSeedState() {
         ratingCount: 5,
         handoffRate: 100,
         strikes: 0,
-        wishlist: []
+        wishlist: [],
+        campusSchedule: {
+          Mon: ["Lunch Break (12:00 PM – 1:30 PM)"],
+          Tue: ["Afternoon Vacant (2:00 PM – 4:00 PM)"],
+          Wed: ["After Class (4:00 PM – 6:00 PM)"],
+          Thu: ["After Class (4:00 PM – 6:00 PM)"],
+          Fri: ["After Class (4:00 PM – 6:00 PM)"],
+          Sat: []
+        }
+      },
+      "u-mika": {
+        id: "u-mika",
+        name: "Mika Dela Cruz",
+        initials: "M",
+        email: "mika.delacruz@wmsu.edu.ph",
+        studentId: "2023-03481",
+        college: "College of Liberal Arts (CLA)",
+        verified: true,
+        rating: 4.9,
+        ratingCount: 14,
+        handoffRate: 98,
+        strikes: 0,
+        wishlist: [],
+        campusSchedule: {
+          Mon: ["Afternoon Vacant (2:00 PM – 4:00 PM)", "After Class (4:00 PM – 6:00 PM)"],
+          Tue: ["Morning Break (9:00 AM – 11:30 AM)"],
+          Wed: ["Lunch Break (12:00 PM – 1:30 PM)"],
+          Thu: ["Afternoon Vacant (2:00 PM – 4:00 PM)"],
+          Fri: ["After Class (4:00 PM – 6:00 PM)"],
+          Sat: []
+        }
       }
     },
 
@@ -279,7 +348,7 @@ function getInitialSeedState() {
         measurements: { Chest: "39 in (99 cm)", Length: "27 in (69 cm)", Shoulder: "17 in" },
         hygiene: ["Freshly washed & sanitized", "No stains or tears", "Smoke-free & pet-free storage", "Flaws honestly disclosed"],
         pickupPoints: ["WMSU Main Gate (Normal Rd.)", "CCS Building Ground Lobby"],
-        sellerId: "u-zhia",
+        sellerId: "u-mia",
         status: "Available",
         createdAt: "2026-12-07",
         images: [
@@ -299,8 +368,8 @@ function getInitialSeedState() {
         measurements: { Waist: "28 in (71 cm)", Hips: "38 in (96 cm)", Length: "21 in (53 cm)" },
         hygiene: ["Freshly washed & sanitized", "No stains or tears", "Smoke-free & pet-free storage", "Flaws honestly disclosed"],
         pickupPoints: ["University Library Lobby", "WMSU Student Council Booth"],
-        sellerId: "u-zhia",
-        status: "Reserved",
+        sellerId: "u-hannah",
+        status: "Available",
         createdAt: "2026-12-06",
         images: [
           makeGarmentSvg("skirt", "#C8A8A8", "#EFE6EE", "#B59CB0", "FRONT VIEW")
@@ -365,28 +434,192 @@ function getInitialSeedState() {
         images: [
           makeGarmentSvg("hoodie", "#FCDAB7", "#F6EFE6", "#E2D5C5", "FRONT VIEW")
         ]
+      },
+      {
+        id: "itm-10",
+        title: "Relaxed linen blouse",
+        category: "Tops & shirts",
+        size: "M",
+        color: "Sage green",
+        condition: "Very good",
+        price: 280,
+        description: "Lightweight linen with a relaxed fit and button front. Easy to pair with denim or tailored trousers for WMSU classes.",
+        flaws: "None — clean and intact.",
+        measurements: { "Chest/Bust": "38 in", Length: "23 in", "Shoulder/Waist": "16 in" },
+        hygiene: ["Freshly washed & sanitized", "No heavy stains, odors, or tears", "Smoke-free & clean storage", "All flaws honestly disclosed below"],
+        pickupPoints: ["WMSU Main Gate (Normal Rd.)", "University Library Lobby"],
+        sellerId: "u-zhia",
+        status: "Available",
+        createdAt: "2026-12-11",
+        images: [
+          makeGarmentSvg("blouse", "#EDE7DC", "#9BA98B", "#7E8E6F", "FRONT VIEW")
+        ]
+      },
+      {
+        id: "itm-11",
+        title: "Straight-leg denim jeans",
+        category: "Pants & skirts",
+        size: "28",
+        color: "Classic Indigo",
+        condition: "Good",
+        price: 420,
+        description: "Mid-rise straight-leg cotton denim with structured seams and deep front pockets. Comfortable everyday campus staple.",
+        flaws: "Soft natural fade along knees.",
+        measurements: { Waist: "28 in", Hips: "37 in", Length: "39 in" },
+        hygiene: ["Freshly washed & sanitized", "No heavy stains, odors, or tears", "Smoke-free & clean storage", "All flaws honestly disclosed below"],
+        pickupPoints: ["CCS Building Ground Lobby"],
+        sellerId: "u-zhia",
+        status: "Reserved",
+        createdAt: "2026-12-09",
+        images: [
+          makeGarmentSvg("pants", "#EDE7DC", "#5C7899", "#465F7D", "FRONT VIEW")
+        ]
+      },
+      {
+        id: "itm-12",
+        title: "Striped cotton shirt",
+        category: "Tops & shirts",
+        size: "L",
+        color: "Oatmeal & Taupe",
+        condition: "Like new",
+        price: 350,
+        description: "Soft heavyweight brushed cotton pullover shirt with timeless horizontal stripes. Barely worn.",
+        flaws: "None — like new condition.",
+        measurements: { "Chest/Bust": "42 in", Length: "26 in", "Shoulder/Waist": "18 in" },
+        hygiene: ["Freshly washed & sanitized", "No heavy stains, odors, or tears", "Smoke-free & clean storage", "All flaws honestly disclosed below"],
+        pickupPoints: ["University Library Lobby"],
+        sellerId: "u-zhia",
+        status: "Sold",
+        createdAt: "2026-12-04",
+        images: [
+          makeGarmentSvg("shirt", "#EDE7DC", "#E4D9C8", "#B5A592", "FRONT VIEW")
+        ]
+      },
+      {
+        id: "itm-13",
+        title: "Sand knit cardigan",
+        category: "Outerwear",
+        size: "S",
+        color: "Warm Sand",
+        condition: "Very good",
+        price: 0,
+        description: "Cozy ribbed knit cardigan donated to the WMSU Student Council Campus Care Wardrobe Drive.",
+        flaws: "None — freshly laundered and folded.",
+        measurements: { "Chest/Bust": "36 in", Length: "21 in", "Shoulder/Waist": "15 in" },
+        hygiene: ["Freshly washed & sanitized", "No heavy stains, odors, or tears", "Smoke-free & clean storage", "All flaws honestly disclosed below"],
+        pickupPoints: ["WMSU Student Council Booth"],
+        sellerId: "u-zhia",
+        status: "Donated",
+        donationRefId: "USC-DON-4855",
+        createdAt: "2026-12-03",
+        images: [
+          makeGarmentSvg("cardigan", "#EDE7DC", "#D5BFA2", "#B89E7E", "DONATED")
+        ]
       }
     ],
 
+    offers: [
+      {
+        id: "off-1",
+        listingId: "itm-10",
+        buyerId: "u-mika",
+        sellerId: "u-zhia",
+        amount: 240,
+        originalPrice: 280,
+        proposedHandoff: "WMSU Main Gate (Normal Rd.)",
+        proposedDate: "2026-12-13",
+        proposedTime: "4:30 PM",
+        status: "Pending", // Pending | Countered | Accepted | Declined
+        counterAmount: null,
+        createdAt: "10:15 AM"
+      },
+      {
+        id: "off-2",
+        listingId: "itm-10",
+        buyerId: "u-hannah",
+        sellerId: "u-zhia",
+        amount: 250,
+        originalPrice: 280,
+        proposedHandoff: "University Library Lobby",
+        proposedDate: "2026-12-13",
+        proposedTime: "1:30 PM",
+        status: "Pending",
+        counterAmount: null,
+        createdAt: "11:02 AM"
+      }
+    ],
+
+    proposals: [
+      {
+        id: "prop-101",
+        listingId: "itm-10",
+        buyerId: "u-mika",
+        sellerId: "u-zhia",
+        type: "spot", // price | spot | time
+        proposedSpot: "Campus Covered Court Entrance",
+        counterValue: null,
+        status: "Pending", // Pending | Countered | Approved | Declined
+        createdAt: "10:17 AM"
+      },
+      {
+        id: "prop-102",
+        listingId: "itm-10",
+        buyerId: "u-hannah",
+        sellerId: "u-zhia",
+        type: "time",
+        proposedDate: "Wed, Dec 16",
+        proposedTime: "1:30 PM – 2:30 PM",
+        counterValue: null,
+        status: "Pending",
+        createdAt: "11:04 AM"
+      }
+    ],
+
+    approvedTerms: {},
+
     reservations: [
       {
-        id: "res-101",
-        listingId: "itm-6",
-        buyerId: "u-mia",
+        id: "res-102",
+        listingId: "itm-11",
+        buyerId: "u-mika",
         sellerId: "u-zhia",
-        handoffPoint: "University Library Lobby",
-        handoffDate: "2026-12-12",
-        handoffTime: "1:30 PM",
+        handoffPoint: "CCS Building Ground Lobby",
+        handoffDate: "Today",
+        handoffTime: "3:30 PM",
+        insideFourHourWindow: true,
         paymentMethod: "GCash at Handoff",
-        pin: "482915",
+        pin: "619482",
         agreedTerms: true,
         status: "Reserved", // Reserved | Completed | Cancelled | No-Show
-        price: 320,
-        platformFee: 32,
-        sellerPayout: 288,
-        createdAt: "2026-12-11 09:40 AM",
+        price: 420,
+        platformFee: 42,
+        sellerPayout: 378,
+        createdAt: "2026-12-12 09:40 AM",
         receiptId: null,
         rated: false
+      },
+      {
+        id: "res-103",
+        listingId: "itm-12",
+        buyerId: "u-carlo",
+        sellerId: "u-zhia",
+        handoffPoint: "University Library Lobby",
+        handoffDate: "2026-12-10",
+        handoffTime: "2:00 PM",
+        insideFourHourWindow: false,
+        paymentMethod: "Cash on Handoff",
+        pin: "305819",
+        agreedTerms: true,
+        status: "Completed",
+        price: 350,
+        platformFee: 35,
+        sellerPayout: 315,
+        createdAt: "2026-12-09 11:20 AM",
+        completedAt: "2026-12-10 02:11 PM",
+        receiptId: "RW-2026-1002",
+        rated: true,
+        ratingGiven: 5,
+        csatComment: "Super clean cotton shirt, exact measurements as posted!"
       },
       {
         id: "res-100",
@@ -396,6 +629,7 @@ function getInitialSeedState() {
         handoffPoint: "CCS Building Ground Lobby",
         handoffDate: "2026-12-08",
         handoffTime: "3:00 PM",
+        insideFourHourWindow: false,
         paymentMethod: "Cash on Handoff",
         pin: "719304",
         agreedTerms: true,
@@ -413,6 +647,27 @@ function getInitialSeedState() {
     ],
 
     receipts: [
+      {
+        id: "RW-2026-1002",
+        reservationId: "res-103",
+        listingId: "itm-12",
+        itemTitle: "Striped cotton shirt",
+        itemMeta: "Tops & shirts · Size L · Like new",
+        buyerName: "Carlo D. Reyes",
+        buyerCollege: "College of Engineering (COE)",
+        sellerName: "Zhia S. Mcbee",
+        sellerCollege: "College of Computing Studies (CCS)",
+        handoffPoint: "University Library Lobby",
+        paymentMethod: "Cash on Handoff",
+        verifiedPin: "305819",
+        itemPrice: 350,
+        listingFee: 0,
+        buyerTotal: 350,
+        platformFeeRate: 10,
+        platformFee: 35,
+        netSellerPayout: 315,
+        completedAt: "2026-12-10 02:11 PM"
+      },
       {
         id: "RW-2026-1001",
         reservationId: "res-100",
@@ -438,20 +693,36 @@ function getInitialSeedState() {
 
     messages: [
       {
-        id: "msg-1",
-        listingId: "itm-6",
-        fromId: "u-mia",
+        id: "msg-101",
+        listingId: "itm-10",
+        fromId: "u-mika",
         toId: "u-zhia",
-        text: "Hi Zhia! I reserved the High-Waist Pleated Skirt for tomorrow 1:30 PM at the University Library Lobby. See you!",
-        timestamp: "10:05 AM"
+        text: "Hi! Is the size 28 or standard M? Would you consider ₱240? Can meet at WMSU Main Gate tomorrow after class.",
+        timestamp: "10:15 AM"
+      },
+      {
+        id: "msg-102",
+        listingId: "itm-10",
+        fromId: "u-hannah",
+        toId: "u-zhia",
+        text: "Hello! Love the sage linen color. Would ₱250 work if I pick it up at the University Library Lobby tomorrow at 1:30 PM?",
+        timestamp: "11:02 AM"
+      },
+      {
+        id: "msg-1",
+        listingId: "itm-11",
+        fromId: "u-mika",
+        toId: "u-zhia",
+        text: "Hi Zhia! Confirming our meetup today at 3:30 PM at CCS Building Ground Lobby for the Straight-leg denim jeans.",
+        timestamp: "12:05 PM"
       },
       {
         id: "msg-2",
-        listingId: "itm-6",
+        listingId: "itm-11",
         fromId: "u-zhia",
-        toId: "u-mia",
-        text: "Got it Mia! I already steamed and packed it. Just bring your handoff PIN tomorrow.",
-        timestamp: "10:12 AM"
+        toId: "u-mika",
+        text: "Got it Mika! Freshly packed and ready. Just bring your 6-digit handoff PIN later.",
+        timestamp: "12:12 PM"
       }
     ],
 
@@ -460,50 +731,123 @@ function getInitialSeedState() {
         id: "drv-1",
         title: "WMSU USC Campus Care & Emergency Wardrobe Drive",
         organizer: "WMSU University Student Council (USC)",
-        boothLocation: "WMSU Student Council Booth (Main Campus)",
+        boothLocation: "WMSU Student Council Booth",
         schedule: "Mon–Fri · 9:00 AM – 4:30 PM",
-        acceptedCategories: "Clean tops, pants, jackets, school-appropriate casual wear",
+        acceptedCategories: "Clean tops, pants, cardigans, school-appropriate casual wear",
         status: "Open",
-        note: "External distribution to partner communities or relief batches is coordinated internally by the WMSU Student Council."
+        note: "Primary campus drop-off booth; sorted and distributed to WMSU students at ₱0 fee."
       },
       {
         id: "drv-2",
+        title: "Main Gate Morning Drop-Off & Commuter Relief Booth",
+        organizer: "WMSU Student Council · Welfare Committee",
+        boothLocation: "WMSU Main Gate (Normal Rd.)",
+        schedule: "Tue & Thu · 8:00 AM – 11:30 AM",
+        acceptedCategories: "Everyday shirts, denim, outerwear, canvas bags",
+        status: "Open",
+        note: "Quick morning drop-off point near Normal Rd. entrance for commuting donors."
+      },
+      {
+        id: "drv-3",
         title: "CCS Freshmen & Scholars Starter Closet",
         organizer: "CCS Student Council",
-        boothLocation: "CCS Building Ground Lobby Desk",
+        boothLocation: "CCS Building Ground Lobby",
         schedule: "Wed & Fri · 1:00 PM – 4:00 PM",
-        acceptedCategories: "Polo shirts, slacks, light jackets, canvas bags",
+        acceptedCategories: "Polo shirts, slacks, light jackets, presentation attire",
         status: "Open",
-        note: "Curated and distributed internally by CCS Student Council officers."
+        note: "Curated and distributed internally by CCS & USC Student Council officers."
       }
     ],
 
     donations: [
       {
+        id: "USC-DON-4855",
+        driveId: "drv-1",
+        donorId: "u-zhia",
+        itemName: "Sand knit cardigan",
+        size: "S",
+        category: "Outerwear",
+        condition: "Very good",
+        source: "Converted Listing",
+        boothLocation: "WMSU Student Council Booth",
+        dropOffSlot: "Tomorrow · 1:00 PM – 4:00 PM",
+        note: "Converted from ReWear listing for WMSU Student Council drop-off.",
+        status: "Pledged", // Pledged | Received on Campus | Distributed
+        turnoverNote: "",
+        createdAt: "2026-12-11",
+        image: makeGarmentSvg("cardigan", "#EDE7DC", "#D5BFA2", "#B89E7E", "SIZE S")
+      },
+      {
         id: "USC-DON-4821",
         driveId: "drv-1",
         donorId: "u-zhia",
-        itemName: "Gently Worn Cotton Polo Shirt (M)",
+        itemName: "Gently Worn Cotton Polo Shirt",
+        size: "M",
         category: "Tops & shirts",
         condition: "Very good",
-        dropOffSlot: "2026-12-13 · 10:00 AM – 12:00 PM",
+        source: "Direct Pledge",
+        boothLocation: "WMSU Student Council Booth",
+        dropOffSlot: "Tomorrow · 10:00 AM – 12:00 PM",
         note: "Freshly washed and folded in a clean paper bag.",
-        status: "Pledged", // Pledged | Received on Campus | Turned Over for External Coordination
+        status: "Pledged",
         turnoverNote: "",
-        createdAt: "2026-12-10"
+        createdAt: "2026-12-10",
+        image: makeGarmentSvg("shirt", "#E8F0E5", "#FAF7F2", "#9EB190", "SIZE M")
       },
       {
         id: "USC-DON-4790",
         driveId: "drv-1",
         donorId: "u-hannah",
-        itemName: "2x Basic Crewneck Tees (S/M)",
+        itemName: "Basic Crewneck Cotton Tee",
+        size: "M",
         category: "Tops & shirts",
         condition: "Good",
+        source: "Direct Pledge",
+        boothLocation: "WMSU Student Council Booth",
         dropOffSlot: "2026-12-09 · 2:00 PM – 4:00 PM",
-        note: "No stains, clean cotton shirts.",
+        note: "No stains, freshly laundered cotton tee.",
         status: "Received on Campus",
+        receivedAt: "2026-12-09 02:25 PM",
         turnoverNote: "",
-        createdAt: "2026-12-08"
+        createdAt: "2026-12-08",
+        image: makeGarmentSvg("blouse", "#EDE7DC", "#FFFDF9", "#C5B9A8", "SIZE M")
+      },
+      {
+        id: "USC-DON-4764",
+        driveId: "drv-2",
+        donorId: "u-carlo",
+        itemName: "Tailored Khaki School Slacks",
+        size: "28",
+        category: "Pants & skirts",
+        condition: "Very good",
+        source: "Converted Listing",
+        boothLocation: "WMSU Main Gate (Normal Rd.)",
+        dropOffSlot: "2026-12-08 · 9:00 AM – 11:30 AM",
+        note: "Clean pressed trousers suitable for department presentations.",
+        status: "Received on Campus",
+        receivedAt: "2026-12-08 09:40 AM",
+        turnoverNote: "",
+        createdAt: "2026-12-07",
+        image: makeGarmentSvg("pants", "#E8F0E5", "#DFCJA8".replace("J", "9"), "#B9A182", "SIZE 28")
+      },
+      {
+        id: "USC-DON-4712",
+        driveId: "drv-1",
+        donorId: "u-mia",
+        itemName: "Lightweight Campus Windbreaker",
+        size: "L",
+        category: "Outerwear",
+        condition: "Like new",
+        source: "Direct Pledge",
+        boothLocation: "WMSU Student Council Booth",
+        dropOffSlot: "2026-12-06 · 1:00 PM – 4:00 PM",
+        note: "Water-resistant zip jacket in clean condition.",
+        status: "Distributed",
+        receivedAt: "2026-12-06 01:30 PM",
+        distributedAt: "2026-12-07 03:15 PM",
+        turnoverNote: "Distributed to WMSU Dormitory Scholars Wardrobe Drive (₱0 fee).",
+        createdAt: "2026-12-05",
+        image: makeGarmentSvg("jacket", "#EFEAF2", "#8FA4B8", "#6C8296", "SIZE L")
       }
     ],
 
@@ -513,8 +857,8 @@ function getInitialSeedState() {
         name: "Adrian Benedict Rivera",
         email: "adrian.rivera@wmsu.edu.ph",
         studentId: "2024-03318",
-        college: "College of Science & Mathematics (CSM)",
-        submittedAt: "2026-12-11 08:20 AM",
+        college: "College of Computing Studies (CCS)",
+        submittedAt: "2026-12-12 08:20 AM",
         status: "Pending"
       },
       {
@@ -522,8 +866,17 @@ function getInitialSeedState() {
         name: "James Benedict Rojas",
         email: "james.rojas@wmsu.edu.ph",
         studentId: "2023-01972",
-        college: "College of Teacher Education (CTE)",
-        submittedAt: "2026-12-10 04:45 PM",
+        college: "College of Engineering (COE)",
+        submittedAt: "2026-12-11 04:45 PM",
+        status: "Pending"
+      },
+      {
+        id: "ver-203",
+        name: "Camille Anne Villanueva",
+        email: "camille.villanueva@wmsu.edu.ph",
+        studentId: "2024-02415",
+        college: "College of Liberal Arts (CLA)",
+        submittedAt: "2026-12-11 01:15 PM",
         status: "Pending"
       }
     ],
@@ -535,9 +888,19 @@ function getInitialSeedState() {
         targetTitle: "Soft Knit Cardigan",
         targetId: "itm-4",
         reportedBy: "Hannah L. Cruz",
-        reason: "Requested clearer photo of slight cuff pilling.",
+        reason: "Requested verification of cuff lint pilling disclosure and sleeve measurement.",
         status: "Open",
-        createdAt: "2026-12-10"
+        createdAt: "2026-12-11"
+      },
+      {
+        id: "rep-2",
+        type: "4-Hr Window Alert",
+        targetTitle: "Straight-leg denim jeans (res-102)",
+        targetId: "res-102",
+        reportedBy: "System (4-Hr Policy)",
+        reason: "Scheduled meetup Today · 3:30 PM at CCS Building Ground Lobby is now inside the 4-hour cancellation window.",
+        status: "Open",
+        createdAt: "2026-12-12"
       }
     ],
 
