@@ -3,13 +3,27 @@
 */
 
 const STORAGE_KEY = "rewear_wmsu_prototype_v5";
+const CART_STORAGE_KEY = "rewear_wmsu_cart_v1";
 let state = loadState();
+let cart = loadCart();
 
 let ui = {
   view: "home", // home | browse | detail | sell | donate | account | council | admin
   selectedListingId: "itm-1",
   detailImgIdx: 0,
+  browseScrollTop: 0,
+  cartOpen: false,
+  cartReservationQueue: [],
   accountTab: "reservations", // reservations | listings | schedule | donations | receipts | messages | saved
+  accountPageState: {
+    reservations: 1,
+    listings: 1,
+    schedule: 1,
+    donations: 1,
+    receipts: 1,
+    messages: 1,
+    saved: 1
+  },
   customSchedDayOpen: null,
   sellTab: "create", // create | listings | orders
   editingListingId: null,
@@ -68,9 +82,37 @@ function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
+function loadCart() {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    const entries = [];
+    parsed.forEach(entry => {
+      const id = typeof entry === "string" ? entry : entry && entry.id;
+      if (typeof id !== "string" || entries.some(cartItem => cartItem.id === id)) return;
+      entries.push({ id, selected: !entry || typeof entry !== "object" || entry.selected !== false });
+    });
+    return entries;
+  } catch (e) {
+    console.warn("Could not load cart, using an empty cart.", e);
+    return [];
+  }
+}
+
+function saveCart() {
+  localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  updateCartBadge();
+}
+
 function resetDemoData() {
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(CART_STORAGE_KEY);
   state = getInitialSeedState();
+  cart = [];
+  ui.cartOpen = false;
+  ui.cartReservationQueue = [];
+  ui.accountPageState = { reservations: 1, listings: 1, schedule: 1, donations: 1, receipts: 1, messages: 1, saved: 1 };
   saveState();
   ui.view = "home";
   ui.sellTab = "create";
@@ -176,6 +218,7 @@ function updateChrome() {
   // Update avatar & label
   const avatar = document.getElementById("navAvatar");
   const label = document.getElementById("navAccountLabel");
+  updateCartBadge();
   if (state.currentRole === "student") {
     const u = getActiveUser();
     avatar.textContent = u.initials;
@@ -225,6 +268,9 @@ function navigate(view, param = null) {
     openVerifyModal();
     return;
   }
+  if (ui.view === "browse" && view === "detail") {
+    ui.browseScrollTop = window.scrollY;
+  }
   ui.view = view;
   if (view === "detail" && param) {
     ui.selectedListingId = param;
@@ -246,6 +292,13 @@ function navigate(view, param = null) {
   updateChrome();
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function backToBrowse() {
+  ui.view = "browse";
+  updateChrome();
+  render();
+  window.scrollTo({ top: ui.browseScrollTop, behavior: "smooth" });
 }
 
 function handleGlobalSearch(val) {
@@ -303,7 +356,178 @@ function render() {
   else if (ui.view === "account") root.innerHTML = renderAccount();
   else if (ui.view === "council") root.innerHTML = renderCouncilPortal();
   else if (ui.view === "admin") root.innerHTML = renderAdminPortal();
+  document.getElementById("cartDrawerRoot").innerHTML = ui.cartOpen ? renderCartDrawer() : "";
+  const selectAll = document.getElementById("cartSelectAll");
+  if (selectAll) {
+    const itemCheckboxes = Array.from(document.querySelectorAll(".rw-cart-checkbox"));
+    const selectedCount = itemCheckboxes.filter(checkbox => checkbox.checked).length;
+    selectAll.indeterminate = selectedCount > 0 && selectedCount < itemCheckboxes.length;
+  }
   afterRender(prevListingsScroll);
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById("navCartCount");
+  if (!badge) return;
+  badge.textContent = String(cart.length);
+  badge.classList.toggle("d-none", cart.length === 0);
+}
+
+function openCartDrawer() {
+  ui.cartOpen = true;
+  render();
+}
+
+function closeCartDrawer() {
+  ui.cartOpen = false;
+  render();
+}
+
+function addToCart(itemId) {
+  const item = state.listings.find(listing => listing.id === itemId);
+  if (!item || item.status !== "Available") {
+    showToast("This item is no longer available to add to your cart.", "warning");
+    return;
+  }
+  if (cart.some(entry => entry.id === itemId)) {
+    showToast("This single-stock item is already in your cart.", "info");
+    return;
+  }
+  cart.push({ id: itemId, selected: true });
+  saveCart();
+  render();
+  showToast("Added to your cart.");
+}
+
+function removeCartItem(itemId) {
+  cart = cart.filter(entry => entry.id !== itemId);
+  ui.cartReservationQueue = ui.cartReservationQueue.filter(id => id !== itemId);
+  saveCart();
+  render();
+}
+
+function clearCart() {
+  cart = [];
+  ui.cartReservationQueue = [];
+  saveCart();
+  render();
+  showToast("Cart cleared.", "info");
+}
+
+function renderCartDrawer() {
+  const items = cart.map(entry => ({
+    entry,
+    item: state.listings.find(listing => listing.id === entry.id)
+  })).filter(cartItem => cartItem.item);
+  const selectedAvailableItems = items.filter(({ entry, item }) => entry.selected && item.status === "Available");
+  const subtotal = selectedAvailableItems.reduce((sum, { item }) => sum + Number(item.price || 0), 0);
+  const allSelected = items.length > 0 && items.every(({ entry }) => entry.selected);
+
+  return `
+    <div class="rw-cart-backdrop" onclick="closeCartDrawer()">
+      <aside class="rw-cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle" onclick="event.stopPropagation()">
+        <div class="rw-cart-drawer-header d-flex justify-content-between align-items-center">
+          <div>
+            <span class="rw-eyebrow">YOUR REWEAR FINDS</span>
+            <h4 class="fw-bold mb-0 mt-1" id="cartDrawerTitle" style="color:var(--rw-plum);">Shopping Cart (${cart.length})</h4>
+          </div>
+          <button type="button" class="btn-close" aria-label="Close cart" onclick="closeCartDrawer()"></button>
+        </div>
+        <div class="rw-cart-drawer-items">
+          ${items.length ? `
+            <label class="rw-cart-select-all">
+              <input type="checkbox" id="cartSelectAll" onchange="setAllCartItemsSelected(this.checked)" ${allSelected ? "checked" : ""} aria-label="Select all cart items">
+              <span>Select All (${items.length} items)</span>
+            </label>
+            ${items.map(({ entry, item }) => {
+            const seller = state.users[item.sellerId] || { name: "WMSU Student", college: "WMSU" };
+            const isAvailable = item.status === "Available";
+            return `
+              <article class="rw-cart-item mb-3">
+                <label class="rw-cart-checkbox-wrap">
+                  <input type="checkbox" class="rw-cart-checkbox" onchange="setCartItemSelected('${item.id}', this.checked)" ${entry.selected ? "checked" : ""} aria-label="Select ${escapeHtml(item.title)} for reservation">
+                </label>
+                <img src="${escapeHtml(item.images[0])}" alt="${escapeHtml(item.title)}" />
+                <div class="flex-grow-1 min-w-0">
+                  <div class="d-flex justify-content-between align-items-start gap-2">
+                    <h6 class="fw-bold mb-1">${escapeHtml(item.title)}</h6>
+                    <span class="fw-bold text-nowrap" style="color:var(--rw-plum);">${formatPhp(item.price)}</span>
+                  </div>
+                  <div class="small text-muted">Size ${escapeHtml(item.size)} · ${escapeHtml(seller.name)}</div>
+                  <div class="small text-muted">${escapeHtml(seller.college)}</div>
+                  ${isAvailable ? "" : `<div class="small text-warning-emphasis fw-semibold mt-1">No longer available</div>`}
+                  <button type="button" class="btn btn-link btn-sm p-0 mt-2 text-decoration-none" style="color:var(--rw-muted);" onclick="removeCartItem('${item.id}')">Remove</button>
+                </div>
+              </article>
+            `;
+          }).join("")}
+          ` : `
+            <div class="text-center py-5">
+              <i class="bi bi-bag fs-1" style="color:var(--rw-sand);"></i>
+              <p class="fw-semibold mt-3 mb-1" style="color:var(--rw-plum);">Your cart is empty</p>
+              <p class="small text-muted mb-0">Add a pre-loved find to get started.</p>
+            </div>
+          `}
+        </div>
+        <div class="rw-cart-drawer-footer">
+          <div class="d-flex justify-content-between align-items-center fw-bold mb-3" style="color:var(--rw-ink);">
+            <span>Selected Subtotal (${selectedAvailableItems.length} items)</span><span>${formatPhp(subtotal)}</span>
+          </div>
+          <button type="button" class="btn btn-rw-primary w-100 mb-2" onclick="proceedToCampusReservation()" ${selectedAvailableItems.length ? "" : "disabled"}>
+            Proceed to Campus Reservation (${selectedAvailableItems.length})
+          </button>
+          <button type="button" class="btn btn-link btn-sm w-100 text-decoration-none" style="color:var(--rw-muted);" onclick="clearCart()" ${items.length ? "" : "disabled"}>Clear Cart</button>
+        </div>
+      </aside>
+    </div>
+  `;
+}
+
+function setCartItemSelected(itemId, selected) {
+  cart = cart.map(entry => entry.id === itemId ? Object.assign({}, entry, { selected }) : entry);
+  saveCart();
+  render();
+}
+
+function setAllCartItemsSelected(selected) {
+  cart = cart.map(entry => Object.assign({}, entry, { selected }));
+  saveCart();
+  render();
+}
+
+function proceedToCampusReservation() {
+  if (!requireVerifiedStudent()) return;
+  const buyer = getActiveUser();
+  ui.cartReservationQueue = cart.filter(entry => entry.selected).map(entry => entry.id).filter(id => {
+    const item = state.listings.find(listing => listing.id === id);
+    return item && item.status === "Available" && item.sellerId !== buyer.id;
+  });
+  if (!ui.cartReservationQueue.length) {
+    showToast("There are no available items in your cart to reserve.", "warning");
+    return;
+  }
+  ui.cartOpen = false;
+  render();
+  startNextCartReservation();
+}
+
+function startNextCartReservation() {
+  while (ui.cartReservationQueue.length) {
+    const itemId = ui.cartReservationQueue[0];
+    const item = state.listings.find(listing => listing.id === itemId);
+    if (item && item.status === "Available") {
+      openReserveModal(itemId);
+      return;
+    }
+    ui.cartReservationQueue.shift();
+  }
+  showToast("All available cart items have been reserved.", "success");
+}
+
+function continueCartReservation() {
+  const modalEl = document.getElementById("handoffSlipModal");
+  modalEl.addEventListener("hidden.bs.modal", startNextCartReservation, { once: true });
+  bootstrap.Modal.getInstance(modalEl).hide();
 }
 
 function afterRender(prevListingsScroll = 0) {
@@ -520,6 +744,7 @@ function renderProductCard(item) {
   const activeUser = getActiveUser();
   const isSaved = activeUser && activeUser.wishlist.includes(item.id);
   const isReserved = item.status === "Reserved";
+  const isInCart = cart.some(entry => entry.id === item.id);
   const statusClass = item.status === "Available"
     ? "status-available"
     : isReserved
@@ -535,6 +760,11 @@ function renderProductCard(item) {
         <button type="button" class="btn-wishlist ${isSaved ? "saved" : ""}" onclick="event.stopPropagation(); toggleWishlist('${item.id}')" title="Save item">
           <i class="bi ${isSaved ? "bi-heart-fill" : "bi-heart"}"></i>
         </button>
+        ${item.status === "Available" ? `
+          <button type="button" class="btn-cart-quick" onclick="event.stopPropagation(); addToCart('${item.id}')" aria-label="${isInCart ? "Already in cart" : "Add to cart"}" title="${isInCart ? "In cart" : "Add to cart"}" ${isInCart ? "disabled" : ""}>
+            <i class="bi ${isInCart ? "bi-check-lg" : "bi-bag-plus"}"></i>
+          </button>
+        ` : ""}
       </div>
       <div class="p-3 d-flex flex-column flex-grow-1">
         <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
@@ -703,10 +933,14 @@ function renderDetail() {
   const seller = state.users[item.sellerId] || state.users["u-mia"];
   const activeUser = getActiveUser();
   const isOwnListing = activeUser && activeUser.id === item.sellerId;
+  const isInCart = cart.some(entry => entry.id === item.id);
   const statusClass = item.status === "Available" ? "status-available" : item.status === "Reserved" ? "status-reserved" : "status-sold";
 
   return `
     <section class="container py-4">
+      <button type="button" class="btn btn-rw-outline btn-sm py-1 px-3 mb-2" onclick="backToBrowse()">
+        <i class="bi bi-arrow-left me-1"></i>Back to Browse
+      </button>
       <nav class="small mb-3">
         <a href="#" class="text-muted text-decoration-none" onclick="navigate('browse'); return false;">Browse</a>
         <span class="mx-2 text-muted">/</span>
@@ -810,6 +1044,9 @@ function renderDetail() {
                 </button>
                 <button class="btn btn-rw-outline" onclick="openChatModal('${item.id}', '${item.sellerId}')">
                   <i class="bi bi-chat-dots me-1"></i>Message / Offer
+                </button>
+                <button class="btn btn-rw-outline" onclick="addToCart('${item.id}')" ${isInCart ? "disabled" : ""}>
+                  <i class="bi ${isInCart ? "bi-check-lg" : "bi-bag-plus"} me-1"></i>${isInCart ? "In Cart ✓" : "Add to Cart"}
                 </button>
               </div>
             ` : item.status === "Reserved" ? `
@@ -1216,7 +1453,10 @@ function submitReservation(e) {
     item.pickupPoints.push(chosenSpot);
   }
   state.reservations.unshift(res);
+  cart = cart.filter(entry => entry.id !== item.id);
+  ui.cartReservationQueue = ui.cartReservationQueue.filter(id => id !== item.id);
   saveState();
+  saveCart();
 
   bootstrap.Modal.getInstance(document.getElementById("reserveModal")).hide();
   render();
@@ -1244,7 +1484,12 @@ function openHandoffSlip(resId) {
       <div><strong>Seller:</strong> ${seller.name}</div>
     </div>
     <div class="d-grid gap-2">
-      <button class="btn btn-rw-primary" data-bs-dismiss="modal" onclick="navigate('account', 'reservations')">Go to My Reservations</button>
+      ${ui.cartReservationQueue.length ? `
+        <button class="btn btn-rw-primary" onclick="continueCartReservation()">Reserve Next Cart Item (${ui.cartReservationQueue.length} left)</button>
+        <button class="btn btn-rw-outline" data-bs-dismiss="modal" onclick="navigate('account', 'reservations')">Go to My Reservations</button>
+      ` : `
+        <button class="btn btn-rw-primary" data-bs-dismiss="modal" onclick="navigate('account', 'reservations')">Go to My Reservations</button>
+      `}
     </div>
   `;
   new bootstrap.Modal(document.getElementById("handoffSlipModal")).show();
@@ -3586,7 +3831,7 @@ function renderAccount() {
       </div>
 
       <!-- Account Tabs (Mapped to Buyer View, Campus Schedule & Seller View) -->
-      <ul class="nav rw-tabs border-bottom mb-4 flex-nowrap overflow-auto">
+      <ul class="nav rw-tabs border-bottom mb-4 flex-nowrap overflow-auto" id="accountTabs">
         <li class="nav-item"><button class="nav-link ${ui.accountTab === "reservations" ? "active" : ""}" onclick="ui.accountTab='reservations'; render();">My Purchases (${myReservations.length})</button></li>
         <li class="nav-item"><button class="nav-link ${ui.accountTab === "schedule" ? "active" : ""}" onclick="ui.accountTab='schedule'; render();"><i class="bi bi-calendar2-check me-1"></i>Campus Handoff Schedule (${countScheduleBlocks(ensureUserSchedule(u))})</button></li>
         <li class="nav-item"><button class="nav-link ${ui.accountTab === "listings" ? "active" : ""}" onclick="ui.accountTab='listings'; render();">My Listings (${myListings.length})</button></li>
@@ -3612,6 +3857,7 @@ function renderAccount() {
 function renderMyScheduleTab(u) {
   const sched = ensureUserSchedule(u);
   const totalBlocks = countScheduleBlocks(sched);
+  const page = getAccountPage(REWEAR_CONFIG.campusDays, "schedule");
 
   return `
     <div class="rw-card p-4">
@@ -3632,7 +3878,7 @@ function renderMyScheduleTab(u) {
       </div>
 
       <div class="d-flex flex-column gap-2">
-        ${REWEAR_CONFIG.campusDays.map(day => {
+        ${page.items.map(day => {
           const daySlots = sched[day] || [];
           const customSlots = daySlots.filter(s => !REWEAR_CONFIG.campusSchedulePresets.includes(s));
           const isAddingCustom = ui.customSchedDayOpen === day;
@@ -3682,8 +3928,53 @@ function renderMyScheduleTab(u) {
           `;
         }).join("")}
       </div>
+      ${renderAccountPagination("schedule", REWEAR_CONFIG.campusDays.length, page)}
     </div>
   `;
+}
+
+function getAccountPage(items, tabName) {
+  const totalPages = Math.max(1, Math.ceil(items.length / 10));
+  const currentPage = Math.min(Math.max(1, ui.accountPageState[tabName] || 1), totalPages);
+  const startIndex = (currentPage - 1) * 10;
+  ui.accountPageState[tabName] = currentPage;
+  return {
+    items: items.slice(startIndex, startIndex + 10),
+    currentPage,
+    totalPages,
+    startIndex
+  };
+}
+
+function renderAccountPagination(tabName, totalCount, page) {
+  if (totalCount <= 10) return "";
+  const firstItem = page.startIndex + 1;
+  const lastItem = Math.min(page.startIndex + 10, totalCount);
+  const pageButtons = Array.from({ length: page.totalPages }, (_, index) => {
+    const pageNumber = index + 1;
+    const isActive = pageNumber === page.currentPage;
+    return `
+      <button type="button" class="account-page-button ${isActive ? "active" : ""}" ${isActive ? 'aria-current="page"' : ""}
+        onclick="changeAccountPage('${tabName}', ${pageNumber})">${pageNumber}</button>
+    `;
+  }).join("");
+
+  return `
+    <nav class="account-pagination" aria-label="${tabName} pagination">
+      <div class="account-pagination-info">Showing ${firstItem}–${lastItem} of ${totalCount} items</div>
+      <div class="d-flex flex-wrap justify-content-center align-items-center gap-2">
+        <button type="button" class="account-page-button" onclick="changeAccountPage('${tabName}', ${page.currentPage - 1})" ${page.currentPage === 1 ? "disabled" : ""}>← Prev</button>
+        ${pageButtons}
+        <button type="button" class="account-page-button" onclick="changeAccountPage('${tabName}', ${page.currentPage + 1})" ${page.currentPage === page.totalPages ? "disabled" : ""}>Next →</button>
+      </div>
+    </nav>
+  `;
+}
+
+function changeAccountPage(tabName, pageNumber) {
+  ui.accountPageState[tabName] = pageNumber;
+  render();
+  document.getElementById("accountTabs")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function toggleAccountScheduleBlock(day, preset) {
@@ -3755,6 +4046,7 @@ function syncScheduleToMyActiveListings() {
 
 function renderMyListingsTab(myListings, incomingRes, stats) {
   const pendingOrdersCount = stats ? stats.pendingOrders.length : incomingRes.filter(r => r.status === "Reserved").length;
+  const page = getAccountPage(myListings, "listings");
   return `
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 rounded-4 mb-3" style="background:var(--rw-sage-soft);border:1px solid #D2E1CD;">
       <div class="small">
@@ -3772,7 +4064,7 @@ function renderMyListingsTab(myListings, incomingRes, stats) {
         <button class="btn btn-rw-primary" onclick="navigate('sell', 'create')">Create your first listing</button>
       </div>
     ` : `
-      <div class="row g-3">${myListings.map(item => {
+      <div class="row g-3">${page.items.map(item => {
         const activeRes = incomingRes.find(r => r.listingId === item.id && r.status === "Reserved");
         const doneRes = incomingRes.find(r => r.listingId === item.id && r.status === "Completed");
         const fee = Math.round(item.price * REWEAR_CONFIG.platformFeeRate);
@@ -3831,6 +4123,7 @@ function renderMyListingsTab(myListings, incomingRes, stats) {
           </div>
         `;
       }).join("")}</div>
+      ${renderAccountPagination("listings", myListings.length, page)}
     `}
   `;
 }
@@ -3942,8 +4235,9 @@ function reportNoShow(resId) {
 }
 
 function renderMyReservationsTab(myRes) {
+  const page = getAccountPage(myRes, "reservations");
   if (!myRes.length) return `<div class="rw-card p-5 text-center"><p class="text-muted mb-3">No campus reservations yet.</p><button class="btn btn-rw-primary" onclick="navigate('browse')">Browse WMSU Finds</button></div>`;
-  return `<div class="row g-3">${myRes.map(res => {
+  return `<div class="row g-3">${page.items.map(res => {
     const item = state.listings.find(l => l.id === res.listingId);
     const seller = state.users[res.sellerId];
     return `
@@ -3977,7 +4271,7 @@ function renderMyReservationsTab(myRes) {
         </div>
       </div>
     `;
-  }).join("")}</div>`;
+  }).join("")}</div>${renderAccountPagination("reservations", myRes.length, page)}`;
 }
 
 function cancelReservation(resId) {
@@ -4050,8 +4344,9 @@ function openReceiptModal(receiptId, forcePerspective = null) {
 }
 
 function renderMyDonationsTab(myDonations) {
+  const page = getAccountPage(myDonations, "donations");
   if (!myDonations.length) return `<div class="rw-card p-5 text-center"><p class="text-muted mb-3">No Student Council donation pledges yet.</p><button class="btn btn-rw-primary" onclick="navigate('donate')">Donate via Student Council</button></div>`;
-  return `<div class="row g-3">${myDonations.map(d => {
+  return `<div class="row g-3">${page.items.map(d => {
     const drive = state.drives.find(dr => dr.id === d.driveId) || state.drives[0];
     return `
       <div class="col-md-6">
@@ -4070,88 +4365,77 @@ function renderMyDonationsTab(myDonations) {
         </div>
       </div>
     `;
-  }).join("")}</div>`;
+  }).join("")}</div>${renderAccountPagination("donations", myDonations.length, page)}`;
 }
 
 function renderReceiptsTab(myReceipts) {
+  const page = getAccountPage(myReceipts, "receipts");
   if (!myReceipts.length) return `<div class="rw-card p-5 text-center text-muted">Complete a PIN-verified campus handoff to generate your first Digital Receipt.</div>`;
   const activeUser = getActiveUser();
   return `
-    <div class="rw-card p-3">
-      <div class="table-responsive">
-        <table class="table align-middle small mb-0">
-          <thead>
-            <tr class="text-muted">
-              <th>Receipt ID</th>
-              <th>Role</th>
-              <th>Item</th>
-              <th>Item Price</th>
-              <th>Summary</th>
-              <th>Completed</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            ${myReceipts.map(rc => {
-              const isSellerRow = state.currentRole === "admin" || (activeUser && rc.sellerName === activeUser.name);
-              return `
-                <tr>
-                  <td class="fw-bold">${rc.id}</td>
-                  <td>
-                    <span class="${isSellerRow ? "rw-badge-completed" : "rw-badge-active"}">
-                      ${isSellerRow ? "Sale" : "Purchase"}
-                    </span>
-                  </td>
-                  <td>${escapeHtml(rc.itemTitle)}</td>
-                  <td class="fw-semibold">${formatPhp(rc.itemPrice)}</td>
-                  <td>
-                    ${isSellerRow ? `
-                      <span class="text-danger">−${formatPhp(rc.platformFee)} (10%)</span> ·
-                      <strong class="text-success">Net ${formatPhp(rc.netSellerPayout)}</strong>
-                    ` : `
-                      <span class="text-success fw-semibold">Meetup Fee ₱0 · Paid ${formatPhp(rc.buyerTotal)}</span>
-                    `}
-                  </td>
-                  <td class="text-muted">${rc.completedAt}</td>
-                  <td class="text-end">
-                    <button class="btn btn-sm btn-rw-soft" onclick="openReceiptModal('${rc.id}', '${isSellerRow ? "seller" : "buyer"}')">View Receipt</button>
-                  </td>
-                </tr>
-              `;
-            }).join("")}
-          </tbody>
-        </table>
-      </div>
+    <div class="row g-3">
+      ${page.items.map(rc => {
+        const isSellerRow = state.currentRole === "admin" || (activeUser && rc.sellerName === activeUser.name);
+        return `
+          <div class="col-md-6">
+            <div class="rw-card p-3 h-100">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                  <div class="small text-muted">Receipt ID</div>
+                  <div class="fw-bold">${escapeHtml(rc.id)}</div>
+                </div>
+                <span class="${isSellerRow ? "rw-badge-completed" : "rw-badge-active"}">${isSellerRow ? "Sale" : "Purchase"}</span>
+              </div>
+              <div class="fw-semibold">${escapeHtml(rc.itemTitle)}</div>
+              <div class="small fw-bold mb-2" style="color:var(--rw-plum);">${formatPhp(rc.itemPrice)}</div>
+              <div class="small mb-2">
+                ${isSellerRow ? `
+                  <span class="text-danger">−${formatPhp(rc.platformFee)} (10%)</span> ·
+                  <strong class="text-success">Net ${formatPhp(rc.netSellerPayout)}</strong>
+                ` : `
+                  <span class="text-success fw-semibold">Meetup Fee ₱0 · Paid ${formatPhp(rc.buyerTotal)}</span>
+                `}
+              </div>
+              <div class="d-flex justify-content-between align-items-center gap-2 mt-auto pt-2 border-top">
+                <span class="small text-muted">${escapeHtml(rc.completedAt)}</span>
+                <button class="btn btn-sm btn-rw-soft" onclick="openReceiptModal('${rc.id}', '${isSellerRow ? "seller" : "buyer"}')">View Receipt</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("")}
     </div>
+    ${renderAccountPagination("receipts", myReceipts.length, page)}
   `;
 }
 
 function renderMessagesTab(myMsgs) {
-  if (!myMsgs.length) return `<div class="rw-card p-5 text-center text-muted">No messages yet.</div>`;
   const grouped = {};
   myMsgs.forEach(m => { grouped[m.listingId] = m; });
-  return `<div class="row g-3">${Object.values(grouped).map(m => {
+  const conversations = Object.values(grouped);
+  const page = getAccountPage(conversations, "messages");
+  if (!myMsgs.length) return `<div class="rw-card p-5 text-center text-muted">No messages yet.</div>`;
+  return `<div class="account-message-list">${page.items.map(m => {
     const item = state.listings.find(l => l.id === m.listingId);
     const u = getActiveUser();
     const peerId = m.fromId === u.id ? m.toId : m.fromId;
     const peer = state.users[peerId];
     return `
-      <div class="col-md-6">
-        <div class="rw-card p-3 d-flex align-items-center justify-content-between gap-3">
-          <div>
-            <div class="fw-bold small">${peer.name} · <span style="color:var(--rw-plum);">${item ? item.title : "Item"}</span></div>
-            <div class="small text-muted text-truncate" style="max-width:320px;">${m.text}</div>
-          </div>
-          <button class="btn btn-sm btn-rw-primary flex-shrink-0" onclick="openChatModal('${m.listingId}', '${peerId}')">Open Chat</button>
+      <div class="rw-card p-3 account-message-card">
+        <div class="account-message-copy">
+          <div class="fw-bold small">${escapeHtml(peer.name)} · <span style="color:var(--rw-plum);">${escapeHtml(item ? item.title : "Item")}</span></div>
+          <div class="small text-muted account-message-preview">${escapeHtml(m.text)}</div>
         </div>
+        <button class="btn btn-sm btn-rw-primary flex-shrink-0" onclick="openChatModal('${m.listingId}', '${peerId}')">Open Chat</button>
       </div>
     `;
-  }).join("")}</div>`;
+  }).join("")}</div>${renderAccountPagination("messages", conversations.length, page)}`;
 }
 
 function renderSavedTab(savedItems) {
+  const page = getAccountPage(savedItems, "saved");
   if (!savedItems.length) return `<div class="rw-card p-5 text-center text-muted">No saved items yet. Tap the heart on any item in Browse.</div>`;
-  return `<div class="row g-4">${savedItems.map(item => `<div class="col-md-4">${renderProductCard(item)}</div>`).join("")}</div>`;
+  return `<div class="row g-3">${page.items.map(item => `<div class="col-md-6">${renderProductCard(item)}</div>`).join("")}</div>${renderAccountPagination("saved", savedItems.length, page)}`;
 }
 
 /* =========================================================

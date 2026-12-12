@@ -120,19 +120,7 @@ main {
   }
 
   .rw-sell-preview-sidebar {
-    max-height: calc(100vh - var(--rw-sticky-offset, 96px) - 20px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding-right: 2px;
-  }
-
-  .rw-sell-preview-sidebar::-webkit-scrollbar {
-    width: 5px;
-  }
-
-  .rw-sell-preview-sidebar::-webkit-scrollbar-thumb {
-    background-color: #D7CEC2;
-    border-radius: 999px;
+    overflow: visible;
   }
 }
 
@@ -252,6 +240,123 @@ main {
   color: var(--rw-plum-dark);
 }
 
+.rw-nav-cart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.78rem;
+  border: 1px solid var(--rw-border);
+  border-radius: var(--rw-radius-pill);
+  background: var(--rw-surface);
+  color: var(--rw-plum);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rw-nav-cart:hover {
+  background: var(--rw-plum-soft);
+}
+
+.rw-cart-count {
+  min-width: 1.25rem;
+  height: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.25rem;
+  border-radius: 50%;
+  background: var(--rw-plum);
+  color: #fff;
+  font-size: 0.68rem;
+  line-height: 1;
+}
+
+.rw-cart-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1080;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(39, 31, 41, 0.42);
+}
+
+.rw-cart-drawer {
+  width: min(440px, 100%);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--rw-cream);
+  box-shadow: -12px 0 32px rgba(39, 31, 41, 0.18);
+}
+
+.rw-cart-drawer-header {
+  padding: 1.35rem 1.4rem 1rem;
+  border-bottom: 1px solid var(--rw-border);
+  background: var(--rw-surface);
+}
+
+.rw-cart-drawer-items {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1.2rem;
+}
+
+.rw-cart-select-all {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.75rem;
+  padding: 0 0 0.7rem;
+  border-bottom: 1px solid var(--rw-border);
+  color: var(--rw-plum);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rw-cart-checkbox-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.rw-cart-checkbox,
+.rw-cart-select-all input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #4B3E4D;
+  cursor: pointer;
+}
+
+.rw-cart-item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem;
+  border: 1px solid var(--rw-border);
+  border-radius: 14px;
+  background: var(--rw-surface);
+}
+
+.rw-cart-item img {
+  width: 74px;
+  height: 78px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.rw-cart-drawer-footer {
+  padding: 1rem 1.2rem 1.2rem;
+  border-top: 1px solid var(--rw-border);
+  background: var(--rw-surface);
+}
+
 .btn-rw-soft {
   background-color: var(--rw-plum-soft);
   border: none;
@@ -363,6 +468,33 @@ main {
   aspect-ratio: 4 / 3;
   overflow: hidden;
   background-color: var(--rw-cream-deep);
+}
+
+.btn-cart-quick {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rw-border);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--rw-plum);
+  box-shadow: 0 2px 8px rgba(55, 45, 59, 0.12);
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.btn-cart-quick:hover:not(:disabled) {
+  background: var(--rw-plum);
+  color: #fff;
+}
+
+.btn-cart-quick:disabled {
+  color: var(--rw-sage-dark);
+  cursor: default;
 }
 
 .product-thumb img {
@@ -614,6 +746,76 @@ main {
   color: var(--rw-plum);
   background: transparent;
   border-bottom-color: var(--rw-plum);
+}
+
+.rw-tabs#accountTabs {
+  scroll-margin-top: calc(var(--rw-sticky-offset, 96px) + 10px);
+}
+
+.account-message-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.account-message-card {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.account-message-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.account-message-preview {
+  overflow-wrap: anywhere;
+}
+
+.account-pagination {
+  margin-top: 1.25rem;
+  text-align: center;
+}
+
+.account-pagination-info {
+  margin-bottom: 0.6rem;
+  color: var(--rw-muted);
+  font-size: 0.8rem;
+}
+
+.account-page-button {
+  min-width: 38px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.8rem;
+  border: 1px solid var(--rw-border);
+  border-radius: var(--rw-radius-pill);
+  background: var(--rw-cream);
+  color: var(--rw-plum);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.account-page-button:hover:not(:disabled):not(.active) {
+  background: var(--rw-plum-soft);
+  border-color: var(--rw-plum);
+}
+
+.account-page-button.active {
+  border-color: var(--rw-plum);
+  background: var(--rw-plum);
+  color: #fff;
+}
+
+.account-page-button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
 }
 
 /* Chat Bubbles */
