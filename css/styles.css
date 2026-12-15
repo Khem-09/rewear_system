@@ -94,8 +94,9 @@
 
 html,
 body {
+  max-width: 100%;
+  overflow-x: hidden;
   overflow-x: clip;
-  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -106,12 +107,21 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
 }
 
-img {
+img,
+svg,
+video,
+canvas {
   max-width: 100%;
+  height: auto;
+}
+
+.demo-bar > .container,
+.rw-navbar > .container,
+main .container,
+.rw-footer > .container {
+  padding-inline: clamp(16px, 4vw, 48px);
 }
 
 main {
@@ -491,7 +501,8 @@ main {
 }
 
 .rw-cart-drawer {
-  width: min(440px, 100%);
+  width: min(420px, 100vw);
+  max-width: 100%;
   height: 100%;
   height: 100dvh;
   display: flex;
@@ -612,11 +623,17 @@ main {
 }
 
 .rw-hero-title {
-  font-size: clamp(2.1rem, 4vw, 3.35rem);
+  font-size: clamp(1.85rem, 4.2vw, 3.35rem);
   font-weight: 700;
   line-height: 1.08;
   color: var(--rw-plum);
   letter-spacing: -0.025em;
+}
+
+.rw-page-title,
+main h1 {
+  font-size: clamp(1.55rem, 3.5vw, 2.35rem);
+  line-height: 1.16;
 }
 
 .hero-collage-card {
@@ -2529,173 +2546,890 @@ main {
     border-bottom: none;
     padding-bottom: 0;
   }
+}
+
+/* =========================================================
+   RESPONSIVE LAYOUT SYSTEM (DESKTOP / TABLET / MOBILE)
+   ========================================================= */
+
+/* Touch-Friendly Header Controls & Mobile Toggler */
+.rw-nav-cart,
+.rw-account-trigger,
+.rw-nav-toggler {
+  min-height: 44px;
+}
+
+.rw-account-trigger {
+  display: inline-flex;
+  align-items: center;
+}
+
+.rw-nav-toggler {
+  min-width: 44px;
+  padding: 0.4rem 0.55rem;
+  border-radius: 12px;
+  background-color: var(--rw-cream);
+  border: 1px solid var(--rw-border) !important;
+}
+
+.rw-nav-toggler:focus {
+  box-shadow: 0 0 0 3px rgba(75, 62, 77, 0.14);
+}
+
+/* Homepage Featured Grid (3 cols -> 2 cols <= 900px -> 1 col <= 600px) */
+.rw-home-featured-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.rw-grid-item {
+  min-width: 0;
+}
+
+/* Browse Layout & Collapsible Filter Drawer */
+.rw-browse-filter-toggle-bar,
+.rw-filter-close-mobile {
+  display: none;
+}
+
+.rw-browse-layout {
+  display: grid;
+  grid-template-columns: 275px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.rw-browse-sidebar-col,
+.rw-browse-main-col {
+  min-width: 0;
+}
+
+.rw-browse-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.rw-filter-drawer-btn {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+}
+
+.rw-filter-chevron {
+  transition: transform 0.18s ease;
+}
+
+.rw-filter-drawer-btn[aria-expanded="true"] .rw-filter-chevron {
+  transform: rotate(180deg);
+}
+
+/* Product Detail 2-Column Layout & Action Buttons */
+.rw-detail-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.25rem;
+  align-items: start;
+}
+
+.rw-detail-col {
+  min-width: 0;
+}
+
+.rw-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.rw-detail-actions .btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rw-detail-cta-primary {
+  flex: 1 1 230px;
+}
+
+.rw-detail-cta-secondary {
+  flex: 1 1 auto;
+}
+
+/* Seller Dashboard — Create Listing 2-Column Layout (No Inner Scrollbar on Live Preview) */
+.rw-create-listing-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.rw-create-form-col,
+.rw-create-preview-col {
+  min-width: 0;
+}
+
+.rw-sell-preview-sidebar {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Account Dashboard — Left Sidebar Card + Main Workspace Layout */
+.rw-account-layout {
+  display: grid;
+  grid-template-columns: 235px minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.rw-account-sidebar,
+.rw-account-main {
+  min-width: 0;
+}
+
+.rw-account-main {
+  scroll-margin-top: calc(var(--rw-sticky-offset, 96px) + 12px);
+}
+
+.rw-account-sidebar-card {
+  padding: 1.15rem 1rem;
+  border-radius: 18px;
+}
+
+.rw-account-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0.4rem 0.75rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--rw-border);
+}
+
+.rw-account-sidebar-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--rw-ink);
+  letter-spacing: -0.01em;
+}
+
+.rw-account-mobile-profile,
+.rw-account-mobile-subhead {
+  display: none;
+}
+
+.rw-account-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.rw-account-nav-btn {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--rw-muted);
+  font-size: 0.87rem;
+  font-weight: 500;
+  padding: 0.52rem 0.65rem;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.rw-account-nav-btn:hover {
+  background-color: var(--rw-cream);
+  color: var(--rw-plum);
+}
+
+.rw-account-nav-btn.active {
+  background-color: var(--rw-plum-soft);
+  color: var(--rw-plum);
+  font-weight: 600;
+}
+
+.rw-account-nav-count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--rw-muted);
+  flex-shrink: 0;
+}
+
+.rw-account-nav-btn.active .rw-account-nav-count {
+  color: var(--rw-plum);
+  font-weight: 700;
+}
+
+.rw-account-sidebar-footer {
+  margin-top: 0.75rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--rw-border);
+}
+
+.rw-account-seller-btn {
+  background-color: var(--rw-plum);
+  border: 1px solid var(--rw-plum);
+  color: #FFFFFF;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.56rem 0.9rem;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.rw-account-seller-btn:hover,
+.rw-account-seller-btn:focus {
+  background-color: var(--rw-plum-dark);
+  border-color: var(--rw-plum-dark);
+  color: #FFFFFF;
+}
+
+.rw-account-heading {
+  font-size: clamp(1.65rem, 3vw, 2.15rem);
+  font-weight: 800;
+  color: var(--rw-ink);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.rw-account-subtitle {
+  font-size: 0.92rem;
+}
+
+.rw-account-profile-card {
+  padding: 1.15rem 1.35rem;
+  border-radius: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rw-account-profile-info {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.rw-account-user-name {
+  font-size: 1.16rem;
+  color: var(--rw-ink);
+  letter-spacing: -0.01em;
+}
+
+.rw-account-user-meta {
+  font-size: 0.8rem;
+  color: var(--rw-muted);
+  margin-top: 0.15rem;
+  overflow-wrap: anywhere;
+}
+
+.rw-account-user-trust {
+  font-size: 0.8rem;
+  margin-top: 0.2rem;
+}
+
+.rw-account-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(96px, 1fr));
+  gap: 0.55rem;
+  flex: 0 1 auto;
+}
+
+.rw-account-stat-tile {
+  background-color: var(--rw-cream);
+  border-radius: 12px;
+  padding: 0.6rem 0.95rem;
+  text-align: center;
+}
+
+.rw-account-stat-val {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--rw-plum);
+  line-height: 1.2;
+}
+
+.rw-account-stat-lbl {
+  font-size: 0.7rem;
+  color: var(--rw-muted);
+  margin-top: 0.1rem;
+  white-space: nowrap;
+}
+
+/* Legacy / Mobile Horizontal Scrollable Account Tabs */
+.rw-tabs#accountTabs {
+  display: flex;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.rw-tabs#accountTabs .nav-item,
+.rw-tabs#accountTabs .nav-link {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* Defensive Landing-Page Section Rules (Arch Collage, Polaroid, 3-Step Zigzag, Founders, Footer CTAs) */
+.founder-card img,
+.founders-grid img {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.footer-cta-group,
+.rw-footer-cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ---------- Tablet Breakpoint (<= 1024px) ---------- */
+@media (max-width: 1024px) {
+  .rw-browse-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rw-search-wrap {
+    min-width: 185px;
+  }
+}
+
+/* ---------- Seller Create Listing Stack Breakpoint (<= 960px) ---------- */
+@media (max-width: 960px) {
+  .rw-create-listing-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rw-create-preview-col .rw-sticky-sidebar,
+  .rw-sell-preview-sidebar {
+    position: static !important;
+    top: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+/* ---------- Split Sections, Browse Drawer & Detail Stack Breakpoint (<= 900px) ---------- */
+@media (max-width: 900px) {
+  /* Homepage Hero & Split Rows */
+  .rw-home-hero-row > [class*="col-"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+  }
+
+  .rw-home-steps-row > [class*="col-"] {
+    width: 50% !important;
+    flex: 0 0 50% !important;
+  }
+
+  .rw-home-featured-grid,
+  .founders-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Arch Collage & Polaroid Overlay Proportional Scaling */
+  .offer-split-row,
+  .hero-split-row {
+    grid-template-columns: 1fr !important;
+    flex-direction: column !important;
+  }
+
+  .arch-polaroid-overlay,
+  .polaroid-overlay {
+    width: clamp(130px, 34vw, 190px) !important;
+    left: 0 !important;
+  }
+
+  /* Browse Collapsible Filter Drawer */
+  .rw-browse-filter-toggle-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .rw-filter-close-mobile {
+    display: inline-block;
+  }
+
+  .rw-browse-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .rw-browse-sidebar-col {
+    display: none;
+  }
+
+  .rw-browse-sidebar-col.is-open {
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .rw-browse-sidebar-col .rw-sticky-sidebar {
+    position: static !important;
+    top: auto !important;
+  }
+
+  /* Product Detail Page 1-Column Stack */
+  .rw-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  /* Keep Desktop 2-Column Account Layout Above 768px (769px - 900px) */
+  .rw-account-layout {
+    grid-template-columns: 215px minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+/* ---------- Mobile Breakpoint (<= 768px) ---------- */
+@media (max-width: 768px) {
+  /* Collapse Top Navbar into Mobile Hamburger Dropdown (including exact 768px) */
+  .rw-navbar .rw-navbar-container {
+    flex-wrap: wrap !important;
+  }
+
+  .rw-navbar .rw-nav-toggler {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rw-navbar .navbar-collapse {
+    flex-basis: 100% !important;
+    flex-grow: 1;
+    margin-top: 0.55rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--rw-border);
+  }
+
+  .rw-navbar .navbar-collapse:not(.show):not(.collapsing) {
+    display: none !important;
+  }
+
+  .rw-navbar .navbar-collapse.show,
+  .rw-navbar .navbar-collapse.collapsing {
+    display: block !important;
+  }
+
+  .rw-navbar .navbar-nav {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.25rem !important;
+    margin-bottom: 0.65rem !important;
+  }
+
+  .rw-navbar .rw-nav-link {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0.55rem 0.95rem !important;
+  }
+
+  .rw-navbar .rw-search-wrap {
+    width: 100%;
+    min-width: 0;
+    margin: 0 0 0.25rem 0 !important;
+  }
+
+  .rw-navbar .rw-search-input {
+    min-height: 44px;
+  }
+
+  /* Demo Switcher Top Bar */
+  .demo-bar > .container {
+    gap: 0.5rem !important;
+  }
+
+  #roleSwitcher {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #roleSwitcher .role-pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  /* Homepage Benefits & 3-Step Flow Stack into 1 Column */
+  .rw-home-steps-row > [class*="col-"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+  }
+
+  .benefits-grid,
+  .flow-step-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .flow-step-row .flow-step-media,
+  .flow-step-even .flow-step-media {
+    order: -1;
+  }
+
+  /* Create Listing 3-Column Form Rows (Condition, Color, Price & Measurements) -> 1 Column */
+  .rw-sell-row-3 > .rw-sell-col-3 {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+  }
+
+  /* Segmented Seller Toggle */
+  .rw-segmented-toggle {
+    width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 
   .rw-seg-btn {
-    padding: 0.45rem 0.7rem;
+    flex: 1 0 auto;
+    justify-content: center;
+    white-space: nowrap;
+    min-height: 42px;
+  }
+
+  /* Account Dashboard Mobile Drill-Down Navigation (<= 768px) */
+  .rw-account-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  /* 1. Initial Mobile Overview Screen: show ONLY the Account Profile Overview card */
+  .rw-account-layout:not(.is-mobile-subview) .rw-account-sidebar {
+    display: block;
+  }
+
+  .rw-account-layout:not(.is-mobile-subview) .rw-account-main {
+    display: none !important;
+  }
+
+  /* 2. Drilled-Down Mobile Sub-View: hide Overview card, show ONLY selected section + Back button */
+  .rw-account-layout.is-mobile-subview .rw-account-sidebar {
+    display: none !important;
+  }
+
+  .rw-account-layout.is-mobile-subview .rw-account-main {
+    display: block;
+  }
+
+  .rw-account-sidebar .rw-sticky-sidebar {
+    position: static !important;
+    top: auto !important;
+  }
+
+  .rw-account-desktop-only,
+  .rw-account-profile-card {
+    display: none !important;
+  }
+
+  .rw-account-mobile-subhead {
+    display: block;
+  }
+
+  .rw-account-mobile-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+
+  .rw-account-back-btn {
+    min-height: 40px;
+    padding: 0.42rem 0.95rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .rw-account-mobile-title {
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: var(--rw-ink);
+    letter-spacing: -0.02em;
+  }
+
+  .rw-account-sidebar-card {
+    padding: 1.3rem 1.15rem;
+    border-radius: 20px;
+  }
+
+  .rw-account-sidebar-head {
+    border-bottom: none;
+    padding: 0;
+    margin-bottom: 0.95rem;
+  }
+
+  .rw-account-sidebar-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--rw-ink);
+  }
+
+  .rw-account-mobile-profile {
+    display: block;
+  }
+
+  .rw-account-mobile-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .rw-account-mobile-avatar {
+    width: 48px;
+    height: 48px;
+    background-color: #E8D9DA;
+    color: var(--rw-plum);
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .rw-account-mobile-name {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--rw-ink);
+    line-height: 1.22;
+  }
+
+  .rw-account-mobile-verified {
     font-size: 0.8rem;
-    gap: 0.35rem;
+    font-weight: 700;
+    color: var(--rw-plum);
+    margin-top: 2px;
   }
 
-  .seller-listing-card {
-    padding: 0.85rem 0.9rem;
+  .rw-account-mobile-college {
+    font-size: 0.84rem;
+    color: var(--rw-muted);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
   }
 
-  .seller-listing-thumb {
-    width: 64px;
-    height: 64px;
+  .rw-account-mobile-trust {
+    font-size: 0.82rem;
+    color: var(--rw-muted);
+    margin-top: 0.35rem;
   }
 
-  .nego-top-bar,
-  .nego-header,
-  .nego-buyer-tabs,
-  .nego-footer {
-    padding-left: 0.85rem;
-    padding-right: 0.85rem;
+  .rw-account-mobile-star {
+    color: var(--rw-plum);
   }
 
-  .nego-feed {
-    padding: 0.85rem;
-    min-height: 220px;
-    max-height: 52vh;
+  .rw-account-mobile-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin: 1rem 0;
   }
 
-  .nego-bubble {
-    max-width: 90%;
-    padding: 0.58rem 0.82rem;
-    font-size: 0.83rem;
+  .rw-account-mobile-stats .rw-account-stat-tile {
+    background-color: #F5F2ED;
+    border-radius: 12px;
+    padding: 0.72rem 0.45rem;
   }
 
-  .nego-offer-card {
-    max-width: 100%;
-    padding: 0.8rem 0.85rem;
+  .rw-account-mobile-stats .rw-account-stat-val {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--rw-ink);
   }
 
-  .nego-policy-banner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.45rem;
-    padding: 0.65rem 0.85rem;
+  .rw-account-mobile-stats .rw-account-stat-lbl {
+    font-size: 0.74rem;
+    color: var(--rw-muted);
   }
 
-  .sched-day-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.45rem;
-    padding: 0.7rem 0.75rem;
-  }
-
-  .sched-day-badge {
-    min-width: 0;
-  }
-
-  .res-slots-grid {
-    grid-template-columns: 1fr;
-    max-height: 240px;
-  }
-
-  .chat-thread {
-    max-height: 45vh;
-    padding: 0.75rem;
-  }
-
-  .chat-bubble {
-    max-width: 90%;
-    font-size: 0.85rem;
-  }
-
-  .chat-proposal-card {
-    max-width: 96%;
-    padding: 0.75rem 0.85rem;
-  }
-
-  .approved-cta-card {
-    padding: 0.8rem 0.9rem;
-  }
-
-  .buyer-proposal-drawer {
-    padding: 0.75rem 0.8rem;
-  }
-
-  .order-queue-card {
-    padding: 0.95rem;
-  }
-
-  .order-info-box {
-    padding: 0.72rem 0.82rem;
-  }
-
-  .rw-warning-pill {
+  .rw-account-nav#accountTabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+    overflow: visible;
     white-space: normal;
-    text-align: left;
-    line-height: 1.3;
   }
 
-  .upload-box {
-    padding: 1rem;
+  .rw-account-nav#accountTabs .rw-account-nav-btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.78rem 0.88rem;
+    border-radius: 12px;
+    background-color: #F5F2ED;
+    color: var(--rw-plum);
+    font-size: 0.86rem;
+    font-weight: 500;
   }
 
-  .rw-radio-card {
-    padding: 0.7rem 0.8rem;
+  .rw-account-nav#accountTabs .rw-account-nav-btn .rw-account-nav-count {
+    color: var(--rw-plum);
+    font-weight: 700;
+    font-size: 0.84rem;
   }
 
-  .council-topbar {
-    padding: 0.65rem 0.85rem;
-    gap: 0.6rem;
+  .rw-account-nav#accountTabs .rw-account-nav-btn.active {
+    background-color: var(--rw-plum-soft);
+    color: var(--rw-plum);
+    font-weight: 600;
   }
 
-  .council-search-wrap {
+  .rw-account-nav#accountTabs .rw-account-nav-btn.active .rw-account-nav-count {
+    color: var(--rw-plum);
+    font-weight: 700;
+  }
+
+  .rw-account-nav#accountTabs .rw-account-nav-btn:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .rw-account-sidebar-footer {
+    display: block;
+    border-top: none;
+    padding-top: 0;
+    margin-top: 0.85rem;
+  }
+
+  .rw-account-sidebar-footer .rw-account-seller-btn {
+    min-height: 46px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  /* Account Dashboard 2-Column Card Grids -> 1 Column */
+  .rw-account-cards-row > [class*="col-"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+  }
+
+  .rw-account-stats-grid {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rw-account-stat-tile {
+    padding: 0.55rem 0.45rem;
+  }
+
+  /* Account Messages Full-Width Stacked Rows */
+  .account-message-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .account-message-card .btn {
+    align-self: flex-start;
+    min-height: 40px;
+  }
+
+  /* Footer Wrapping */
+  .rw-footer > .container {
+    text-align: center;
+    justify-content: center;
+  }
+
+  /* Cart Drawer Padding on Mobile */
+  .rw-cart-drawer-header,
+  .rw-cart-drawer-items,
+  .rw-cart-drawer-footer {
+    padding-inline: 1rem;
+  }
+}
+
+/* ---------- Small Tablet / Large Phone Breakpoint (<= 600px) ---------- */
+@media (max-width: 600px) {
+  .rw-home-featured-grid,
+  .founders-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rw-account-label {
+    display: none !important;
+  }
+}
+
+/* ---------- Narrow Mobile Breakpoint (<= 480px) ---------- */
+@media (max-width: 480px) {
+  .rw-browse-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rw-cart-label {
+    display: none;
+  }
+
+  .rw-brand-name {
+    font-size: 1.38rem;
+  }
+
+  .rw-brand-tagline {
+    font-size: 0.54rem;
+    letter-spacing: 0.12em;
+  }
+
+  .rw-filter-drawer-btn {
+    width: 100%;
+  }
+
+  .rw-detail-actions .btn {
     width: 100%;
     flex: 1 1 100%;
   }
 
-  .council-workspace {
-    padding: 0.9rem 0.85rem;
-  }
-
-  .council-item-thumb {
-    width: 46px;
-    height: 46px;
-  }
-
-  .toast-container {
-    left: 0 !important;
-    right: 0 !important;
+  .rw-hero .d-flex.flex-wrap.gap-2 > .btn {
     width: 100%;
-    padding: 0.75rem !important;
   }
 
-  .toast-container .toast {
-    width: 100%;
+  .seller-listing-card > .d-flex {
+    flex-wrap: wrap;
+  }
+
+  .nego-offer-card,
+  .chat-proposal-card {
     max-width: 100%;
   }
 
-  .modal-footer {
-    flex-wrap: wrap;
-    gap: 0.5rem;
+  .pin-display {
+    font-size: 1.3rem;
+    letter-spacing: 0.16em;
+    padding: 0.4rem 0.75rem;
   }
 
-  .modal-footer > * {
-    margin: 0;
-    flex: 1 1 auto;
-  }
-}
-
-/* Extra-Small Phones (<= 380px) */
-@media (max-width: 380px) {
-  .size-pill {
-    width: 34px;
-    height: 34px;
-    font-size: 0.74rem;
+  .council-search-wrap {
+    width: 100%;
   }
 
-  .rw-avatar-lg {
-    width: 44px;
-    height: 44px;
-    font-size: 1rem;
-  }
-
-  .rw-seg-btn {
-    padding: 0.42rem 0.55rem;
-    font-size: 0.75rem;
+  .rw-account-nav#accountTabs .rw-account-nav-btn {
+    padding: 0.72rem 0.72rem;
+    font-size: 0.82rem;
   }
 }

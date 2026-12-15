@@ -12,9 +12,12 @@ let ui = {
   selectedListingId: "itm-1",
   detailImgIdx: 0,
   browseScrollTop: 0,
+  browseFiltersOpen: false,
   cartOpen: false,
   cartReservationQueue: [],
   accountTab: "reservations", // reservations | listings | schedule | donations | receipts | messages | saved
+  mobileAccountSubViewOpen: false,
+  wasMobileViewport: typeof window !== "undefined" ? window.innerWidth <= 768 : false,
   accountPageState: {
     reservations: 1,
     listings: 1,
@@ -247,7 +250,8 @@ function handleAccountClick() {
   } else if (state.currentRole === "admin") {
     navigate("admin");
   } else {
-    navigate("account", "reservations");
+    ui.mobileAccountSubViewOpen = false;
+    navigate("account");
   }
 }
 
@@ -286,8 +290,17 @@ function navigate(view, param = null) {
       ui.uploadedSellImage = null;
     }
   }
-  if (view === "account" && param) {
-    ui.accountTab = param;
+  if (view === "account") {
+    if (param) {
+      ui.accountTab = param;
+      ui.mobileAccountSubViewOpen = true;
+    } else {
+      ui.mobileAccountSubViewOpen = false;
+    }
+  }
+  const navCollapse = document.getElementById("rwNav");
+  if (navCollapse && navCollapse.classList.contains("show") && typeof bootstrap !== "undefined") {
+    bootstrap.Collapse.getInstance(navCollapse)?.hide();
   }
   updateChrome();
   render();
@@ -374,6 +387,10 @@ function updateCartBadge() {
 }
 
 function openCartDrawer() {
+  const navCollapse = document.getElementById("rwNav");
+  if (navCollapse && navCollapse.classList.contains("show") && typeof bootstrap !== "undefined") {
+    bootstrap.Collapse.getInstance(navCollapse)?.hide();
+  }
   ui.cartOpen = true;
   render();
 }
@@ -558,7 +575,7 @@ function renderHome() {
     <!-- Hero (Figma 01 + WMSU Positioning) -->
     <section class="rw-hero py-5">
       <div class="container py-lg-3">
-        <div class="row align-items-center g-4">
+        <div class="row align-items-center g-4 rw-home-hero-row">
           <div class="col-lg-6">
             <span class="badge badge-verified mb-3 py-2 px-3">
               <i class="bi bi-patch-check-fill me-1"></i>VERIFIED WMSU CAMPUS MARKETPLACE · ZAMBOANGA CITY
@@ -609,7 +626,7 @@ function renderHome() {
 
     <!-- How Safe WMSU Campus Handoffs Work -->
     <section class="container py-5">
-      <div class="row g-3">
+      <div class="row g-3 rw-home-steps-row">
         <div class="col-md-3 col-6">
           <div class="rw-card p-3 h-100">
             <div class="fw-bold fs-4 mb-1" style="color:var(--rw-plum);">01</div>
@@ -681,8 +698,8 @@ function renderHome() {
     <!-- Featured Listings -->
     <section class="container pb-5">
       <h4 class="fw-bold mb-3" style="color:var(--rw-plum);">Fresh Verified Campus Finds</h4>
-      <div class="row g-4">
-        ${featured.map(item => `<div class="col-md-4">${renderProductCard(item)}</div>`).join("")}
+      <div class="rw-home-featured-grid">
+        ${featured.map(item => `<div class="rw-grid-item">${renderProductCard(item)}</div>`).join("")}
       </div>
     </section>
 
@@ -818,27 +835,67 @@ function clearFilters() {
   render();
 }
 
+function toggleBrowseFilters() {
+  ui.browseFiltersOpen = !ui.browseFiltersOpen;
+  const panel = document.getElementById("browseFilterSidebarWrap");
+  const btn = document.getElementById("browseMobileFilterBtn");
+  if (panel) panel.classList.toggle("is-open", ui.browseFiltersOpen);
+  if (btn) btn.setAttribute("aria-expanded", String(ui.browseFiltersOpen));
+}
+
+function getActiveBrowseFilterCount() {
+  const f = ui.filters;
+  let count = 0;
+  if (f.category !== "All") count++;
+  if (f.size !== "All") count++;
+  if (f.condition !== "All") count++;
+  if (f.pickup !== "All") count++;
+  if (Number(f.maxPrice) < 1500) count++;
+  if (f.availableOnly) count++;
+  if (f.search) count++;
+  return count;
+}
+
 function renderBrowse() {
   const f = ui.filters;
   const items = getFilteredListings();
   const cats = ["All", "Tops & shirts", "Dresses", "Pants & skirts", "Outerwear", "Accessories"];
   const sizes = ["All", "XS", "S", "M", "L", "XL", "Free Size"];
+  const activeFilterCount = getActiveBrowseFilterCount();
 
   return `
     <section class="container py-4">
       <div class="mb-4">
         <span class="rw-eyebrow">THE REWEAR EDIT · WMSU CAMPUS</span>
-        <h1 class="fw-bold mt-1 mb-1" style="color:var(--rw-plum);">Pre-loved, well-loved.</h1>
+        <h1 class="fw-bold mt-1 mb-1 rw-page-title" style="color:var(--rw-plum);">Pre-loved, well-loved.</h1>
         <p class="text-muted mb-0">Verified student finds with exact measurements and safe on-campus handoffs.</p>
       </div>
 
-      <div class="row g-4">
-        <!-- Left Filter Sidebar (Matched to Figma 02) -->
-        <div class="col-lg-3">
+      <!-- Mobile / Tablet (<= 900px) Collapsible Filter Drawer Toggle -->
+      <div class="rw-browse-filter-toggle-bar mb-3">
+        <button type="button" class="btn btn-rw-outline d-inline-flex align-items-center justify-content-between gap-2 rw-filter-drawer-btn" id="browseMobileFilterBtn" aria-expanded="${ui.browseFiltersOpen}" onclick="toggleBrowseFilters()">
+          <span class="d-inline-flex align-items-center gap-2">
+            <i class="bi bi-sliders"></i>
+            <span>Filter by</span>
+            ${activeFilterCount > 0 ? `<span class="rw-cart-count">${activeFilterCount}</span>` : ""}
+          </span>
+          <i class="bi bi-chevron-down rw-filter-chevron"></i>
+        </button>
+        ${activeFilterCount > 0 ? `
+          <button type="button" class="btn btn-link btn-sm text-decoration-none fw-semibold" style="color:var(--rw-plum);" onclick="clearFilters()">Reset filters</button>
+        ` : ""}
+      </div>
+
+      <div class="rw-browse-layout">
+        <!-- Left Filter Sidebar (Collapsible Drawer <= 900px, Sticky Sidebar > 900px) -->
+        <aside class="rw-browse-sidebar-col ${ui.browseFiltersOpen ? "is-open" : ""}" id="browseFilterSidebarWrap">
           <div class="rw-card p-4 rw-sticky-sidebar">
             <div class="d-flex justify-content-between align-items-center mb-3">
               <h5 class="fw-bold mb-0" style="color:var(--rw-plum);">Filter by</h5>
-              <button class="btn btn-link btn-sm p-0 text-decoration-none" style="color:var(--rw-muted);" onclick="clearFilters()">Reset</button>
+              <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-link btn-sm p-0 text-decoration-none" style="color:var(--rw-muted);" onclick="clearFilters()">Reset</button>
+                <button type="button" class="btn-close rw-filter-close-mobile" aria-label="Close filters" onclick="toggleBrowseFilters()"></button>
+              </div>
             </div>
 
             <div class="mb-4">
@@ -892,10 +949,10 @@ function renderBrowse() {
               <label class="form-check-label small fw-semibold" for="availOnly">Available items only</label>
             </div>
           </div>
-        </div>
+        </aside>
 
-        <!-- Product Grid -->
-        <div class="col-lg-9">
+        <!-- Product Grid (3 cols Desktop -> 2 cols Tablet <= 1024px -> 1 col Mobile <= 480px) -->
+        <div class="rw-browse-main-col">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div class="text-muted small fw-semibold">${items.length} thoughtful find${items.length === 1 ? "" : "s"}</div>
             <div class="d-flex align-items-center gap-2">
@@ -915,8 +972,8 @@ function renderBrowse() {
               <button class="btn btn-rw-primary btn-sm" onclick="clearFilters()">Clear all filters</button>
             </div>
           ` : `
-            <div class="row g-4">
-              ${items.map(item => `<div class="col-sm-6 col-xl-4">${renderProductCard(item)}</div>`).join("")}
+            <div class="rw-browse-grid">
+              ${items.map(item => `<div class="rw-grid-item">${renderProductCard(item)}</div>`).join("")}
             </div>
           `}
         </div>
@@ -949,9 +1006,9 @@ function renderDetail() {
         <span class="fw-semibold" style="color:var(--rw-plum);">${item.title}</span>
       </nav>
 
-      <div class="row g-4 g-lg-5">
+      <div class="rw-detail-layout">
         <!-- Left Photo Gallery -->
-        <div class="col-lg-6">
+        <div class="rw-detail-col">
           <img src="${item.images[ui.detailImgIdx] || item.images[0]}" class="detail-main-img mb-3" alt="${item.title}" />
           <div class="d-flex gap-2 flex-wrap">
             ${item.images.map((src, idx) => `
@@ -977,12 +1034,12 @@ function renderDetail() {
         </div>
 
         <!-- Right Details & Trust Actions -->
-        <div class="col-lg-6">
-          <div class="d-flex align-items-center gap-2 mb-2">
+        <div class="rw-detail-col">
+          <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
             <span class="tag-status position-static ${statusClass}">${item.status}</span>
             <span class="badge-condition text-uppercase">${item.condition}</span>
           </div>
-          <h1 class="fw-bold mb-1" style="color:var(--rw-plum);">${item.title}</h1>
+          <h1 class="fw-bold mb-1 rw-page-title" style="color:var(--rw-plum);">${item.title}</h1>
           <div class="fs-3 fw-bold mb-3" style="color:var(--rw-ink);">${formatPhp(item.price)}</div>
           <p class="text-muted mb-4">${item.description}</p>
 
@@ -1033,19 +1090,19 @@ function renderDetail() {
           <!-- Primary CTAs -->
           <div class="mb-4">
             ${isOwnListing ? `
-              <div class="d-flex flex-wrap gap-2">
+              <div class="rw-detail-actions">
                 <button class="btn btn-rw-primary flex-grow-1" onclick="navigate('sell', 'listings')">Manage in Seller Dashboard</button>
                 <button class="btn btn-rw-outline" onclick="startEditListing('${item.id}')"><i class="bi bi-pencil me-1"></i>Edit Listing</button>
               </div>
             ` : item.status === "Available" ? `
-              <div class="d-flex flex-wrap gap-2">
-                <button class="btn btn-rw-primary flex-grow-1" onclick="openReserveModal('${item.id}')">
+              <div class="rw-detail-actions">
+                <button class="btn btn-rw-primary rw-detail-cta-primary" onclick="openReserveModal('${item.id}')">
                   <i class="bi bi-calendar-check me-1"></i>Reserve for Campus Handoff
                 </button>
-                <button class="btn btn-rw-outline" onclick="openChatModal('${item.id}', '${item.sellerId}')">
+                <button class="btn btn-rw-outline rw-detail-cta-secondary" onclick="openChatModal('${item.id}', '${item.sellerId}')">
                   <i class="bi bi-chat-dots me-1"></i>Message / Offer
                 </button>
-                <button class="btn btn-rw-outline" onclick="addToCart('${item.id}')" ${isInCart ? "disabled" : ""}>
+                <button class="btn btn-rw-outline rw-detail-cta-secondary" onclick="addToCart('${item.id}')" ${isInCart ? "disabled" : ""}>
                   <i class="bi ${isInCart ? "bi-check-lg" : "bi-bag-plus"} me-1"></i>${isInCart ? "In Cart ✓" : "Add to Cart"}
                 </button>
               </div>
@@ -1865,10 +1922,10 @@ function renderSellCreateTab() {
   const sizeOptions = ["XS", "S", "M", "L", "XL", "28", "30", "32", "Free Size"];
 
   return `
-    <div class="row g-4 align-items-start">
+    <div class="rw-create-listing-layout">
       <!-- Left Column Form -->
-      <div class="col-lg-8">
-        <form class="rw-card p-4 p-lg-5" id="sellForm" onsubmit="saveOrPublishListing(event)">
+      <div class="rw-create-form-col">
+        <form class="rw-card p-3 p-sm-4 p-lg-5" id="sellForm" onsubmit="saveOrPublishListing(event)">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
             <h4 class="fw-bold mb-0" style="color:var(--rw-plum);">${isEdit ? "Edit listing" : "Create a clothing listing"}</h4>
             ${isEdit ? `<span class="badge-verified"><i class="bi bi-pencil me-1"></i>Editing: ${editItem.title}</span>` : `<span class="badge bg-light text-muted border rounded-pill px-3 py-1 small">Free to list · 10% fee on sale</span>`}
@@ -1925,18 +1982,18 @@ function renderSellCreateTab() {
             </div>
           </div>
 
-          <div class="row g-3 mb-3">
-            <div class="col-md-4">
+          <div class="row g-3 mb-3 rw-sell-row-3">
+            <div class="col-md-4 rw-sell-col-3">
               <label class="rw-form-label">Condition *</label>
               <select class="form-select rw-select" id="sellCondition" onchange="syncSellLivePreview()" required>
                 ${["Like new", "Very good", "Good"].map(c => `<option value="${c}" ${condVal === c ? "selected" : ""}>${c}</option>`).join("")}
               </select>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-4 rw-sell-col-3">
               <label class="rw-form-label">Color *</label>
               <input type="text" class="form-control rw-input" id="sellColor" value="${escapeHtml(colorVal)}" placeholder="e.g., Sage green" oninput="syncSellLivePreview()" required />
             </div>
-            <div class="col-md-4">
+            <div class="col-md-4 rw-sell-col-3">
               <label class="rw-form-label">Price (PHP) *</label>
               <input type="number" class="form-control rw-input" id="sellPrice" min="50" max="5000" value="${priceVal}" placeholder="e.g., 280" oninput="syncSellLivePreview()" required />
             </div>
@@ -1958,14 +2015,14 @@ function renderSellCreateTab() {
           <!-- Required Exact Measurements -->
           <div class="mb-4">
             <label class="rw-form-label"><i class="bi bi-rulers me-1"></i>Required Exact Measurements (reduces sizing uncertainty) *</label>
-            <div class="row g-2">
-              <div class="col-md-4">
+            <div class="row g-2 rw-sell-row-3">
+              <div class="col-md-4 rw-sell-col-3">
                 <input type="text" class="form-control rw-input" id="meas1" value="${escapeHtml(m1Val)}" placeholder="${mLabels[0]}" oninput="syncSellLivePreview()" required />
               </div>
-              <div class="col-md-4">
+              <div class="col-md-4 rw-sell-col-3">
                 <input type="text" class="form-control rw-input" id="meas2" value="${escapeHtml(m2Val)}" placeholder="${mLabels[1]}" oninput="syncSellLivePreview()" required />
               </div>
-              <div class="col-md-4">
+              <div class="col-md-4 rw-sell-col-3">
                 <input type="text" class="form-control rw-input" id="meas3" value="${escapeHtml(m3Val)}" placeholder="${mLabels[2]}" oninput="syncSellLivePreview()" required />
               </div>
             </div>
@@ -2031,7 +2088,7 @@ function renderSellCreateTab() {
       </div>
 
       <!-- Right Column: Dynamic Live Buyer Preview + Readiness Checklist -->
-      <div class="col-lg-4">
+      <div class="rw-create-preview-col">
         <div class="rw-sticky-sidebar rw-sell-preview-sidebar">
           <!-- 1. Live Buyer Preview -->
           <div class="rw-card p-3 p-lg-4 mb-3">
@@ -3791,64 +3848,190 @@ function renderAccount() {
   const myReceipts = state.receipts.filter(rc => rc.buyerName === u.name || rc.sellerName === u.name);
   const savedItems = state.listings.filter(l => u.wishlist.includes(l.id));
   const myMsgs = state.messages.filter(m => m.fromId === u.id || m.toId === u.id);
+  const scheduleCount = countScheduleBlocks(ensureUserSchedule(u));
 
   const totalEarned = stats.completedPayouts;
   const itemsRehomed = myListings.filter(l => l.status === "Sold" || l.status === "Donated").length + myDonations.length;
 
+  const navItems = [
+    {
+      key: "reservations",
+      label: "Purchases",
+      count: myReservations.length,
+      title: "My purchases",
+      subtitle: "Track your reserved campus handoffs, view 6-digit handoff PINs, and manage active meetups."
+    },
+    {
+      key: "schedule",
+      label: "Handoff schedule",
+      count: scheduleCount,
+      title: "Campus handoff schedule",
+      subtitle: "Configure your recurring weekly WMSU free blocks to auto-match meetup windows with peers."
+    },
+    {
+      key: "listings",
+      label: "Listings",
+      count: myListings.length,
+      title: "My listings",
+      subtitle: "Review your pre-loved pieces, pending buyer offers, and active campus reservations."
+    },
+    {
+      key: "donations",
+      label: "Donations",
+      count: myDonations.length,
+      title: "My donations",
+      subtitle: "Track your pledged clothes and booth drop-off slips for WMSU Student Council drives."
+    },
+    {
+      key: "receipts",
+      label: "Receipts",
+      count: myReceipts.length,
+      title: "Digital receipts",
+      subtitle: "View and print itemized receipts from your PIN-verified WMSU campus handoffs."
+    },
+    {
+      key: "messages",
+      label: "Messages",
+      count: myMsgs.length,
+      title: "Messages",
+      subtitle: "Continue price, handoff spot, and meetup time conversations with verified WMSU peers."
+    },
+    {
+      key: "saved",
+      label: "Saved items",
+      count: savedItems.length,
+      title: "Saved items",
+      subtitle: "Find the pieces you've saved and check whether they're still available."
+    }
+  ];
+
+  const activeSection = navItems.find(item => item.key === ui.accountTab) || navItems[0];
+
   return `
     <section class="container py-4">
-      <!-- Student Profile Header -->
-      <div class="rw-card p-4 mb-4">
-        <div class="row align-items-center g-3">
-          <div class="col-md-7 d-flex align-items-center gap-3">
-            <div class="rw-avatar rw-avatar-lg">${u.initials}</div>
-            <div>
-              <div class="d-flex flex-wrap align-items-center gap-2">
-                <h4 class="fw-bold mb-0" style="color:var(--rw-plum);">${u.name}</h4>
-                <span class="badge-verified"><i class="bi bi-patch-check-fill me-1"></i>Verified WMSU (${u.studentId})</span>
+      <div class="rw-account-layout ${ui.mobileAccountSubViewOpen ? "is-mobile-subview" : ""}">
+        <!-- Left Sidebar (Desktop > 768px) / Initial Account Profile Overview Card (Mobile <= 768px) -->
+        <aside class="rw-account-sidebar">
+          <div class="rw-card rw-account-sidebar-card rw-sticky-sidebar">
+            <div class="rw-account-sidebar-head">
+              <div class="rw-account-sidebar-title">My account</div>
+            </div>
+
+            <!-- Phone-Mode Integrated Student Profile & Stats -->
+            <div class="rw-account-mobile-profile">
+              <div class="rw-account-mobile-identity">
+                <div class="rw-avatar rw-account-mobile-avatar">${u.initials}</div>
+                <div class="min-w-0">
+                  <div class="rw-account-mobile-name">${u.name}</div>
+                  <div class="rw-account-mobile-verified">Verified WMSU (${u.studentId})</div>
+                </div>
               </div>
-              <div class="small text-muted">${u.college} · ${u.email}</div>
-              <div class="small mt-1">
-                <span class="fw-bold" style="color:#C8890D;">★ ${u.rating}</span> ·
-                <span class="fw-semibold" style="color:var(--rw-sage-dark);">${u.handoffRate}% Handoff Rate</span> ·
-                <span class="${u.strikes > 0 ? "text-danger fw-bold" : "text-muted"}">No-Show Strikes: ${u.strikes} / ${REWEAR_CONFIG.maxNoShowStrikes}</span>
+              <div class="rw-account-mobile-college">${u.college} · ${u.email}</div>
+              <div class="rw-account-mobile-trust">
+                <span class="rw-account-mobile-star">★</span> ${u.rating} · ${u.handoffRate}% Handoff Rate · No-Show Strikes: ${u.strikes} / ${REWEAR_CONFIG.maxNoShowStrikes}
+              </div>
+
+              <div class="rw-account-mobile-stats">
+                <div class="rw-account-stat-tile">
+                  <div class="rw-account-stat-val">${formatPhp(totalEarned)}</div>
+                  <div class="rw-account-stat-lbl">Net Earned</div>
+                </div>
+                <div class="rw-account-stat-tile">
+                  <div class="rw-account-stat-val">${itemsRehomed}</div>
+                  <div class="rw-account-stat-lbl">Rehomed</div>
+                </div>
+                <div class="rw-account-stat-tile">
+                  <div class="rw-account-stat-val">${myReceipts.length}</div>
+                  <div class="rw-account-stat-lbl">Receipts</div>
+                </div>
+              </div>
+            </div>
+
+            <nav class="rw-account-nav" id="accountTabs" aria-label="My account sections">
+              ${navItems.map(tab => `
+                <button
+                  type="button"
+                  class="rw-account-nav-btn ${ui.accountTab === tab.key ? "active" : ""}"
+                  onclick="openAccountSection('${tab.key}')"
+                >
+                  <span>${tab.label}</span>
+                  <span class="rw-account-nav-count">${tab.count}</span>
+                </button>
+              `).join("")}
+            </nav>
+
+            <div class="rw-account-sidebar-footer">
+              <button type="button" class="btn rw-account-seller-btn w-100" onclick="navigate('sell', 'listings')">
+                Seller Dashboard (${myListings.length})
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Main Workspace (Desktop > 768px, or Drilled-Down Sub-View on Mobile <= 768px) -->
+        <div class="rw-account-main" id="accountSectionTop">
+          <!-- Mobile Sub-View Top Back Bar (<= 768px) -->
+          <div class="rw-account-mobile-subhead mb-3">
+            <div class="rw-account-mobile-topbar">
+              <button type="button" class="btn btn-rw-outline btn-sm rw-account-back-btn" onclick="backToAccountOverview()">
+                ← Back to My Account
+              </button>
+              <h1 class="rw-account-mobile-title mb-0">${activeSection.label} (${activeSection.count})</h1>
+            </div>
+            <p class="text-muted small mb-0 mt-2">${activeSection.subtitle}</p>
+          </div>
+
+          <!-- Desktop Section Header (> 768px) -->
+          <div class="rw-account-header rw-account-desktop-only mb-3">
+            <h1 class="rw-account-heading mb-1">${activeSection.title}</h1>
+            <p class="text-muted mb-0 rw-account-subtitle">${activeSection.subtitle}</p>
+          </div>
+
+          <!-- Desktop Compact Student Profile Strip (> 768px) -->
+          <div class="rw-card rw-account-profile-card rw-account-desktop-only mb-4">
+            <div class="rw-account-profile-info">
+              <div class="rw-avatar rw-avatar-lg">${u.initials}</div>
+              <div class="min-w-0">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <h4 class="fw-bold mb-0 rw-account-user-name">${u.name}</h4>
+                  <span class="badge-verified"><i class="bi bi-check2 me-1"></i>Verified WMSU (${u.studentId})</span>
+                </div>
+                <div class="rw-account-user-meta">${u.college} · ${u.email}</div>
+                <div class="rw-account-user-trust">
+                  <span class="fw-bold" style="color:#C8890D;">★ ${u.rating}</span> ·
+                  <span class="fw-semibold" style="color:var(--rw-sage-dark);">${u.handoffRate}% Handoff Rate</span> ·
+                  <span class="${u.strikes > 0 ? "text-danger fw-bold" : "text-muted"}">No-Show Strikes: ${u.strikes} / ${REWEAR_CONFIG.maxNoShowStrikes}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rw-account-stats-grid">
+              <div class="rw-account-stat-tile">
+                <div class="rw-account-stat-val">${formatPhp(totalEarned)}</div>
+                <div class="rw-account-stat-lbl">Net Earned</div>
+              </div>
+              <div class="rw-account-stat-tile">
+                <div class="rw-account-stat-val">${itemsRehomed}</div>
+                <div class="rw-account-stat-lbl">Rehomed</div>
+              </div>
+              <div class="rw-account-stat-tile">
+                <div class="rw-account-stat-val">${myReceipts.length}</div>
+                <div class="rw-account-stat-lbl">Receipts</div>
               </div>
             </div>
           </div>
-          <div class="col-md-5">
-            <div class="row g-2 text-center mb-2">
-              <div class="col-4"><div class="p-2 rounded-3" style="background:var(--rw-cream);"><div class="fw-bold fs-5" style="color:var(--rw-plum);">${formatPhp(totalEarned)}</div><div class="text-muted" style="font-size:0.72rem;">Net Earned</div></div></div>
-              <div class="col-4"><div class="p-2 rounded-3" style="background:var(--rw-cream);"><div class="fw-bold fs-5" style="color:var(--rw-plum);">${itemsRehomed}</div><div class="text-muted" style="font-size:0.72rem;">Rehomed</div></div></div>
-              <div class="col-4"><div class="p-2 rounded-3" style="background:var(--rw-cream);"><div class="fw-bold fs-5" style="color:var(--rw-plum);">${myReceipts.length}</div><div class="text-muted" style="font-size:0.72rem;">Receipts</div></div></div>
-            </div>
-            <div class="d-flex flex-wrap gap-2 justify-content-md-end">
-              <button class="btn btn-sm btn-rw-outline py-1 px-3" onclick="ui.accountTab='reservations'; render();"><i class="bi bi-bag me-1"></i>My Purchases</button>
-              <button class="btn btn-sm btn-rw-soft py-1 px-3" onclick="ui.accountTab='schedule'; render();"><i class="bi bi-calendar2-week me-1"></i>Handoff Schedule</button>
-              <button class="btn btn-sm btn-rw-primary py-1 px-3" onclick="navigate('sell', 'listings')"><i class="bi bi-shop me-1"></i>Seller Dashboard (${myListings.length})</button>
-            </div>
+
+          <!-- Active Section Content -->
+          <div class="rw-account-content">
+            ${ui.accountTab === "reservations" ? renderMyReservationsTab(myReservations) : ""}
+            ${ui.accountTab === "schedule" ? renderMyScheduleTab(u) : ""}
+            ${ui.accountTab === "listings" ? renderMyListingsTab(myListings, incomingReservations, stats) : ""}
+            ${ui.accountTab === "donations" ? renderMyDonationsTab(myDonations) : ""}
+            ${ui.accountTab === "receipts" ? renderReceiptsTab(myReceipts) : ""}
+            ${ui.accountTab === "messages" ? renderMessagesTab(myMsgs) : ""}
+            ${ui.accountTab === "saved" ? renderSavedTab(savedItems) : ""}
           </div>
         </div>
-      </div>
-
-      <!-- Account Tabs (Mapped to Buyer View, Campus Schedule & Seller View) -->
-      <ul class="nav rw-tabs border-bottom mb-4 flex-nowrap overflow-auto" id="accountTabs">
-        <li class="nav-item"><button class="nav-link ${ui.accountTab === "reservations" ? "active" : ""}" onclick="ui.accountTab='reservations'; render();">My Purchases (${myReservations.length})</button></li>
-        <li class="nav-item"><button class="nav-link ${ui.accountTab === "schedule" ? "active" : ""}" onclick="ui.accountTab='schedule'; render();"><i class="bi bi-calendar2-check me-1"></i>Campus Handoff Schedule (${countScheduleBlocks(ensureUserSchedule(u))})</button></li>
-        <li class="nav-item"><button class="nav-link ${ui.accountTab === "listings" ? "active" : ""}" onclick="ui.accountTab='listings'; render();">My Listings (${myListings.length})</button></li>
-        <li class="nav-item"><button class="nav-link ${ui.accountTab === "donations" ? "active" : ""}" onclick="ui.accountTab='donations'; render();">My Donations (${myDonations.length})</button></li>
-        <li class="nav-item"><button class="nav-link ${ui.accountTab === "receipts" ? "active" : ""}" onclick="ui.accountTab='receipts'; render();">Receipts (${myReceipts.length})</button></li>
-        <li class="nav-item"><button class="nav-link ${ui.accountTab === "messages" ? "active" : ""}" onclick="ui.accountTab='messages'; render();">Messages (${myMsgs.length})</button></li>
-        <li class="nav-item"><button class="nav-link ${ui.accountTab === "saved" ? "active" : ""}" onclick="ui.accountTab='saved'; render();">Saved (${savedItems.length})</button></li>
-      </ul>
-
-      <div>
-        ${ui.accountTab === "reservations" ? renderMyReservationsTab(myReservations) : ""}
-        ${ui.accountTab === "schedule" ? renderMyScheduleTab(u) : ""}
-        ${ui.accountTab === "listings" ? renderMyListingsTab(myListings, incomingReservations, stats) : ""}
-        ${ui.accountTab === "donations" ? renderMyDonationsTab(myDonations) : ""}
-        ${ui.accountTab === "receipts" ? renderReceiptsTab(myReceipts) : ""}
-        ${ui.accountTab === "messages" ? renderMessagesTab(myMsgs) : ""}
-        ${ui.accountTab === "saved" ? renderSavedTab(savedItems) : ""}
       </div>
     </section>
   `;
@@ -3971,10 +4154,31 @@ function renderAccountPagination(tabName, totalCount, page) {
   `;
 }
 
+function openAccountSection(tabKey) {
+  ui.accountTab = tabKey;
+  ui.mobileAccountSubViewOpen = true;
+  render();
+  if (typeof window !== "undefined" && window.innerWidth <= 768) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function backToAccountOverview() {
+  ui.mobileAccountSubViewOpen = false;
+  render();
+  if (typeof window !== "undefined") {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
 function changeAccountPage(tabName, pageNumber) {
   ui.accountPageState[tabName] = pageNumber;
   render();
-  document.getElementById("accountTabs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (typeof window !== "undefined" && window.innerWidth <= 768) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    (document.getElementById("accountSectionTop") || document.getElementById("accountTabs"))?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 
 function toggleAccountScheduleBlock(day, preset) {
@@ -4064,7 +4268,7 @@ function renderMyListingsTab(myListings, incomingRes, stats) {
         <button class="btn btn-rw-primary" onclick="navigate('sell', 'create')">Create your first listing</button>
       </div>
     ` : `
-      <div class="row g-3">${page.items.map(item => {
+      <div class="row g-3 rw-account-cards-row">${page.items.map(item => {
         const activeRes = incomingRes.find(r => r.listingId === item.id && r.status === "Reserved");
         const doneRes = incomingRes.find(r => r.listingId === item.id && r.status === "Completed");
         const fee = Math.round(item.price * REWEAR_CONFIG.platformFeeRate);
@@ -4237,7 +4441,7 @@ function reportNoShow(resId) {
 function renderMyReservationsTab(myRes) {
   const page = getAccountPage(myRes, "reservations");
   if (!myRes.length) return `<div class="rw-card p-5 text-center"><p class="text-muted mb-3">No campus reservations yet.</p><button class="btn btn-rw-primary" onclick="navigate('browse')">Browse WMSU Finds</button></div>`;
-  return `<div class="row g-3">${page.items.map(res => {
+  return `<div class="row g-3 rw-account-cards-row">${page.items.map(res => {
     const item = state.listings.find(l => l.id === res.listingId);
     const seller = state.users[res.sellerId];
     return `
@@ -4346,7 +4550,7 @@ function openReceiptModal(receiptId, forcePerspective = null) {
 function renderMyDonationsTab(myDonations) {
   const page = getAccountPage(myDonations, "donations");
   if (!myDonations.length) return `<div class="rw-card p-5 text-center"><p class="text-muted mb-3">No Student Council donation pledges yet.</p><button class="btn btn-rw-primary" onclick="navigate('donate')">Donate via Student Council</button></div>`;
-  return `<div class="row g-3">${page.items.map(d => {
+  return `<div class="row g-3 rw-account-cards-row">${page.items.map(d => {
     const drive = state.drives.find(dr => dr.id === d.driveId) || state.drives[0];
     return `
       <div class="col-md-6">
@@ -4373,7 +4577,7 @@ function renderReceiptsTab(myReceipts) {
   if (!myReceipts.length) return `<div class="rw-card p-5 text-center text-muted">Complete a PIN-verified campus handoff to generate your first Digital Receipt.</div>`;
   const activeUser = getActiveUser();
   return `
-    <div class="row g-3">
+    <div class="row g-3 rw-account-cards-row">
       ${page.items.map(rc => {
         const isSellerRow = state.currentRole === "admin" || (activeUser && rc.sellerName === activeUser.name);
         return `
@@ -4435,7 +4639,7 @@ function renderMessagesTab(myMsgs) {
 function renderSavedTab(savedItems) {
   const page = getAccountPage(savedItems, "saved");
   if (!savedItems.length) return `<div class="rw-card p-5 text-center text-muted">No saved items yet. Tap the heart on any item in Browse.</div>`;
-  return `<div class="row g-3">${page.items.map(item => `<div class="col-md-6">${renderProductCard(item)}</div>`).join("")}</div>${renderAccountPagination("saved", savedItems.length, page)}`;
+  return `<div class="row g-3 rw-account-cards-row">${page.items.map(item => `<div class="col-md-6">${renderProductCard(item)}</div>`).join("")}</div>${renderAccountPagination("saved", savedItems.length, page)}`;
 }
 
 /* =========================================================
@@ -6543,10 +6747,24 @@ function syncNavbarStickyOffset() {
   document.documentElement.style.setProperty("--rw-sticky-offset", `${offset}px`);
 }
 
+function handleAccountViewportResize() {
+  const isMobileNow = window.innerWidth <= 768;
+  if (isMobileNow !== ui.wasMobileViewport) {
+    ui.wasMobileViewport = isMobileNow;
+    if (isMobileNow && ui.view === "account") {
+      ui.mobileAccountSubViewOpen = false;
+      render();
+    }
+  }
+}
+
 // Initial Boot
 document.addEventListener("DOMContentLoaded", () => {
   syncNavbarStickyOffset();
-  window.addEventListener("resize", syncNavbarStickyOffset);
+  window.addEventListener("resize", () => {
+    syncNavbarStickyOffset();
+    handleAccountViewportResize();
+  });
   const nav = document.querySelector(".rw-navbar");
   if (nav && typeof ResizeObserver !== "undefined") {
     new ResizeObserver(syncNavbarStickyOffset).observe(nav);

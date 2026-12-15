@@ -46,45 +46,41 @@
     </div>
   </div>
 
-  <!-- Primary Navigation Bar (Matched to Website Logo + Prototype Lockup) -->
-  <nav class="navbar navbar-expand-lg rw-navbar sticky-top">
-    <div class="container">
-      <a class="navbar-brand rw-brand d-inline-flex align-items-center gap-2 text-decoration-none me-4" href="#" onclick="navigate('home'); return false;" aria-label="ReWear home">
-        <span class="rw-brand-symbol">
-          <img src="assets/rewear-mark.png" alt="ReWear logo" width="44" height="44" />
-        </span>
-        <span class="d-flex flex-column">
-          <span class="rw-brand-name">rewear</span>
-          <span class="rw-brand-tagline">RELOVE. REUSE. REPEAT.</span>
-        </span>
+  <!-- Primary Navigation Bar (Matched to Figma Header — Responsive <= 768px Mobile Drawer) -->
+  <nav class="navbar navbar-expand-md rw-navbar sticky-top">
+    <div class="container rw-navbar-container">
+      <a class="navbar-brand d-flex flex-column text-decoration-none me-md-3 order-1" href="#" onclick="navigate('home'); return false;">
+        <span class="rw-brand-name">rewear</span>
+        <span class="rw-brand-tagline">RELOVE. REUSE. REPEAT.</span>
       </a>
 
-      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#rwNav">
-        <span class="navbar-toggler-icon"></span>
-      </button>
+      <!-- Always-reachable Cart, Account & Mobile Menu Toggle -->
+      <div class="d-flex align-items-center gap-2 ms-auto ms-md-0 order-2 order-md-3 rw-navbar-actions">
+        <button type="button" class="rw-nav-cart" id="navCartBtn" onclick="openCartDrawer()" aria-label="Open cart">
+          <i class="bi bi-bag"></i>
+          <span class="rw-cart-label">Cart</span>
+          <span class="rw-cart-count d-none" id="navCartCount" aria-live="polite">0</span>
+        </button>
+        <button class="btn p-0 d-flex align-items-center gap-2 border-0 bg-transparent text-start rw-account-trigger" id="accountNavBtn" onclick="handleAccountClick()" aria-label="My account">
+          <span class="rw-avatar" id="navAvatar">Z</span>
+          <span class="small fw-semibold rw-account-label" id="navAccountLabel" style="color:var(--rw-ink);">My account</span>
+        </button>
+        <button class="navbar-toggler rw-nav-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#rwNav" aria-controls="rwNav" aria-expanded="false" aria-label="Toggle navigation menu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
 
-      <div class="collapse navbar-collapse" id="rwNav">
-        <ul class="navbar-nav mx-auto gap-lg-2 my-2 my-lg-0" id="mainNavLinks">
+      <div class="collapse navbar-collapse order-3 order-md-2" id="rwNav">
+        <ul class="navbar-nav mx-md-auto gap-md-1 gap-lg-2 my-2 my-md-0" id="mainNavLinks">
           <li class="nav-item"><a class="nav-link rw-nav-link active" data-view="home" onclick="navigate('home')">Home</a></li>
           <li class="nav-item"><a class="nav-link rw-nav-link" data-view="browse" onclick="navigate('browse')">Browse</a></li>
           <li class="nav-item"><a class="nav-link rw-nav-link" data-view="sell" onclick="navigate('sell')">Sell</a></li>
           <li class="nav-item"><a class="nav-link rw-nav-link" data-view="donate" onclick="navigate('donate')">Donate</a></li>
         </ul>
 
-        <div class="d-flex align-items-center gap-3 flex-wrap">
-          <div class="rw-search-wrap">
-            <i class="bi bi-search"></i>
-            <input type="text" id="globalSearchInput" class="form-control rw-search-input" placeholder="Search pre-loved finds" oninput="handleGlobalSearch(this.value)" />
-          </div>
-          <button type="button" class="rw-nav-cart" id="navCartBtn" onclick="openCartDrawer()" aria-label="Open cart">
-            <i class="bi bi-bag"></i>
-            <span>Cart</span>
-            <span class="rw-cart-count d-none" id="navCartCount" aria-live="polite">0</span>
-          </button>
-          <button class="btn p-0 d-flex align-items-center gap-2 border-0 bg-transparent text-start" id="accountNavBtn" onclick="handleAccountClick()">
-            <span class="rw-avatar" id="navAvatar">Z</span>
-            <span class="small fw-semibold" id="navAccountLabel" style="color:var(--rw-ink);">My account</span>
-          </button>
+        <div class="rw-search-wrap me-md-2 me-lg-3 my-2 my-md-0">
+          <i class="bi bi-search"></i>
+          <input type="text" id="globalSearchInput" class="form-control rw-search-input" placeholder="Search pre-loved finds" oninput="handleGlobalSearch(this.value)" />
         </div>
       </div>
     </div>
