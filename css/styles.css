@@ -1315,6 +1315,280 @@ main h1 {
   }
 }
 
+/* Student Council & Admin portal visual refresh */
+main .council-shell {
+  background: #F6F4F1;
+}
+
+main .council-shell .council-sidebar {
+  width: 270px;
+  padding: 1.35rem 1rem 1rem;
+  background: #FFFFFF;
+  border-right-color: #E7E1DA;
+}
+
+main .council-shell .council-sidebar > .px-2.mb-3 {
+  margin-bottom: 1.35rem !important;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid #EEE9E3;
+}
+
+main .council-shell .council-sidebar .rw-brand-name {
+  color: var(--rw-plum);
+  letter-spacing: -0.045em;
+}
+
+main .council-shell .council-sidebar .rw-brand-tagline {
+  margin-top: 0.1rem;
+  color: #847987;
+  font-size: 0.58rem;
+  letter-spacing: 0.13em;
+}
+
+main .council-shell .council-role-badge,
+main .council-shell .admin-role-badge {
+  min-height: 30px;
+  border-radius: var(--rw-radius-pill);
+  padding-inline: 0.75rem;
+}
+
+main .council-shell .council-nav-list {
+  gap: 0.38rem;
+}
+
+main .council-shell .council-nav-btn {
+  min-height: 44px;
+  padding: 0.68rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: #5D5360;
+  font-weight: 600;
+}
+
+main .council-shell .council-nav-btn > span:first-child {
+  display: inline-flex;
+  align-items: center;
+}
+
+main .council-shell .council-nav-btn > span:first-child .bi {
+  width: 1.15rem;
+  color: #827787;
+  font-size: 0.95rem;
+}
+
+main .council-shell .council-nav-btn:hover {
+  background: #F8F5F8;
+  color: var(--rw-plum);
+}
+
+main .council-shell .council-nav-btn.active {
+  border-color: #E8DFEA;
+  background: var(--rw-plum-soft);
+  color: var(--rw-plum);
+  box-shadow: none;
+}
+
+main .council-shell .council-nav-btn.active > span:first-child .bi {
+  color: var(--rw-plum);
+}
+
+main .council-shell .council-nav-btn.active .council-nav-count {
+  background: #FFFFFF;
+  color: var(--rw-plum);
+}
+
+main .council-shell .council-sidebar-footer {
+  padding-top: 1.1rem;
+  border-top-color: #EEE9E3;
+}
+
+main .council-shell .council-sidebar-footer > div:first-child {
+  border-radius: 14px !important;
+  background: #F8F6F3 !important;
+  border-color: #EEE9E3 !important;
+}
+
+main .council-shell .council-sidebar-footer .btn-rw-outline {
+  min-height: 38px;
+  border-radius: 11px;
+}
+
+main .council-shell .council-main {
+  background: #F6F4F1;
+}
+
+main .council-shell .council-topbar {
+  min-height: 108px;
+  padding: 0.95rem clamp(1rem, 3vw, 2.25rem);
+  border-bottom-color: #E8E2DB;
+  background: rgba(255, 255, 255, 0.97);
+}
+
+main .council-shell .council-topbar h5 {
+  font-size: 1.75rem;
+  letter-spacing: -0.025em;
+}
+
+main .council-shell .council-topbar h5 + div {
+  max-width: 540px;
+  margin-top: 0.22rem;
+  font-size: 0.84rem !important;
+  line-height: 1.45;
+}
+
+main .council-shell .council-search-wrap {
+  width: min(320px, 34vw);
+}
+
+main .council-shell .council-search-input {
+  min-height: 40px;
+  border-color: #E9E3DC;
+  background: #F8F6F3;
+  border-radius: 12px;
+}
+
+main .council-shell .council-topbar .rw-avatar {
+  box-shadow: 0 0 0 3px #F6F4F1;
+}
+
+main .council-shell .council-workspace {
+  max-width: 1480px;
+  padding: clamp(1.15rem, 2.5vw, 2rem) clamp(1rem, 3vw, 2.25rem) 2.5rem;
+}
+
+main .council-shell .council-workspace .rw-card,
+main .council-shell .council-workspace .rw-card-sage {
+  border: 1px solid #E8E2DB;
+  border-radius: 18px;
+  box-shadow: 0 3px 12px rgba(75, 62, 77, 0.045);
+}
+
+main .council-shell .council-workspace .rw-card {
+  background: #FFFFFF;
+}
+
+main .council-shell .council-workspace h5,
+main .council-shell .council-workspace h6 {
+  letter-spacing: -0.015em;
+}
+
+main .council-shell .council-workspace .council-kpi-card {
+  min-height: 150px;
+  padding: 1.15rem 1.2rem;
+  border-color: #E8E2DB;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgba(75, 62, 77, 0.045);
+}
+
+main .council-shell .council-workspace .council-kpi-card .small {
+  color: #716777 !important;
+  font-size: 0.78rem;
+}
+
+main .council-shell .council-workspace .council-kpi-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+main .council-shell .council-workspace .kpi-value {
+  font-size: 1.8rem;
+  letter-spacing: -0.045em;
+}
+
+main .council-shell .council-workspace .council-fee-tag {
+  display: inline-flex;
+  margin-top: 0.12rem;
+  border: 1px solid #EEE9E3;
+  background: #F8F6F3;
+  color: #766B7A;
+  font-weight: 600;
+}
+
+main .council-shell .council-workspace .p-3.rounded-4.border.bg-white {
+  border-color: #EAE5DF !important;
+  border-radius: 14px !important;
+  box-shadow: 0 2px 8px rgba(75, 62, 77, 0.035);
+}
+
+main .council-shell .council-workspace .admin-audit-table {
+  --bs-table-bg: transparent;
+}
+
+main .council-shell .council-workspace .table-responsive {
+  border: 1px solid #EAE5DF;
+  border-radius: 14px;
+  background: #FFFFFF;
+}
+
+@media (max-width: 991.98px) {
+  main .council-shell .council-sidebar {
+    width: min(280px, 86vw);
+    padding-top: 1.2rem;
+  }
+
+  main .council-shell .council-workspace {
+    max-width: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  main .council-shell .council-topbar {
+    min-height: 0;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+  }
+
+  main .council-shell .council-topbar h5 {
+    font-size: 1.12rem;
+  }
+
+  main .council-shell .council-topbar > .d-flex:last-child {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.75rem !important;
+  }
+
+  main .council-shell .council-search-wrap {
+    width: auto;
+    flex: 1 1 180px;
+  }
+
+  main .council-shell .council-topbar > .d-flex:last-child > .border-start {
+    padding-left: 0.75rem !important;
+  }
+
+  main .council-shell .council-workspace {
+    padding: 1rem 0.85rem 1.75rem;
+  }
+
+  main .council-shell .council-workspace .council-kpi-card {
+    min-height: 132px;
+    padding: 0.95rem;
+  }
+
+  main .council-shell .council-workspace .kpi-value {
+    font-size: 1.55rem;
+  }
+}
+
+@media (max-width: 420px) {
+  main .council-shell .council-topbar > .d-flex:last-child {
+    flex-wrap: nowrap;
+  }
+
+  main .council-shell .council-topbar > .d-flex:last-child > .border-start {
+    width: auto;
+    flex-shrink: 0;
+    padding-left: 0.65rem !important;
+  }
+
+  main .council-shell .council-search-wrap {
+    flex-basis: 0;
+  }
+}
+
 @media (max-width: 420px) {
   #verifyAccountModal .verify-field-row {
     grid-template-columns: 1fr;
