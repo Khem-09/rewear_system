@@ -582,7 +582,7 @@ function renderHome() {
             </span>
             <h1 class="rw-hero-title mb-3">Good clothes.<br>New stories.</h1>
             <p class="lead mb-4" style="color:var(--rw-ink); font-size:1.05rem;">
-              Sell and buy pre-loved pieces with verified WMSU peers—complete with exact garment measurements, hygiene checklists, and no-show-protected campus handoffs.
+              Buy and sell pre-loved clothes with other WMSU students. Listings include measurements and condition notes, and meetups happen on campus.
             </p>
             <div class="d-flex flex-wrap gap-2">
               <button class="btn btn-rw-primary px-4 py-2" onclick="navigate('browse')">Explore the collection</button>
@@ -644,15 +644,15 @@ function renderHome() {
         <div class="col-md-3 col-6">
           <div class="rw-card p-3 h-100">
             <div class="fw-bold fs-4 mb-1" style="color:var(--rw-plum);">03</div>
-            <div class="fw-bold small mb-1">Anti-No-Show Handoff</div>
-            <div class="text-muted" style="font-size:0.8rem;">Free reservation at approved WMSU spots with 4-hr cancel &amp; 2-strike rule.</div>
+            <div class="fw-bold small mb-1">Campus Meetups</div>
+            <div class="text-muted" style="font-size:0.8rem;">Meet at an approved WMSU spot. Cancel for free up to 4 hours before.</div>
           </div>
         </div>
         <div class="col-md-3 col-6">
           <div class="rw-card p-3 h-100">
             <div class="fw-bold fs-4 mb-1" style="color:var(--rw-plum);">04</div>
-            <div class="fw-bold small mb-1">PIN &amp; Digital Receipt</div>
-            <div class="text-muted" style="font-size:0.8rem;">Confirm handoff via 6-digit PIN to issue an itemized 10% fee receipt.</div>
+            <div class="fw-bold small mb-1">Handoff Code &amp; Receipt</div>
+            <div class="text-muted" style="font-size:0.8rem;">Use the 6-digit code to confirm the meetup and get a receipt showing the 10% service fee.</div>
           </div>
         </div>
       </div>
@@ -710,7 +710,7 @@ function renderHome() {
           <span class="rw-eyebrow" style="color:var(--rw-peach);">OPTIONAL CAMPUS GIVING · VIA WMSU STUDENT COUNCIL</span>
           <h3 class="fw-bold mt-1 mb-2">Have wearable clothes you just want to pass on?</h3>
           <p class="mb-0 text-white-50 small" style="max-width:640px;">
-            Pledge clean, wearable items to ${openDrives.length} active campus drive(s). Drop them off at the WMSU Student Council booth—the Student Council handles sorting and external community coordination internally.
+            Donate clean, wearable items at ${openDrives.length} active campus booth(s). Drop them off at the Student Council booth; the Council handles sorting and community distribution.
           </p>
         </div>
         <div class="flex-shrink-0">
@@ -1139,7 +1139,7 @@ function renderDetail() {
                   <div class="small mt-1">
                     <span class="fw-bold" style="color:#C8890D;">★ ${seller.rating}</span>
                     <span class="text-muted">(${seller.ratingCount} ratings)</span> ·
-                    <span class="fw-semibold" style="color:var(--rw-sage-dark);">${seller.handoffRate}% Handoff Rate · ${seller.strikes} No-Shows</span>
+                    <span class="fw-semibold" style="color:var(--rw-sage-dark);">${seller.handoffRate}% successful meetups · ${seller.strikes} missed meetups</span>
                   </div>
                 </div>
               </div>
@@ -1147,7 +1147,7 @@ function renderDetail() {
           </div>
 
           <div class="d-flex justify-content-between align-items-center small text-muted">
-            <span><i class="bi bi-shield-lock me-1"></i>Protected by 4-hr cancel &amp; 2-strike rule</span>
+            <span><i class="bi bi-shield-lock me-1"></i>Cancel for free up to 4 hours before; missed meetups may pause reservations</span>
             <button class="btn btn-link btn-sm text-muted p-0 text-decoration-none" onclick="reportListing('${item.id}')">
               <i class="bi bi-flag me-1"></i>Report listing
             </button>
@@ -1316,7 +1316,7 @@ function openReserveModal(itemId, prefill = null) {
   if (!requireVerifiedStudent()) return;
   const buyer = getActiveUser();
   if (buyer.strikes >= REWEAR_CONFIG.maxNoShowStrikes) {
-    showToast("Your account has 2 no-show strikes and is temporarily frozen from reserving.", "danger");
+    showToast("Your account has 2 missed meetups, so you can't reserve items right now.", "danger");
     return;
   }
   const item = state.listings.find(l => l.id === itemId);
@@ -1392,7 +1392,7 @@ function openReserveModal(itemId, prefill = null) {
       </span>
     </div>
     <div class="d-flex justify-content-between mb-1">
-      <span>Buyer Reservation / Meetup Fee</span>
+      <span>Item Hold Fee</span>
       <span class="text-success fw-semibold">₱0 (Free)</span>
     </div>
     <hr class="my-2">
@@ -1518,7 +1518,7 @@ function submitReservation(e) {
   bootstrap.Modal.getInstance(document.getElementById("reserveModal")).hide();
   render();
   openHandoffSlip(res.id);
-  showToast("Item reserved! Present your 6-digit PIN at campus handoff.");
+  showToast("Item reserved! Show your 6-digit handoff code at the campus meetup.");
 }
 
 function openHandoffSlip(resId) {
@@ -1532,7 +1532,7 @@ function openHandoffSlip(resId) {
     <h5 class="fw-bold mb-1">${item.title}</h5>
     <div class="text-muted small mb-3">${formatPhp(res.price)} · ${res.paymentMethod}</div>
     <div class="qr-box mb-3">${makeQrSvg(res.pin + res.id)}</div>
-    <div class="small text-muted mb-1">6-DIGIT HANDOFF VERIFICATION PIN</div>
+    <div class="small text-muted mb-1">6-DIGIT HANDOFF CODE</div>
     <div class="pin-display mb-3">${res.pin}</div>
     <div class="text-start p-3 rounded-4 small mb-3" style="background:var(--rw-cream);">
       <div><strong>Pickup Point:</strong> ${res.handoffPoint}</div>
@@ -1569,7 +1569,7 @@ function renderGuestVerificationFallback(sectionTitle = "Seller Dashboard") {
             <span class="rw-eyebrow d-block mb-1">WMSU-ONLY TRUST GATE</span>
             <h2 class="fw-bold mb-2" style="color:var(--rw-plum);">Verify your WMSU account to access ${sectionTitle}</h2>
             <p class="text-muted small mb-4 mx-auto" style="max-width:480px;">
-              You are currently browsing as an <strong>Unverified Guest</strong>. To list pre-loved clothes, negotiate offers, complete campus handoffs, or view your purchases, please verify with your official <code>@wmsu.edu.ph</code> student email and WMSU ID.
+              You are browsing as a <strong>guest</strong>. To list clothes, make offers, meet buyers or sellers, or view your purchases, verify your student email and WMSU ID.
             </p>
             <div class="row g-2 text-start mb-4 small">
               <div class="col-sm-4">
@@ -1583,7 +1583,7 @@ function renderGuestVerificationFallback(sectionTitle = "Seller Dashboard") {
                 <div class="p-3 rounded-4 h-100" style="background:var(--rw-sage-soft);">
                   <i class="bi bi-geo-alt-fill d-block mb-1" style="color:var(--rw-sage-dark);"></i>
                   <strong>Safe Campus Spots</strong>
-                  <div class="text-muted" style="font-size:0.75rem;">6-digit PIN handoff protection.</div>
+                  <div class="text-muted" style="font-size:0.75rem;">Confirm meetups with a 6-digit handoff code.</div>
                 </div>
               </div>
               <div class="col-sm-4">
@@ -1850,10 +1850,10 @@ function renderSell() {
   const stats = getSellerStats(u.id);
   const isEditing = ui.sellTab === "create" && Boolean(ui.editingListingId);
   const subtitle = ui.sellTab === "listings"
-    ? "Manage your clothes, negotiate with buyers, and coordinate campus handoffs."
+    ? "Manage your clothes, talk with buyers, and arrange campus meetups."
     : ui.sellTab === "orders"
-    ? "Review reserved items, verify 6-digit handoff PINs, and track your completed payouts."
-    : "List for free. ReWear charges a 10% service fee only after a PIN-confirmed campus handoff.";
+    ? "Review reserved items, confirm meetups with a 6-digit handoff code, and track your earnings."
+    : "List for free. ReWear charges a 10% service fee only after a campus meetup is complete.";
 
   return `
     <section class="container py-4 rw-sell-page">
@@ -1999,7 +1999,7 @@ function renderSellCreateTab() {
             </div>
           </div>
 
-          <!-- Live 10% Platform Fee & Net Payout Calculator -->
+          <!-- Live 10% Service Fee & Earnings Calculator -->
           <div class="fee-box mb-4" id="sellFeeBox">
             <div class="d-flex justify-content-between align-items-center mb-1">
               <span class="small fw-bold" style="color:var(--rw-plum);"><i class="bi bi-calculator me-1"></i>Transparent 10% Platform Fee Breakdown</span>
@@ -2008,7 +2008,7 @@ function renderSellCreateTab() {
             <div class="row g-2 small mt-1 text-center">
               <div class="col-4"><div class="text-muted">Selling Price</div><div class="fw-bold" id="feePriceVal">₱0</div></div>
               <div class="col-4"><div class="text-muted">ReWear Fee (10%)</div><div class="fw-bold text-danger" id="feeCutVal">−₱0</div></div>
-              <div class="col-4"><div class="text-muted">Your Net Payout</div><div class="fw-bold text-success" id="feeNetVal">₱0</div></div>
+              <div class="col-4"><div class="text-muted">You Earn</div><div class="fw-bold text-success" id="feeNetVal">₱0</div></div>
             </div>
           </div>
 
@@ -2071,7 +2071,7 @@ function renderSellCreateTab() {
           <div class="form-check p-3 rounded-3 mb-4" style="background:var(--rw-peach-soft); padding-left:2.2rem !important;">
             <input class="form-check-input" type="checkbox" id="sellAgreeTerms" ${isEdit ? "checked" : ""} onchange="syncSellLivePreview()" required />
             <label class="form-check-label small" for="sellAgreeTerms">
-              I agree to the <a href="#" class="fw-bold text-decoration-underline" style="color:var(--rw-plum);" onclick="openTermsModal(); return false;">ReWear Seller Terms &amp; Agreement</a>, including the <strong>10% platform service fee</strong> upon completed PIN-verified campus handoff and the <strong>4-hour cancellation / 2-strike policy</strong>.
+              I agree to the <a href="#" class="fw-bold text-decoration-underline" style="color:var(--rw-plum);" onclick="openTermsModal(); return false;">ReWear Seller Terms &amp; Agreement</a>, including the <strong>10% service fee</strong> after a completed campus meetup and the <strong>4-hour cancellation and missed meetup rules</strong>.
             </label>
           </div>
 
@@ -2275,7 +2275,7 @@ function syncSellLivePreview() {
         </div>
       </div>
       <div class="mt-2 px-2 py-1 rounded-3 d-flex justify-content-between align-items-center" style="background:var(--rw-cream);font-size:0.74rem;">
-        <span class="text-muted">Est. Net Payout (after 10%):</span>
+        <span class="text-muted">Estimated earnings (after 10% fee):</span>
         <strong style="color:var(--rw-sage-dark);">${formatPhp(net)}</strong>
       </div>
     `;
@@ -2601,7 +2601,7 @@ function renderSellerInventoryCard(item, stats, isSelected) {
         ${dispStatus === "Active" ? `
           <button type="button" class="btn-seller-action btn-seller-plum" onclick="startEditListing('${item.id}')">Edit</button>
           <button type="button" class="btn-seller-action" onclick="openMarkReservedModal('${item.id}')">Mark Reserved</button>
-          <button type="button" class="btn-seller-action" onclick="openConvertDonationModal('${item.id}')">Convert to Donation</button>
+          <button type="button" class="btn-seller-action" onclick="openConvertDonationModal('${item.id}')">Donate Item Instead</button>
           <button type="button" class="btn-seller-delete ms-auto" onclick="openDeleteListingModal('${item.id}')">Delete</button>
         ` : dispStatus === "Reserved" ? `
           <button type="button" class="btn-seller-action btn-seller-plum" onclick="switchSellTab('orders')">Manage Order</button>
@@ -2746,7 +2746,7 @@ function renderNegotiationPanel(item, sellerUser) {
                     <button type="button" class="btn-seller-action btn-seller-plum" onclick="sellerLockApprovedOrder('${item.id}', '${buyer.id}')">
                       <i class="bi bi-lock-fill me-1"></i>Lock Order Directly for ${escapeHtml(buyer.name.split(" ")[0])}
                     </button>
-                  ` : `<span class="rw-badge-reserved">Reservation Locked</span>`}
+                  ` : `<span class="rw-badge-reserved">Item Reserved</span>`}
                 </div>
               `;
             }
@@ -3138,7 +3138,7 @@ function updateCounterPreview(offerId) {
   const val = Number(inp.value || 0);
   const fee = Math.round(val * REWEAR_CONFIG.platformFeeRate);
   const net = Math.max(0, val - fee);
-  out.innerHTML = `10% fee: <strong>−${formatPhp(fee)}</strong> · Your Net Payout: <strong class="text-success">${formatPhp(net)}</strong>`;
+  out.innerHTML = `10% service fee: <strong>−${formatPhp(fee)}</strong> · You earn: <strong class="text-success">${formatPhp(net)}</strong>`;
 }
 
 function submitCounterOffer(e, offerId) {
@@ -3296,7 +3296,7 @@ function confirmConvertToDonation(e) {
   bootstrap.Modal.getInstance(document.getElementById("convertDonationModal")).hide();
   render();
   openDonationSlip(refId);
-  showToast(`"${item.title}" converted to a WMSU Student Council donation!`);
+  showToast(`"${item.title}" donated to the Student Council. Your Drop-Off Slip is ready.`);
 }
 
 function openMarkReservedModal(listingId) {
@@ -3396,7 +3396,7 @@ function renderSellOrdersTab(u, stats) {
       <div class="col-lg-8">
         <div class="mb-3">
           <h4 class="fw-bold mb-1" style="color:var(--rw-plum);">Orders to Complete</h4>
-          <p class="small text-muted mb-0">Review reserved items, confirm campus handoffs via 6-digit PIN, and track what you've earned.</p>
+          <p class="small text-muted mb-0">Review reserved items, confirm campus meetups with the 6-digit handoff code, and track your earnings.</p>
         </div>
 
         <!-- Summary Strip -->
@@ -3406,11 +3406,11 @@ function renderSellOrdersTab(u, stats) {
             <div class="summary-val">${stats.pendingOrders.length}</div>
           </div>
           <div class="summary-cell">
-            <div class="summary-label">Net Earned (PHP)</div>
+            <div class="summary-label">You Earned (PHP)</div>
             <div class="summary-val">${formatPhp(stats.completedPayouts)}</div>
           </div>
           <div class="summary-cell">
-            <div class="summary-label">Cancellation strikes</div>
+            <div class="summary-label">Missed meetups</div>
             <div class="summary-val ${u.strikes > 0 ? "text-danger" : ""}">${u.strikes} <span class="fs-6 fw-normal text-muted">/ ${REWEAR_CONFIG.maxNoShowStrikes}</span></div>
           </div>
         </div>
@@ -3438,11 +3438,11 @@ function renderSellOrdersTab(u, stats) {
                         <h5 class="fw-bold mb-1" style="color:var(--rw-ink);">${escapeHtml(item.title)}</h5>
                         <div class="small text-muted mb-1">Size ${item.size}</div>
                         <div class="small">
-                          <strong style="color:var(--rw-ink);">${formatPhp(res.price)} selling price</strong>
+                          <strong style="color:var(--rw-ink);">${formatPhp(res.price)} item price</strong>
                           <span class="text-muted"> · </span>
-                          <span class="text-danger fw-semibold">−${formatPhp(res.platformFee)} fee (10%)</span>
+                          <span class="text-danger fw-semibold">−${formatPhp(res.platformFee)} service fee (10%)</span>
                           <span class="text-muted"> · </span>
-                          <strong style="color:var(--rw-sage-dark);">${formatPhp(res.sellerPayout)} net payout</strong>
+                          <strong style="color:var(--rw-sage-dark);">${formatPhp(res.sellerPayout)} you earn</strong>
                         </div>
                       </div>
                     </div>
@@ -3473,7 +3473,7 @@ function renderSellOrdersTab(u, stats) {
 
                   <div class="d-flex flex-wrap gap-2">
                     <button type="button" class="btn btn-rw-primary btn-sm px-4 py-2" onclick="openVerifyPinModal('${res.id}')">
-                      <i class="bi bi-shield-check me-1"></i>Complete Order (Enter PIN)
+                      <i class="bi bi-shield-check me-1"></i>Confirm Handoff
                     </button>
                     <button type="button" class="btn btn-rw-outline btn-sm px-3 py-2" onclick="openCancelOrderModal('${res.id}')">
                       Cancel Order
@@ -3488,7 +3488,7 @@ function renderSellOrdersTab(u, stats) {
         <!-- Recently Completed Orders -->
         ${stats.completedOrders.length > 0 ? `
           <div class="rw-card p-4">
-            <h6 class="fw-bold mb-3" style="color:var(--rw-plum);"><i class="bi bi-receipt-cutoff me-1"></i>Completed Handoffs &amp; Digital Receipts</h6>
+            <h6 class="fw-bold mb-3" style="color:var(--rw-plum);"><i class="bi bi-receipt-cutoff me-1"></i>Completed Meetups &amp; Receipts</h6>
             <div class="d-flex flex-column gap-2">
               ${stats.completedOrders.map(res => {
                 const item = state.listings.find(l => l.id === res.listingId);
@@ -3497,7 +3497,7 @@ function renderSellOrdersTab(u, stats) {
                   <div class="p-3 rounded-4 d-flex flex-wrap align-items-center justify-content-between gap-2" style="background:var(--rw-cream);">
                     <div class="small">
                       <div class="fw-bold">${item ? escapeHtml(item.title) : "Item"} <span class="rw-badge-completed ms-1">Completed</span></div>
-                      <div class="text-muted">Buyer: ${buyer.name} · Net Payout: <strong style="color:var(--rw-sage-dark);">${formatPhp(res.sellerPayout)}</strong> · ${res.completedAt || res.handoffDate}</div>
+                      <div class="text-muted">Buyer: ${buyer.name} · You earned: <strong style="color:var(--rw-sage-dark);">${formatPhp(res.sellerPayout)}</strong> · ${res.completedAt || res.handoffDate}</div>
                     </div>
                     ${res.receiptId ? `<button class="btn btn-sm btn-rw-soft" onclick="openReceiptModal('${res.receiptId}')"><i class="bi bi-receipt me-1"></i>Digital Receipt</button>` : ""}
                   </div>
@@ -3512,17 +3512,17 @@ function renderSellOrdersTab(u, stats) {
       <div class="col-lg-4">
         <div class="rw-card-peach p-4 mb-3">
           <span class="rw-eyebrow">SELL WITH CARE</span>
-          <h4 class="fw-bold mt-2 mb-2" style="color:var(--rw-plum);">Safe, PIN-verified campus handoffs.</h4>
-          <p class="small mb-0">Always inspect payment and enter the buyer's 6-digit handoff PIN on the spot to log your official Digital Receipt.</p>
+          <h4 class="fw-bold mt-2 mb-2" style="color:var(--rw-plum);">Safe campus meetups.</h4>
+          <p class="small mb-0">Check the item and payment, then enter the buyer's 6-digit handoff code to create a receipt.</p>
         </div>
         <div class="rw-card-sage p-4 mb-3">
-          <div class="fs-4 fw-bold" style="color:var(--rw-plum);">4-Hr / 2-Strike</div>
-          <h6 class="fw-bold mb-1">Anti-No-Show Protection</h6>
-          <p class="small mb-0">Cancellations inside the 4-hour meetup window or unexcused no-shows record 1 strike under the 2-strike policy and automatically relist your item.</p>
+          <div class="fs-4 fw-bold" style="color:var(--rw-plum);">Meetup Rules</div>
+          <h6 class="fw-bold mb-1">Cancel or Reschedule</h6>
+          <p class="small mb-0">Cancel at least 4 hours before the meetup. Missing a meetup without a valid reason counts as a missed meetup; after 2, your ability to reserve items may be paused.</p>
         </div>
         <div class="rw-card p-4">
           <h6 class="fw-bold mb-2" style="color:var(--rw-plum);">How the 10% fee works</h6>
-          <p class="small text-muted mb-3">Listing is completely free. Once a buyer inspects the item and confirms the 6-digit handoff PIN, ReWear logs your itemized Digital Receipt.</p>
+          <p class="small text-muted mb-3">Listing is free. After the buyer checks the item and confirms the handoff code, ReWear creates a receipt showing the 10% service fee.</p>
           <button class="btn btn-sm btn-rw-soft w-100" onclick="openTermsModal()">Read full Terms &amp; Agreement</button>
         </div>
       </div>
@@ -3565,7 +3565,7 @@ function updateCancelStrikeNotice() {
     const nextStrikes = Math.min(2, (buyer ? buyer.strikes : 0) + 1);
     box.innerHTML = `
       <div class="fw-bold mb-1" style="color:#8A5300;"><i class="bi bi-exclamation-triangle-fill me-1"></i>2-Strike Cancellation Policy Notice</div>
-      <div>Reporting <strong>Buyer No-Show</strong> logs <strong>1 strike</strong> on ${buyer ? buyer.name : "the buyer"}'s Reliability Score (${nextStrikes}/2 strikes) and keeps your seller record clean (${seller.strikes}/2 strikes).</div>
+      <div>Reporting that ${buyer ? buyer.name : "the buyer"} missed the meetup adds 1 missed meetup (${nextStrikes}/2) to their account. Your record stays at ${seller.strikes}/2 missed meetups.</div>
     `;
   } else {
     const insideWin = res && res.insideFourHourWindow !== false;
@@ -3573,8 +3573,8 @@ function updateCancelStrikeNotice() {
     box.innerHTML = `
       <div class="fw-bold mb-1" style="color:#9B3B2E;"><i class="bi bi-exclamation-triangle-fill me-1"></i>2-Strike Cancellation Policy Notice</div>
       <div>${insideWin
-        ? `Because this meetup is <strong>inside the 4-hour window</strong>, cancelling for a Seller Conflict adds <strong>1 strike</strong> to your account (${nextSellerStrikes}/2 strikes). Reaching 2 strikes triggers a temporary selling/reservation freeze.`
-        : `This meetup is outside the 4-hour window, so cancelling will not add a strike to your account.`
+        ? `Because this meetup is <strong>less than 4 hours away</strong>, cancelling adds <strong>1 missed meetup</strong> to your account (${nextSellerStrikes}/2). After 2 missed meetups, you may not reserve or sell items for a while.`
+        : `This meetup is more than 4 hours away, so cancelling will not count as a missed meetup.`
       }</div>
     `;
   }
@@ -3603,8 +3603,8 @@ function submitSellerCancelOrder(e) {
       targetTitle: `${buyer ? buyer.name : "Buyer"} (${item ? item.title : "Item"})`,
       targetId: res.id,
       reportedBy: seller ? seller.name : "Seller",
-      reason: `Unexcused buyer no-show at ${res.handoffPoint}. Strike #${buyer ? buyer.strikes : 1} applied.`,
-      status: "Strike Issued",
+      reason: `Buyer missed the meetup at ${res.handoffPoint}. Missed meetup ${buyer ? buyer.strikes : 1} recorded.`,
+      status: "Missed Meetup Recorded",
       createdAt: "Just now"
     });
   } else {
@@ -3618,8 +3618,8 @@ function submitSellerCancelOrder(e) {
         targetTitle: `${seller.name} (${item ? item.title : "Item"})`,
         targetId: res.id,
         reportedBy: "System (4-Hr Rule)",
-        reason: `Seller Conflict inside 4-hour window. Strike #${seller.strikes} applied.`,
-        status: "Strike Issued",
+        reason: `Seller cancelled within 4 hours of the meetup. Missed meetup ${seller.strikes} recorded.`,
+        status: "Missed Meetup Recorded",
         createdAt: "Just now"
       });
     }
@@ -3646,7 +3646,7 @@ function renderDonate() {
         <span class="rw-eyebrow" style="color:var(--rw-peach);">PASS IT FORWARD · WMSU STUDENT COUNCIL DRIVES</span>
         <h1 class="fw-bold mt-1 mb-2">A little kindness goes a long way.</h1>
         <p class="mb-0 text-white-50" style="max-width:650px;">
-          Pledge clean, wearable clothes directly to active WMSU Student Council booths. External community or emergency distribution is coordinated internally by the Student Council.
+          Donate clean, wearable clothes at active WMSU Student Council booths. The Council handles any community or emergency distribution.
         </p>
       </div>
     </section>
@@ -3659,7 +3659,7 @@ function renderDonate() {
             <p class="small text-muted mb-4">No price—just drop off at the designated campus booth and receive a Student Council Drop-Off Slip.</p>
 
             <div class="mb-3">
-              <label class="rw-form-label">Select Active WMSU Student Council Drive *</label>
+              <label class="rw-form-label">Choose a Drop-Off Booth *</label>
               <select class="form-select rw-select" id="donDrive" required>
                 ${openDrives.map(d => `<option value="${d.id}">${d.title} (${d.boothLocation})</option>`).join("")}
               </select>
@@ -3737,7 +3737,7 @@ function renderDonate() {
             </div>
 
             <button type="submit" class="btn btn-rw-primary px-4">
-              <i class="bi bi-box2-heart me-1"></i>Submit Donation Pledge &amp; Get Drop-Off Slip
+              <i class="bi bi-box2-heart me-1"></i>Submit Donation &amp; Get Drop-Off Slip
             </button>
           </form>
         </div>
@@ -3806,7 +3806,7 @@ function submitDonation(e) {
   ui.uploadedDonateImage = null;
   saveState();
   openDonationSlip(refId);
-  showToast("Donation pledge created! Present your Drop-Off Slip at the Student Council booth.");
+  showToast("Donation request sent! Show your Drop-Off Slip at the Student Council booth.");
 }
 
 function openDonationSlip(donId) {
@@ -3859,14 +3859,14 @@ function renderAccount() {
       label: "Purchases",
       count: myReservations.length,
       title: "My purchases",
-      subtitle: "Track your reserved campus handoffs, view 6-digit handoff PINs, and manage active meetups."
+      subtitle: "Track campus meetups, view handoff codes, and manage your reservations."
     },
     {
       key: "schedule",
-      label: "Handoff schedule",
+      label: "Meetup schedule",
       count: scheduleCount,
-      title: "Campus handoff schedule",
-      subtitle: "Configure your recurring weekly WMSU free blocks to auto-match meetup windows with peers."
+      title: "Campus meetup schedule",
+      subtitle: "Set your weekly free times so buyers can find a meetup time."
     },
     {
       key: "listings",
@@ -3880,14 +3880,14 @@ function renderAccount() {
       label: "Donations",
       count: myDonations.length,
       title: "My donations",
-      subtitle: "Track your pledged clothes and booth drop-off slips for WMSU Student Council drives."
+      subtitle: "Track your donated clothes and drop-off slips for Student Council booths."
     },
     {
       key: "receipts",
       label: "Receipts",
       count: myReceipts.length,
       title: "Digital receipts",
-      subtitle: "View and print itemized receipts from your PIN-verified WMSU campus handoffs."
+      subtitle: "View and print receipts from completed WMSU campus meetups."
     },
     {
       key: "messages",
@@ -3928,7 +3928,7 @@ function renderAccount() {
               </div>
               <div class="rw-account-mobile-college">${u.college} · ${u.email}</div>
               <div class="rw-account-mobile-trust">
-                <span class="rw-account-mobile-star">★</span> ${u.rating} · ${u.handoffRate}% Handoff Rate · No-Show Strikes: ${u.strikes} / ${REWEAR_CONFIG.maxNoShowStrikes}
+                <span class="rw-account-mobile-star">★</span> ${u.rating} · ${u.handoffRate}% successful meetups · Missed meetups: ${u.strikes} / ${REWEAR_CONFIG.maxNoShowStrikes}
               </div>
 
               <div class="rw-account-mobile-stats">
@@ -3938,7 +3938,7 @@ function renderAccount() {
                 </div>
                 <div class="rw-account-stat-tile">
                   <div class="rw-account-stat-val">${itemsRehomed}</div>
-                  <div class="rw-account-stat-lbl">Rehomed</div>
+                  <div class="rw-account-stat-lbl">Completed Handoffs</div>
                 </div>
                 <div class="rw-account-stat-tile">
                   <div class="rw-account-stat-val">${myReceipts.length}</div>
@@ -3999,8 +3999,8 @@ function renderAccount() {
                 <div class="rw-account-user-meta">${u.college} · ${u.email}</div>
                 <div class="rw-account-user-trust">
                   <span class="fw-bold" style="color:#C8890D;">★ ${u.rating}</span> ·
-                  <span class="fw-semibold" style="color:var(--rw-sage-dark);">${u.handoffRate}% Handoff Rate</span> ·
-                  <span class="${u.strikes > 0 ? "text-danger fw-bold" : "text-muted"}">No-Show Strikes: ${u.strikes} / ${REWEAR_CONFIG.maxNoShowStrikes}</span>
+                  <span class="fw-semibold" style="color:var(--rw-sage-dark);">${u.handoffRate}% successful meetups</span> ·
+                  <span class="${u.strikes > 0 ? "text-danger fw-bold" : "text-muted"}">Missed meetups: ${u.strikes} / ${REWEAR_CONFIG.maxNoShowStrikes}</span>
                 </div>
               </div>
             </div>
@@ -4012,7 +4012,7 @@ function renderAccount() {
               </div>
               <div class="rw-account-stat-tile">
                 <div class="rw-account-stat-val">${itemsRehomed}</div>
-                <div class="rw-account-stat-lbl">Rehomed</div>
+                <div class="rw-account-stat-lbl">Completed Handoffs</div>
               </div>
               <div class="rw-account-stat-tile">
                 <div class="rw-account-stat-val">${myReceipts.length}</div>
@@ -4303,7 +4303,7 @@ function renderMyListingsTab(myListings, incomingRes, stats) {
                   <div class="fw-bold mb-1"><i class="bi bi-clock-history me-1"></i>Reserved by ${state.users[activeRes.buyerId].name}</div>
                   <div>${activeRes.handoffPoint} · ${activeRes.handoffDate} at ${activeRes.handoffTime}</div>
                   <div class="d-flex flex-wrap gap-2 mt-2">
-                    <button class="btn btn-sm btn-rw-primary" onclick="openVerifyPinModal('${activeRes.id}')"><i class="bi bi-check2-circle me-1"></i>Complete Order (PIN)</button>
+                    <button class="btn btn-sm btn-rw-primary" onclick="openVerifyPinModal('${activeRes.id}')"><i class="bi bi-check2-circle me-1"></i>Confirm Handoff</button>
                     <button class="btn btn-sm btn-rw-outline" onclick="openCancelOrderModal('${activeRes.id}')">Cancel Order</button>
                   </div>
                 </div>
@@ -4320,7 +4320,7 @@ function renderMyListingsTab(myListings, incomingRes, stats) {
                 <div class="mt-auto pt-3 d-flex flex-wrap gap-2">
                   <button class="btn btn-sm btn-rw-primary" onclick="startEditListing('${item.id}')">Edit</button>
                   ${pendingOffers.length > 0 ? `<button class="btn btn-sm btn-rw-soft" onclick="ui.selectedNegoListingId='${item.id}'; navigate('sell','listings');">View Offers (${pendingOffers.length})</button>` : ""}
-                  <button class="btn btn-sm btn-rw-outline" onclick="openConvertDonationModal('${item.id}')"><i class="bi bi-box2-heart me-1"></i>Convert to Donation</button>
+                  <button class="btn btn-sm btn-rw-outline" onclick="openConvertDonationModal('${item.id}')"><i class="bi bi-box2-heart me-1"></i>Donate Item Instead</button>
                 </div>
               `}
             </div>
@@ -4334,7 +4334,7 @@ function renderMyListingsTab(myListings, incomingRes, stats) {
 
 function convertListingToDonation(itemId) {
   const item = state.listings.find(l => l.id === itemId);
-  if (!confirm(`Convert "${item.title}" into an optional WMSU Student Council donation pledge? It will be removed from sale.`)) return;
+  if (!confirm(`Donate "${item.title}" to the Student Council instead? It will no longer be for sale.`)) return;
   item.status = "Donated";
   const refId = "USC-DON-" + Math.floor(1000 + Math.random() * 8999);
   state.donations.unshift({
@@ -4353,14 +4353,14 @@ function convertListingToDonation(itemId) {
   saveState();
   render();
   openDonationSlip(refId);
-  showToast("Converted to a WMSU Student Council donation pledge!");
+  showToast("Item donated to the WMSU Student Council.");
 }
 
 function openVerifyPinModal(resId) {
   const res = state.reservations.find(r => r.id === resId);
   document.getElementById("verifyResId").value = resId;
   document.getElementById("verifyPinInput").value = "";
-  document.getElementById("verifyPinHint").innerHTML = `<i class="bi bi-info-circle me-1"></i><strong>Demo Tip:</strong> The buyer's generated PIN for this reservation is <code>${res.pin}</code>.`;
+  document.getElementById("verifyPinHint").innerHTML = `<i class="bi bi-info-circle me-1"></i><strong>Demo:</strong> The buyer's handoff code is <code>${res.pin}</code>.`;
   new bootstrap.Modal(document.getElementById("verifyPinModal")).show();
 }
 
@@ -4370,7 +4370,7 @@ function confirmHandoffPin(e) {
   const entered = document.getElementById("verifyPinInput").value.trim();
   const res = state.reservations.find(r => r.id === resId);
   if (entered !== res.pin) {
-    showToast("Incorrect 6-digit PIN. Check the buyer's Handoff Pass.", "danger");
+    showToast("That code isn't right. Check the buyer's handoff details.", "danger");
     return;
   }
   const item = state.listings.find(l => l.id === res.listingId);
@@ -4410,14 +4410,14 @@ function confirmHandoffPin(e) {
   bootstrap.Modal.getInstance(document.getElementById("verifyPinModal")).hide();
   render();
   openReceiptModal(receiptId);
-  showToast("Handoff verified! Digital Breakdown Receipt issued.");
+  showToast("Handoff confirmed! Your receipt is ready.");
 }
 
 function reportNoShow(resId) {
   const res = state.reservations.find(r => r.id === resId);
   const buyer = state.users[res.buyerId];
   const item = state.listings.find(l => l.id === res.listingId);
-  if (!confirm(`Report ${buyer.name} as an unexcused no-show? This adds 1 strike to their Reliability Score and relists "${item.title}" as Available.`)) return;
+  if (!confirm(`Record that ${buyer.name} missed the meetup without a valid reason? This adds 1 missed meetup to their account and relists "${item.title}" as Available.`)) return;
 
   res.status = "No-Show";
   item.status = "Available";
@@ -4429,13 +4429,13 @@ function reportNoShow(resId) {
     targetTitle: `${buyer.name} (${item.title})`,
     targetId: res.id,
     reportedBy: getActiveUser().name,
-    reason: `Unexcused no-show at ${res.handoffPoint}. Strike #${buyer.strikes} applied.`,
-    status: "Strike Issued",
+    reason: `Buyer missed the meetup without a valid reason at ${res.handoffPoint}. Missed meetup ${buyer.strikes} recorded.`,
+    status: "Missed Meetup Recorded",
     createdAt: "Just now"
   });
   saveState();
   render();
-  showToast(`No-show recorded (${buyer.strikes}/2 strikes) and item relisted.`, "warning");
+  showToast(`Missed meetup recorded (${buyer.strikes}/2). Item relisted.`, "warning");
 }
 
 function renderMyReservationsTab(myRes) {
@@ -4464,9 +4464,9 @@ function renderMyReservationsTab(myRes) {
           </div>
           <div class="d-flex flex-wrap gap-2">
             ${res.status === "Reserved" ? `
-              <button class="btn btn-sm btn-rw-primary" onclick="openHandoffSlip('${res.id}')"><i class="bi bi-qr-code me-1"></i>View PIN &amp; Pass</button>
-              <button class="btn btn-sm btn-rw-soft" onclick="openVerifyPinModal('${res.id}')"><i class="bi bi-check2-circle me-1"></i>Simulate Seller Confirm</button>
-              <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="cancelReservation('${res.id}')">Cancel (&ge;4h Free)</button>
+              <button class="btn btn-sm btn-rw-primary" onclick="openHandoffSlip('${res.id}')"><i class="bi bi-qr-code me-1"></i>View Handoff Details</button>
+              <button class="btn btn-sm btn-rw-soft" onclick="openVerifyPinModal('${res.id}')"><i class="bi bi-check2-circle me-1"></i>Confirm Handoff</button>
+              <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="cancelReservation('${res.id}')">Cancel (free until 4 hours before)</button>
             ` : res.status === "Completed" ? `
               <button class="btn btn-sm btn-rw-primary" onclick="openReceiptModal('${res.receiptId}', 'buyer')"><i class="bi bi-receipt me-1"></i>Digital Receipt</button>
               ${!res.rated ? `<button class="btn btn-sm btn-rw-outline" onclick="openRatingModal('${res.id}')"><i class="bi bi-star me-1"></i>Rate Handoff</button>` : `<span class="small text-success fw-semibold align-self-center">★ Rated ${res.ratingGiven}/5</span>`}
@@ -4486,7 +4486,7 @@ function cancelReservation(resId) {
   item.status = "Available";
   saveState();
   render();
-  showToast("Reservation cancelled free of penalty (within 4-hour rule).", "info");
+  showToast("Meetup cancelled. No missed meetup was recorded.", "info");
 }
 
 function openReceiptModal(receiptId, forcePerspective = null) {
@@ -4506,11 +4506,11 @@ function openReceiptModal(receiptId, forcePerspective = null) {
           <div class="text-muted" style="font-size:0.68rem;letter-spacing:0.12em;">WMSU VERIFIED CAMPUS MARKETPLACE</div>
         </div>
         <div class="text-end">
-          <span class="badge status-available rounded-pill px-2 py-1">PIN VERIFIED</span>
+          <span class="badge status-available rounded-pill px-2 py-1">HANDOFF CONFIRMED</span>
           <div class="small fw-bold mt-1">${rc.id}</div>
         </div>
       </div>
-      <div class="small text-muted mb-3">Completed: ${rc.completedAt} · PIN: <code>${rc.verifiedPin}</code></div>
+      <div class="small text-muted mb-3">Completed: ${rc.completedAt} · Handoff code: <code>${rc.verifiedPin}</code></div>
 
       <div class="p-3 rounded-3 small mb-3" style="background:var(--rw-cream);">
         <div class="fw-bold mb-1">${escapeHtml(rc.itemTitle)}</div>
@@ -4522,10 +4522,10 @@ function openReceiptModal(receiptId, forcePerspective = null) {
 
       <div class="small">
         <div class="fw-bold text-uppercase mb-2" style="color:var(--rw-plum);letter-spacing:0.06em;font-size:0.74rem;">
-          ${showSellerCommission ? "Seller Payout &amp; Fee Breakdown" : "Buyer Payment Summary"}
+          ${showSellerCommission ? "Seller Earnings &amp; Fees" : "Buyer Payment Summary"}
         </div>
         <div class="d-flex justify-content-between mb-1"><span>Item Price</span><span class="fw-semibold">${formatPhp(rc.itemPrice)}</span></div>
-        <div class="d-flex justify-content-between mb-1"><span>Buyer Reservation / Meetup Fee</span><span class="text-success fw-semibold">₱0 (Free)</span></div>
+        <div class="d-flex justify-content-between mb-1"><span>Item Hold Fee</span><span class="text-success fw-semibold">₱0 (Free)</span></div>
         <div class="d-flex justify-content-between fw-bold ${showSellerCommission ? "py-2 border-top border-bottom my-2" : "pt-2 border-top mt-2 fs-6"}">
           <span>Total Paid by Buyer at Handoff</span><span>${formatPhp(rc.buyerTotal)}</span>
         </div>
@@ -4534,7 +4534,7 @@ function openReceiptModal(receiptId, forcePerspective = null) {
             <span>ReWear Platform Service Fee (${rc.platformFeeRate}%)</span><span>−${formatPhp(rc.platformFee)}</span>
           </div>
           <div class="d-flex justify-content-between fw-bold fs-6 mt-2" style="color:var(--rw-sage-dark);">
-            <span>Your Net Seller Payout</span><span>${formatPhp(rc.netSellerPayout)}</span>
+            <span>You Earned</span><span>${formatPhp(rc.netSellerPayout)}</span>
           </div>
         ` : ""}
       </div>
@@ -4549,7 +4549,7 @@ function openReceiptModal(receiptId, forcePerspective = null) {
 
 function renderMyDonationsTab(myDonations) {
   const page = getAccountPage(myDonations, "donations");
-  if (!myDonations.length) return `<div class="rw-card p-5 text-center"><p class="text-muted mb-3">No Student Council donation pledges yet.</p><button class="btn btn-rw-primary" onclick="navigate('donate')">Donate via Student Council</button></div>`;
+  if (!myDonations.length) return `<div class="rw-card p-5 text-center"><p class="text-muted mb-3">You haven't donated any items to the Student Council yet.</p><button class="btn btn-rw-primary" onclick="navigate('donate')">Donate via Student Council</button></div>`;
   return `<div class="row g-3 rw-account-cards-row">${page.items.map(d => {
     const drive = state.drives.find(dr => dr.id === d.driveId) || state.drives[0];
     return `
@@ -4557,7 +4557,7 @@ function renderMyDonationsTab(myDonations) {
         <div class="rw-card p-3 h-100">
           <div class="d-flex justify-content-between align-items-start mb-1">
             <h6 class="fw-bold mb-0">${d.itemName}</h6>
-            <span class="badge rounded-pill ${d.status === "Pledged" ? "status-reserved" : d.status === "Received on Campus" ? "status-available" : "status-donated"}">${d.status}</span>
+            <span class="badge rounded-pill ${d.status === "Pledged" ? "status-reserved" : d.status === "Received on Campus" ? "status-available" : "status-donated"}">${d.status === "Pledged" ? "Waiting for Drop-Off" : d.status === "Received on Campus" ? "Received at Booth" : "Distributed"}</span>
           </div>
           <div class="small text-muted mb-2">${drive.title}</div>
           <div class="small p-2 px-3 rounded-3 mb-2" style="background:var(--rw-cream);">
@@ -4574,7 +4574,7 @@ function renderMyDonationsTab(myDonations) {
 
 function renderReceiptsTab(myReceipts) {
   const page = getAccountPage(myReceipts, "receipts");
-  if (!myReceipts.length) return `<div class="rw-card p-5 text-center text-muted">Complete a PIN-verified campus handoff to generate your first Digital Receipt.</div>`;
+  if (!myReceipts.length) return `<div class="rw-card p-5 text-center text-muted">Complete a campus meetup to get your first receipt.</div>`;
   const activeUser = getActiveUser();
   return `
     <div class="row g-3 rw-account-cards-row">
@@ -4595,7 +4595,7 @@ function renderReceiptsTab(myReceipts) {
               <div class="small mb-2">
                 ${isSellerRow ? `
                   <span class="text-danger">−${formatPhp(rc.platformFee)} (10%)</span> ·
-                  <strong class="text-success">Net ${formatPhp(rc.netSellerPayout)}</strong>
+                  <strong class="text-success">You earned ${formatPhp(rc.netSellerPayout)}</strong>
                 ` : `
                   <span class="text-success fw-semibold">Meetup Fee ₱0 · Paid ${formatPhp(rc.buyerTotal)}</span>
                 `}
@@ -4873,9 +4873,9 @@ function renderBuyerProposalBubble(prop, item, isBuyerViewer) {
       ` : ""}
       ${isBuyerViewer && prop.status === "Pending" && item.status === "Available" ? `
         <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center">
-          <span class="text-muted" style="font-size:0.7rem;">Demo shortcut:</span>
+          <span class="text-muted" style="font-size:0.7rem;">Quick action:</span>
           <button type="button" class="btn-seller-action btn-seller-sage py-1 px-2" style="font-size:0.71rem;" onclick="sellerApproveProposal('${prop.id}')">
-            <i class="bi bi-magic me-1"></i>Simulate Seller Approve
+            <i class="bi bi-magic me-1"></i>Approve Suggestion
           </button>
         </div>
       ` : ""}
@@ -4911,7 +4911,7 @@ function renderChatThread() {
                   <i class="bi bi-calendar2-check me-1"></i>${escapeHtml(m.ctaLabel || "Reserve Now with Approved Terms →")}
                 </button>
               ` : item && item.status !== "Available" ? `
-                <span class="small text-muted"><i class="bi bi-lock-fill me-1"></i>Reservation Completed / Locked</span>
+                <span class="small text-muted"><i class="bi bi-lock-fill me-1"></i>Item Reserved</span>
               ` : ""}
             </div>
           `;
@@ -5050,19 +5050,19 @@ function renderCouncilPortal() {
   const pageMeta = {
     overview: {
       title: "Overview",
-      subtitle: "Campus clothing intake, booth drop-off verification, and ₱0-fee student distribution."
+      subtitle: "Track donated clothes, confirm drop-offs, and manage items ready to share with students."
     },
     pledges: {
-      title: "Incoming Pledges",
-      subtitle: "Verify hygiene and confirm drop-offs from Donate pledges and converted ReWear listings."
+      title: "Donation Requests",
+      subtitle: "Review student requests and confirm when items arrive at a drop-off booth."
     },
     inventory: {
       title: "Inventory & Distribution",
       subtitle: "Filter collected garments by category or size and log free student distributions."
     },
     schedule: {
-      title: "Drive Schedule",
-      subtitle: "Manage active WMSU campus drop-off booths and officer collection hours."
+      title: "Drop-Off Booths & Hours",
+      subtitle: "View and manage drop-off locations and times."
     }
   }[ui.councilTab] || { title: "Overview", subtitle: "" };
 
@@ -5098,7 +5098,7 @@ function renderCouncilPortal() {
             <span><i class="bi bi-grid-1x2 me-2"></i>Overview</span>
           </button>
           <button type="button" class="council-nav-btn ${ui.councilTab === "pledges" ? "active" : ""}" onclick="switchCouncilTab('pledges')">
-            <span><i class="bi bi-inbox me-2"></i>Incoming Pledges</span>
+            <span><i class="bi bi-inbox me-2"></i>Donation Requests</span>
             <span class="council-nav-count">${pledged.length}</span>
           </button>
           <button type="button" class="council-nav-btn ${ui.councilTab === "inventory" ? "active" : ""}" onclick="switchCouncilTab('inventory')">
@@ -5106,14 +5106,14 @@ function renderCouncilPortal() {
             ${collected.length > 0 ? `<span class="council-nav-count council-nav-count-muted">${collected.length}</span>` : ""}
           </button>
           <button type="button" class="council-nav-btn ${ui.councilTab === "schedule" ? "active" : ""}" onclick="switchCouncilTab('schedule')">
-            <span><i class="bi bi-calendar2-week me-2"></i>Drive Schedule</span>
+            <span><i class="bi bi-calendar2-week me-2"></i>Drop-Off Booths</span>
           </button>
         </nav>
 
         <div class="council-sidebar-footer">
           <div class="p-3 rounded-4 mb-2 small" style="background:var(--rw-cream);border:1px solid var(--rw-border);">
-            <div class="fw-bold mb-1" style="color:var(--rw-plum);font-size:0.78rem;"><i class="bi bi-heart-fill me-1" style="color:var(--rw-sage-dark);"></i>₱0 Platform Fee</div>
-            <div class="text-muted" style="font-size:0.72rem;line-height:1.4;">All campus donations and student distributions carry zero service fees.</div>
+            <div class="fw-bold mb-1" style="color:var(--rw-plum);font-size:0.78rem;"><i class="bi bi-heart-fill me-1" style="color:var(--rw-sage-dark);"></i>No Donation Fees</div>
+            <div class="text-muted" style="font-size:0.72rem;line-height:1.4;">Donations and student distributions are free.</div>
           </div>
           <button type="button" class="btn btn-sm btn-rw-outline w-100 py-1" style="font-size:0.76rem;" onclick="switchRole('student')">
             <i class="bi bi-arrow-left-right me-1"></i>Student Marketplace
@@ -5185,7 +5185,7 @@ function renderCouncilKpiRow() {
       <div class="col-sm-6 col-xl-3">
         <div class="council-kpi-card">
           <div class="d-flex justify-content-between align-items-start mb-2">
-            <span class="small fw-semibold text-muted">Total Items Pledged</span>
+            <span class="small fw-semibold text-muted">Items Pledged</span>
             <span class="council-kpi-icon" style="background:var(--rw-plum-soft);color:var(--rw-plum);"><i class="bi bi-box2-heart"></i></span>
           </div>
           <div>
@@ -5197,7 +5197,7 @@ function renderCouncilKpiRow() {
       <div class="col-sm-6 col-xl-3">
         <div class="council-kpi-card">
           <div class="d-flex justify-content-between align-items-start mb-2">
-            <span class="small fw-semibold text-muted">Awaiting Booth Drop-off</span>
+            <span class="small fw-semibold text-muted">Waiting for Drop-Off</span>
             <span class="council-kpi-icon" style="background:#FDEBC8;color:#8A5400;"><i class="bi bi-clock-history"></i></span>
           </div>
           <div>
@@ -5239,8 +5239,8 @@ function renderPledgeRowCard(d) {
   const size = getDonationSize(d);
   const booth = getDonationBooth(d);
   const cleanTitle = String(d.itemName || "").replace(/\s*\([^)]+\)\s*$/, "");
-  const sourceLabel = d.source || (String(d.note || "").toLowerCase().includes("converted") ? "Converted Listing" : "Direct Pledge");
-  const isConverted = sourceLabel.toLowerCase().includes("converted");
+  const isConverted = String(d.source || d.note || "").toLowerCase().includes("converted");
+  const sourceLabel = isConverted ? "From My Listings" : "Direct Donation";
 
   return `
     <div class="p-3 rounded-4 border bg-white mb-2">
@@ -5273,7 +5273,7 @@ function renderPledgeRowCard(d) {
               <i class="bi bi-qr-code"></i>
             </button>
             <button type="button" class="btn btn-sm btn-rw-primary py-2 px-3" onclick="councilConfirmBoothDropoff('${d.id}')">
-              <i class="bi bi-check2-circle me-1"></i>Confirm Booth Drop-off
+              <i class="bi bi-check2-circle me-1"></i>Confirm Drop-Off
             </button>
           ` : d.status === "Received on Campus" ? `
             <span class="rw-badge-active"><i class="bi bi-check-lg me-1"></i>Collected at Booth</span>
@@ -5298,13 +5298,13 @@ function renderCouncilOverviewView() {
     ${renderCouncilKpiRow()}
 
     <div class="row g-4 align-items-start">
-      <!-- Left: Incoming Pledges Queue Preview -->
+      <!-- Left: Donation Requests Queue Preview -->
       <div class="col-lg-8">
         <div class="rw-card p-4 mb-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
-              <h6 class="fw-bold mb-0" style="color:var(--rw-plum);">Incoming Pledges Awaiting Booth Drop-off</h6>
-              <div class="text-muted" style="font-size:0.76rem;">Includes direct Donate pledges and items converted from Sell &gt; My Listings.</div>
+              <h6 class="fw-bold mb-0" style="color:var(--rw-plum);">Donation Requests Waiting for Drop-Off</h6>
+              <div class="text-muted" style="font-size:0.76rem;">Includes items donated through the Donate form or My Listings.</div>
             </div>
             <button type="button" class="btn btn-sm btn-rw-outline py-1 px-3" onclick="switchCouncilTab('pledges')">
               View All (${state.donations.filter(d => d.status === "Pledged").length}) →
@@ -5314,8 +5314,8 @@ function renderCouncilOverviewView() {
           ${pendingPledges.length === 0 ? `
             <div class="p-4 rounded-4 text-center" style="background:var(--rw-cream);">
               <i class="bi bi-check2-all fs-3" style="color:var(--rw-sage-dark);"></i>
-              <div class="fw-bold small mt-1" style="color:var(--rw-plum);">No pending booth drop-offs matching your filter</div>
-              <div class="text-muted" style="font-size:0.76rem;">Confirmed garments are ready inside Inventory &amp; Distribution.</div>
+              <div class="fw-bold small mt-1" style="color:var(--rw-plum);">No drop-offs match your filters</div>
+              <div class="text-muted" style="font-size:0.76rem;">Items confirmed at the booth are listed in Inventory &amp; Distribution.</div>
             </div>
           ` : pendingPledges.map(d => renderPledgeRowCard(d)).join("")}
         </div>
@@ -5324,8 +5324,8 @@ function renderCouncilOverviewView() {
         <div class="rw-card p-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
-              <h6 class="fw-bold mb-0" style="color:var(--rw-plum);">Collected &amp; Ready for Campus Distribution</h6>
-              <div class="text-muted" style="font-size:0.76rem;">Hygiene-verified garments currently stored at WMSU Student Council booths.</div>
+              <h6 class="fw-bold mb-0" style="color:var(--rw-plum);">Items Ready to Share with Students</h6>
+              <div class="text-muted" style="font-size:0.76rem;">Clean items currently stored at Student Council booths.</div>
             </div>
             <button type="button" class="btn btn-sm btn-rw-soft py-1 px-3" onclick="switchCouncilTab('inventory')">
               Open Inventory (${state.donations.filter(d => d.status === "Received on Campus").length}) →
@@ -5357,9 +5357,9 @@ function renderCouncilOverviewView() {
         </div>
 
         <div class="rw-card-sage p-4">
-          <span class="rw-eyebrow" style="color:var(--rw-sage-dark);">ZERO-FEE CIRCULAR CAMPUS</span>
-          <h6 class="fw-bold mt-1 mb-2" style="color:var(--rw-plum);">1-Click Listing-to-Donation Sync</h6>
-          <p class="small mb-0">Whenever a WMSU seller clicks <strong>Convert to Donation</strong> in My Listings, their item automatically enters your Incoming Pledges queue at ₱0 fee.</p>
+          <span class="rw-eyebrow" style="color:var(--rw-sage-dark);">FREE STUDENT DONATIONS</span>
+          <h6 class="fw-bold mt-1 mb-2" style="color:var(--rw-plum);">Donations from My Listings</h6>
+          <p class="small mb-0">Items students donate from My Listings appear in Donation Requests automatically. Donations are always free.</p>
         </div>
       </div>
     </div>
@@ -5376,16 +5376,16 @@ function renderCouncilPledgesView() {
     <div class="rw-card p-4 mb-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
-          <h5 class="fw-bold mb-0" style="color:var(--rw-plum);">Pending Booth Drop-offs (${pending.length})</h5>
-          <div class="small text-muted">Inspect garment hygiene at the WMSU Student Council Booth and click <strong>Confirm Booth Drop-off</strong> to move into Inventory.</div>
+          <h5 class="fw-bold mb-0" style="color:var(--rw-plum);">Donation Requests (${pending.length})</h5>
+          <div class="small text-muted">Check each item and confirm its drop-off at a Student Council booth.</div>
         </div>
       </div>
 
       ${pending.length === 0 ? `
         <div class="p-5 rounded-4 text-center" style="background:var(--rw-cream);">
           <i class="bi bi-inbox fs-2 text-muted"></i>
-          <h6 class="fw-bold mt-2 mb-1" style="color:var(--rw-plum);">All incoming pledges have been processed</h6>
-          <p class="small text-muted mb-3">New student pledges from Donate or Sell &gt; Convert to Donation will appear here automatically.</p>
+          <h6 class="fw-bold mt-2 mb-1" style="color:var(--rw-plum);">All donation requests have been reviewed</h6>
+          <p class="small text-muted mb-3">New requests from the Donate form or My Listings will appear here.</p>
           <button type="button" class="btn btn-sm btn-rw-primary" onclick="switchCouncilTab('inventory')">Go to Inventory &amp; Distribution</button>
         </div>
       ` : pending.map(d => renderPledgeRowCard(d)).join("")}
@@ -5470,10 +5470,10 @@ function renderCouncilInventoryView() {
         <div class="p-5 rounded-4 text-center" style="background:var(--rw-cream);">
           <i class="bi bi-box-seam fs-2 text-muted"></i>
           <h6 class="fw-bold mt-2 mb-1" style="color:var(--rw-plum);">No inventory items match these filters</h6>
-          <p class="small text-muted mb-3">Try resetting category/size filters or confirm pending drop-offs in Incoming Pledges.</p>
+          <p class="small text-muted mb-3">Try changing the filters or check Donation Requests for items waiting to be dropped off.</p>
           <div class="d-flex justify-content-center gap-2">
             <button type="button" class="btn btn-sm btn-rw-outline" onclick="ui.councilInvCategory='All'; ui.councilInvSize='All'; ui.councilInvStatus='All'; render();">Reset Filters</button>
-            <button type="button" class="btn btn-sm btn-rw-primary" onclick="switchCouncilTab('pledges')">Check Incoming Pledges</button>
+            <button type="button" class="btn btn-sm btn-rw-primary" onclick="switchCouncilTab('pledges')">Check Donation Requests</button>
           </div>
         </div>
       ` : filtered.map(d => {
@@ -5539,8 +5539,8 @@ function renderCouncilScheduleView() {
         <div class="rw-card p-4">
           <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
-              <h5 class="fw-bold mb-0" style="color:var(--rw-plum);">Campus Drop-Off Points &amp; Collection Hours</h5>
-              <div class="small text-muted">Synced live with the student Donate form and Convert to Donation modal.</div>
+              <h5 class="fw-bold mb-0" style="color:var(--rw-plum);">Drop-Off Booths &amp; Hours</h5>
+              <div class="small text-muted">These booths and hours also appear in the Donate form and Donate Item Instead option.</div>
             </div>
           </div>
 
@@ -5568,10 +5568,10 @@ function renderCouncilScheduleView() {
 
                   <div class="d-flex flex-wrap gap-2 mt-2">
                     <button type="button" class="btn-seller-action btn-seller-plum" onclick="openEditDriveScheduleModal('${dr.id}')">
-                      <i class="bi bi-pencil-square me-1"></i>Edit Hours &amp; Booth
+                      <i class="bi bi-pencil-square me-1"></i>Edit Booth &amp; Hours
                     </button>
                     <button type="button" class="btn-seller-action" onclick="toggleDriveStatus('${dr.id}')">
-                      ${dr.status === "Open" ? '<i class="bi bi-pause-circle me-1"></i>Pause Intake' : '<i class="bi bi-play-circle me-1"></i>Reopen Intake'}
+                      ${dr.status === "Open" ? '<i class="bi bi-pause-circle me-1"></i>Stop Accepting Donations' : '<i class="bi bi-play-circle me-1"></i>Accept Donations'}
                     </button>
                   </div>
                 </div>
@@ -5581,26 +5581,26 @@ function renderCouncilScheduleView() {
         </div>
       </div>
 
-      <!-- Add New Drop-Off Point / Drive Schedule -->
+      <!-- Add New Drop-Off Booth -->
       <div class="col-lg-5">
         <div class="rw-card p-4">
-          <span class="rw-eyebrow">SCHEDULE NEW COLLECTION</span>
-          <h5 class="fw-bold mt-1 mb-1" style="color:var(--rw-plum);">Add Campus Drop-Off Schedule</h5>
+          <span class="rw-eyebrow">ADD A NEW DROP-OFF BOOTH</span>
+          <h5 class="fw-bold mt-1 mb-1" style="color:var(--rw-plum);">Add a Drop-Off Booth</h5>
           <p class="small text-muted mb-3">Open a new Student Council drop-off window at an approved WMSU location.</p>
 
           <form onsubmit="createCouncilDrive(event)">
             <div class="mb-3">
-              <label class="rw-form-label">Drive / Collection Title *</label>
+              <label class="rw-form-label">Booth or Collection Name *</label>
               <input type="text" class="form-control rw-input" id="newDriveTitle" placeholder="e.g., Finals Week Commuter Coat & Shirt Drive" required />
             </div>
             <div class="mb-3">
-              <label class="rw-form-label">Campus Drop-Off Point *</label>
+              <label class="rw-form-label">Booth Location *</label>
               <select class="form-select rw-select" id="newDriveBooth" required>
                 ${boothOptions.map(b => `<option value="${b}">${b}</option>`).join("")}
               </select>
             </div>
             <div class="mb-3">
-              <label class="rw-form-label">Collection Days &amp; Hours *</label>
+              <label class="rw-form-label">Drop-Off Days &amp; Hours *</label>
               <input type="text" class="form-control rw-input" id="newDriveSched" placeholder="e.g., Mon–Fri · 9:00 AM – 4:30 PM" required />
             </div>
             <div class="mb-3">
@@ -5799,26 +5799,26 @@ function renderAdminPortal() {
 
   const pageMeta = {
     overview: {
-      title: "Dashboard Overview",
-      subtitle: "Live WMSU marketplace GMV, 10% commission revenue, peer verification, and handoff reliability."
+      title: "Dashboard",
+      subtitle: "Track sales, service fees, student accounts, and successful meetups."
     },
     verification: {
-      title: "Student Verification",
-      subtitle: "Review @wmsu.edu.ph registrations and WMSU Student IDs to grant the Verified Student badge."
+      title: "Verify Students",
+      subtitle: "Review student accounts and WMSU IDs before approving them to buy and sell."
     },
     moderation: {
-      title: "Listings & Moderation",
-      subtitle: "Inspect hygiene declarations, exact measurements, flaw disclosures, and remove rule-breaking posts."
+      title: "Listings & Reports",
+      subtitle: "Check item photos, condition notes, and reports. Remove posts that break the rules."
     },
     disputes: {
-      title: "Orders, Disputes & Strikes",
-      subtitle: "Monitor active campus reservations, 4-hour cancellation alerts, and 2-strike student reliability."
+      title: "Orders & Issues",
+      subtitle: "Review campus meetups, cancellation times, and missed meetup records."
     },
     commission: {
-      title: "Commission & Receipts Log",
-      subtitle: "Read-only financial audit of PIN-verified campus handoffs and 10% ReWear platform fees."
+      title: "Fees & Receipts",
+      subtitle: "View completed sales and the 10% service fee collected from each sale."
     }
-  }[ui.adminTab] || { title: "Dashboard Overview", subtitle: "" };
+  }[ui.adminTab] || { title: "Dashboard", subtitle: "" };
 
   return `
     <div class="council-shell">
@@ -5849,28 +5849,28 @@ function renderAdminPortal() {
 
         <nav class="council-nav-list">
           <button type="button" class="council-nav-btn ${ui.adminTab === "overview" ? "active" : ""}" onclick="switchAdminTab('overview')">
-            <span><i class="bi bi-speedometer2 me-2"></i>Dashboard Overview</span>
+            <span><i class="bi bi-speedometer2 me-2"></i>Dashboard</span>
           </button>
           <button type="button" class="council-nav-btn ${ui.adminTab === "verification" ? "active" : ""}" onclick="switchAdminTab('verification')">
-            <span><i class="bi bi-person-check me-2"></i>Student Verification</span>
+            <span><i class="bi bi-person-check me-2"></i>Verify Students</span>
             <span class="council-nav-count">${m.pendingVerCount}</span>
           </button>
           <button type="button" class="council-nav-btn ${ui.adminTab === "moderation" ? "active" : ""}" onclick="switchAdminTab('moderation')">
-            <span><i class="bi bi-shield-exclamation me-2"></i>Listings &amp; Moderation</span>
+            <span><i class="bi bi-shield-exclamation me-2"></i>Listings &amp; Reports</span>
             ${m.openFlagsCount > 0 ? `<span class="council-nav-count council-nav-count-muted">${m.openFlagsCount}</span>` : ""}
           </button>
           <button type="button" class="council-nav-btn ${ui.adminTab === "disputes" ? "active" : ""}" onclick="switchAdminTab('disputes')">
-            <span><i class="bi bi-exclamation-octagon me-2"></i>Orders, Disputes &amp; Strikes</span>
+            <span><i class="bi bi-exclamation-octagon me-2"></i>Orders &amp; Issues</span>
           </button>
           <button type="button" class="council-nav-btn ${ui.adminTab === "commission" ? "active" : ""}" onclick="switchAdminTab('commission')">
-            <span><i class="bi bi-receipt-cutoff me-2"></i>Commission &amp; Receipts Log</span>
+            <span><i class="bi bi-receipt-cutoff me-2"></i>Fees &amp; Receipts</span>
           </button>
         </nav>
 
         <div class="council-sidebar-footer">
           <div class="p-3 rounded-4 mb-2 small" style="background:var(--rw-cream);border:1px solid var(--rw-border);">
-            <div class="fw-bold mb-1" style="color:var(--rw-plum);font-size:0.78rem;"><i class="bi bi-lock-fill me-1"></i>Trust &amp; Fee Rules</div>
-            <div class="text-muted" style="font-size:0.72rem;line-height:1.4;">10% fee on PIN-verified sales · 4-hr cancel window · 2-strike freeze.</div>
+            <div class="fw-bold mb-1" style="color:var(--rw-plum);font-size:0.78rem;"><i class="bi bi-lock-fill me-1"></i>Marketplace Rules</div>
+            <div class="text-muted" style="font-size:0.72rem;line-height:1.4;">10% fee on completed sales · Cancel at least 4 hours before a meetup · Accounts pause after 2 missed meetups.</div>
           </div>
           <button type="button" class="btn btn-sm btn-rw-outline w-100 py-1" style="font-size:0.76rem;" onclick="switchRole('student')">
             <i class="bi bi-arrow-left-right me-1"></i>Student Marketplace
@@ -5941,12 +5941,12 @@ function renderAdminKpiRow() {
       <div class="col-sm-6 col-xl-3">
         <div class="council-kpi-card">
           <div class="d-flex justify-content-between align-items-start mb-2">
-            <span class="small fw-semibold text-muted">Total Marketplace GMV</span>
+            <span class="small fw-semibold text-muted">Total Sales</span>
             <span class="council-kpi-icon" style="background:var(--rw-plum-soft);color:var(--rw-plum);"><i class="bi bi-cash-stack"></i></span>
           </div>
           <div>
             <div class="kpi-value mb-1">${formatPhp(m.gmv)}</div>
-            <span class="council-fee-tag">${m.completedRes.length} PIN-verified sales</span>
+            <span class="council-fee-tag">${m.completedRes.length} completed sales</span>
           </div>
         </div>
       </div>
@@ -5954,12 +5954,12 @@ function renderAdminKpiRow() {
       <div class="col-sm-6 col-xl-3">
         <div class="council-kpi-card">
           <div class="d-flex justify-content-between align-items-start mb-2">
-            <span class="small fw-semibold text-muted">10% Platform Commission</span>
+            <span class="small fw-semibold text-muted">10% Service Fee</span>
             <span class="council-kpi-icon" style="background:var(--rw-sage-soft);color:var(--rw-sage-dark);"><i class="bi bi-percent"></i></span>
           </div>
           <div>
             <div class="kpi-value mb-1" style="color:var(--rw-sage-dark);">${formatPhp(m.commission)}</div>
-            <span class="council-fee-tag">Net to sellers: ${formatPhp(m.netSellerPayouts)}</span>
+            <span class="council-fee-tag">Seller earnings: ${formatPhp(m.netSellerPayouts)}</span>
           </div>
         </div>
       </div>
@@ -5972,7 +5972,7 @@ function renderAdminKpiRow() {
           </div>
           <div>
             <div class="kpi-value mb-1">${m.verifiedUsers.length}</div>
-            <span class="council-fee-tag">${m.pendingVerCount} pending ID verification</span>
+            <span class="council-fee-tag">${m.pendingVerCount} waiting for ID review</span>
           </div>
         </div>
       </div>
@@ -5980,12 +5980,12 @@ function renderAdminKpiRow() {
       <div class="col-sm-6 col-xl-3">
         <div class="council-kpi-card">
           <div class="d-flex justify-content-between align-items-start mb-2">
-            <span class="small fw-semibold text-muted">Handoff Completion Rate</span>
+            <span class="small fw-semibold text-muted">Successful Meetups</span>
             <span class="council-kpi-icon" style="background:#EDF3E9;color:var(--rw-sage-dark);"><i class="bi bi-shield-check"></i></span>
           </div>
           <div>
             <div class="kpi-value mb-1">${m.completionRate}%</div>
-            <span class="council-fee-tag">${activeOrdersCount} active reservation${activeOrdersCount === 1 ? "" : "s"}</span>
+            <span class="council-fee-tag">${activeOrdersCount} active meetup${activeOrdersCount === 1 ? "" : "s"}</span>
           </div>
         </div>
       </div>
@@ -6029,12 +6029,12 @@ function renderAdminOverviewView() {
         <div class="rw-card p-4 h-100">
           <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
-              <h6 class="fw-bold mb-0" style="color:var(--rw-plum);"><i class="bi bi-shield-exclamation me-2"></i>Active Moderation &amp; Policy Alerts</h6>
-              <div class="text-muted" style="font-size:0.75rem;">Hygiene/flaw flags, 4-hour window orders, and 2-strike notices.</div>
+              <h6 class="fw-bold mb-0" style="color:var(--rw-plum);"><i class="bi bi-shield-exclamation me-2"></i>Reports &amp; Marketplace Alerts</h6>
+              <div class="text-muted" style="font-size:0.75rem;">Item condition reports, upcoming meetups, and missed meetups.</div>
             </div>
             <div class="d-flex gap-1">
               <button type="button" class="btn btn-sm btn-rw-soft py-1 px-2" style="font-size:0.75rem;" onclick="switchAdminTab('moderation')">Listings</button>
-              <button type="button" class="btn btn-sm btn-rw-outline py-1 px-2" style="font-size:0.75rem;" onclick="switchAdminTab('disputes')">Strikes</button>
+              <button type="button" class="btn btn-sm btn-rw-outline py-1 px-2" style="font-size:0.75rem;" onclick="switchAdminTab('disputes')">Missed Meetups</button>
             </div>
           </div>
 
@@ -6069,10 +6069,10 @@ function renderAdminOverviewView() {
         <div class="rw-card p-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
-              <h6 class="fw-bold mb-0" style="color:var(--rw-plum);"><i class="bi bi-receipt-cutoff me-2"></i>Recent PIN-Verified Commission Receipts</h6>
-              <div class="text-muted" style="font-size:0.75rem;">Automated 10% platform commission audit from completed campus handoffs.</div>
+              <h6 class="fw-bold mb-0" style="color:var(--rw-plum);"><i class="bi bi-receipt-cutoff me-2"></i>Recent Sale Receipts</h6>
+              <div class="text-muted" style="font-size:0.75rem;">See the 10% service fee for each completed sale.</div>
             </div>
-            <button type="button" class="btn btn-sm btn-rw-primary py-1 px-3" onclick="switchAdminTab('commission')">Open Full Audit Log →</button>
+            <button type="button" class="btn btn-sm btn-rw-primary py-1 px-3" onclick="switchAdminTab('commission')">View All Fees &amp; Receipts →</button>
           </div>
           ${renderAdminCommissionTable(recentReceipts)}
         </div>
@@ -6183,7 +6183,7 @@ function renderAdminVerificationView() {
                   <td><code>${escapeHtml(u.studentId)}</code></td>
                   <td>${escapeHtml(colShort)}</td>
                   <td class="text-muted">${escapeHtml(u.email)}</td>
-                  <td><span style="color:#B87D0A;">★ ${u.rating}</span> · ${u.handoffRate}% (${u.strikes}/2 strikes)</td>
+                  <td><span style="color:#B87D0A;">★ ${u.rating}</span> · ${u.handoffRate}% (${u.strikes}/2 missed meetups)</td>
                   <td class="text-end"><span class="rw-badge-active"><i class="bi bi-patch-check-fill me-1"></i>Verified WMSU</span></td>
                 </tr>
               `;
@@ -6342,7 +6342,7 @@ function adminInspectListing(listingId) {
       <div class="col-md-7">
         <span class="badge-condition mb-2 d-inline-block">${escapeHtml(item.condition)} · Size ${escapeHtml(item.size)}</span>
         <h4 class="fw-bold mb-1" style="color:var(--rw-plum);">${escapeHtml(item.title)}</h4>
-        <div class="fs-5 fw-bold mb-2">${formatPhp(item.price)} <span class="small text-muted fw-normal">(10% commission: ${formatPhp(fee)})</span></div>
+        <div class="fs-5 fw-bold mb-2">${formatPhp(item.price)} <span class="small text-muted fw-normal">(10% service fee: ${formatPhp(fee)})</span></div>
         <p class="small text-muted mb-2">${escapeHtml(item.description)}</p>
         <div class="p-2 px-3 rounded-3 small mb-2" style="background:#EDF3E9;">
           <strong style="color:var(--rw-sage-dark);">Hygiene Declarations (${(item.hygiene || []).length}/4):</strong>
@@ -6517,7 +6517,7 @@ function renderAdminDisputesView() {
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
           <h5 class="fw-bold mb-0" style="color:var(--rw-plum);">2-Strike Cancellation Policy &amp; Account Standing</h5>
-          <div class="small text-muted">Students reaching <strong>2 strikes</strong> from unexcused no-shows or late (&lt;4h) cancellations are temporarily frozen from reserving.</div>
+          <div class="small text-muted">After 2 missed meetups, students can't reserve items for a while.</div>
         </div>
       </div>
 
@@ -6527,10 +6527,10 @@ function renderAdminDisputesView() {
             <tr>
               <th>Verified Student</th>
               <th>College &amp; ID</th>
-              <th>Handoff Rate</th>
-              <th>Strikes (Max 2)</th>
+              <th>Successful Meetups</th>
+              <th>Missed Meetups (Max 2)</th>
               <th>Standing</th>
-              <th class="text-end">Admin Strike Controls</th>
+              <th class="text-end">Meetup Record Controls</th>
             </tr>
           </thead>
           <tbody>
@@ -6551,15 +6551,15 @@ function renderAdminDisputesView() {
                     <strong class="${u.strikes > 0 ? "text-danger" : "text-muted"}">${u.strikes} / 2</strong>
                   </td>
                   <td>
-                    ${frozen ? `<span class="badge bg-danger-subtle text-danger rounded-pill px-2 py-1"><i class="bi bi-snow me-1"></i>2-Strike Frozen</span>`
-                      : atRisk ? `<span class="rw-badge-reserved">1-Strike Warning</span>`
-                      : `<span class="rw-badge-active">Good Standing</span>`}
+                    ${frozen ? `<span class="badge bg-danger-subtle text-danger rounded-pill px-2 py-1"><i class="bi bi-snow me-1"></i>Reservations Paused</span>`
+                      : atRisk ? `<span class="rw-badge-reserved">1 Missed Meetup</span>`
+                      : `<span class="rw-badge-active">No Missed Meetups</span>`}
                   </td>
                   <td class="text-end">
                     <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
-                      <button type="button" class="btn-seller-action py-1 px-2" onclick="adminAdjustStudentStrikes('${u.id}', 1)" ${frozen ? "disabled" : ""} title="Add 1 strike">+1 Strike</button>
-                      <button type="button" class="btn-seller-action py-1 px-2" onclick="adminAdjustStudentStrikes('${u.id}', -1)" ${u.strikes === 0 ? "disabled" : ""} title="Deduct 1 strike">−1</button>
-                      <button type="button" class="btn-seller-action btn-seller-sage py-1 px-2" onclick="adminClearStudentStrikes('${u.id}')" ${u.strikes === 0 ? "disabled" : ""}>Clear Strikes</button>
+                      <button type="button" class="btn-seller-action py-1 px-2" onclick="adminAdjustStudentStrikes('${u.id}', 1)" ${frozen ? "disabled" : ""} title="Record one missed meetup">+1 Missed</button>
+                      <button type="button" class="btn-seller-action py-1 px-2" onclick="adminAdjustStudentStrikes('${u.id}', -1)" ${u.strikes === 0 ? "disabled" : ""} title="Remove one missed meetup">−1</button>
+                      <button type="button" class="btn-seller-action btn-seller-sage py-1 px-2" onclick="adminClearStudentStrikes('${u.id}')" ${u.strikes === 0 ? "disabled" : ""}>Clear Missed Meetups</button>
                     </div>
                   </td>
                 </tr>
@@ -6590,7 +6590,7 @@ function adminForceResolveOrder(resId) {
   });
   saveState();
   render();
-  showToast(`Order ${res.id.toUpperCase()} cancelled without strike penalty; item returned to Active.`, "info");
+  showToast(`Meetup cancelled; no missed meetup recorded. Item is available again.`, "info");
 }
 
 function adminAdjustStudentStrikes(userId, delta) {
@@ -6601,7 +6601,7 @@ function adminAdjustStudentStrikes(userId, delta) {
   else if (u.strikes === 0) u.handoffRate = Math.max(96, u.handoffRate);
   saveState();
   render();
-  showToast(`Updated ${u.name}'s strikes to ${u.strikes} / ${REWEAR_CONFIG.maxNoShowStrikes}.`, delta > 0 ? "warning" : "success");
+  showToast(`Updated ${u.name}'s missed meetups to ${u.strikes} / ${REWEAR_CONFIG.maxNoShowStrikes}.`, delta > 0 ? "warning" : "success");
 }
 
 function adminClearStudentStrikes(userId) {
@@ -6611,25 +6611,25 @@ function adminClearStudentStrikes(userId) {
   u.handoffRate = Math.max(98, u.handoffRate);
   saveState();
   render();
-  showToast(`Cleared all strikes for ${u.name}. Account restored to Good Standing!`);
+  showToast(`Cleared missed meetups for ${u.name}. Account is active again!`);
 }
 
 /* ---------- VIEW 5: COMMISSION & RECEIPTS LOG ---------- */
 function renderAdminCommissionTable(receiptsList) {
   if (!receiptsList.length) {
-    return `<div class="p-4 rounded-4 text-center small text-muted" style="background:var(--rw-cream);">No matching PIN-verified transaction receipts found.</div>`;
+    return `<div class="p-4 rounded-4 text-center small text-muted" style="background:var(--rw-cream);">No receipts match your search.</div>`;
   }
   return `
     <div class="table-responsive">
       <table class="table admin-audit-table small mb-0">
         <thead>
           <tr>
-            <th>Order ID</th>
-            <th>Item &amp; Parties</th>
-            <th>Selling Price</th>
-            <th>10% ReWear Fee</th>
-            <th>Net Seller Payout</th>
-            <th>Digital Receipt Status</th>
+            <th>Meetup ID</th>
+            <th>Item &amp; People</th>
+            <th>Sale Price</th>
+            <th>10% Service Fee</th>
+            <th>Seller Earnings</th>
+            <th>Receipt Status</th>
             <th class="text-end">Receipt</th>
           </tr>
         </thead>
@@ -6648,11 +6648,11 @@ function renderAdminCommissionTable(receiptsList) {
               <td class="fw-bold text-danger">−${formatPhp(rc.platformFee)}</td>
               <td class="fw-bold" style="color:var(--rw-sage-dark);">${formatPhp(rc.netSellerPayout)}</td>
               <td>
-                <span class="rw-badge-active"><i class="bi bi-shield-check me-1"></i>PIN Verified · ${escapeHtml(rc.id)}</span>
+                <span class="rw-badge-active"><i class="bi bi-shield-check me-1"></i>Completed · ${escapeHtml(rc.id)}</span>
               </td>
               <td class="text-end">
                 <button type="button" class="btn-seller-action" onclick="openReceiptModal('${rc.id}')">
-                  <i class="bi bi-receipt me-1"></i>Inspect
+                  <i class="bi bi-receipt me-1"></i>View Receipt
                 </button>
               </td>
             </tr>
@@ -6673,15 +6673,15 @@ function renderAdminCommissionView() {
     <!-- Read-Only Audit Summary Strip -->
     <div class="rw-summary-strip mb-4">
       <div class="summary-cell">
-        <div class="summary-label">PIN-Verified Handoffs</div>
+        <div class="summary-label">Successful Meetups</div>
         <div class="summary-val">${state.receipts.length}</div>
       </div>
       <div class="summary-cell">
-        <div class="summary-label">Gross Sales Audited (GMV)</div>
+        <div class="summary-label">Total Sales</div>
         <div class="summary-val">${formatPhp(m.gmv)}</div>
       </div>
       <div class="summary-cell">
-        <div class="summary-label">10% Commission Earned</div>
+        <div class="summary-label">10% Service Fees</div>
         <div class="summary-val" style="color:var(--rw-sage-dark);">${formatPhp(m.commission)}</div>
       </div>
     </div>
@@ -6689,10 +6689,10 @@ function renderAdminCommissionView() {
     <div class="rw-card p-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
-          <h5 class="fw-bold mb-0" style="color:var(--rw-plum);">PIN-Verified Handoffs &amp; 10% Commission Audit Log</h5>
-          <div class="small text-muted">Read-only ledger automatically recorded upon 6-digit Campus Handoff PIN confirmation.</div>
+          <h5 class="fw-bold mb-0" style="color:var(--rw-plum);">Sales &amp; Service Fee Receipts</h5>
+          <div class="small text-muted">Receipts are saved after the buyer confirms the 6-digit handoff code.</div>
         </div>
-        <span class="admin-role-badge"><i class="bi bi-lock-fill"></i>Read-Only Audit Ledger</span>
+        <span class="admin-role-badge"><i class="bi bi-lock-fill"></i>View Only</span>
       </div>
 
       ${renderAdminCommissionTable(filteredReceipts)}

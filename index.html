@@ -116,34 +116,34 @@
       <div class="modal-content border-0 rounded-4 overflow-hidden">
         <div class="modal-header border-0 px-4 pt-4 pb-2" style="background:var(--rw-cream);">
           <div>
-            <span class="rw-eyebrow">REWEAR PLATFORM POLICIES</span>
-            <h5 class="modal-title fw-bold mt-1" style="color:var(--rw-plum);">Terms &amp; Agreement — Platform Fee &amp; Campus Reservation Rules</h5>
+            <span class="rw-eyebrow">REWEAR POLICIES</span>
+            <h5 class="modal-title fw-bold mt-1" style="color:var(--rw-plum);">Terms &amp; Agreement — Service Fee &amp; Meetup Rules</h5>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body px-4 py-3">
           <div class="p-3 rounded-4 mb-3" style="background:var(--rw-plum-soft);">
-            <h6 class="fw-bold mb-1" style="color:var(--rw-plum);"><i class="bi bi-receipt me-2"></i>1. Transparent 10% Platform Service Fee (Sellers)</h6>
+            <h6 class="fw-bold mb-1" style="color:var(--rw-plum);"><i class="bi bi-receipt me-2"></i>1. 10% Service Fee (Sellers)</h6>
             <ul class="small mb-0 ps-3">
               <li>Listing pre-loved items on ReWear is <strong>100% free</strong> with zero upfront charges.</li>
-              <li>A <strong>10% platform service fee</strong> applies <strong>only upon a verified, completed campus handoff</strong> (e.g., on a ₱300 item, buyer pays ₱300, platform fee is ₱30, and seller nets ₱270).</li>
-              <li>An official <strong>Digital Breakdown Receipt</strong> is automatically generated for both buyer and seller after PIN verification.</li>
+              <li>A <strong>10% service fee</strong> is charged only after the campus meetup is complete (for example, on a ₱300 item, the buyer pays ₱300, the fee is ₱30, and the seller receives ₱270).</li>
+              <li>A <strong>digital receipt</strong> is created for the buyer and seller after the handoff code is confirmed.</li>
             </ul>
           </div>
           <div class="p-3 rounded-4 mb-3" style="background:var(--rw-peach-soft);">
-            <h6 class="fw-bold mb-1" style="color:var(--rw-ink);"><i class="bi bi-calendar-check me-2"></i>2. Anti-No-Show Campus Reservation Policy (Buyers &amp; Sellers)</h6>
+            <h6 class="fw-bold mb-1" style="color:var(--rw-ink);"><i class="bi bi-calendar-check me-2"></i>2. Meetup Rules (Buyers &amp; Sellers)</h6>
             <ul class="small mb-0 ps-3">
-              <li>Reserving an item is free and locks the listing exclusively for the buyer at an approved <strong>WMSU campus handoff point</strong>.</li>
-              <li><strong>Free Cancellation Window:</strong> Either party may cancel free of penalty at least <strong>4 hours before</strong> the scheduled meetup.</li>
-              <li><strong>2-Strike Reliability Rule:</strong> Unexcused meetup no-shows lower the user's public Reliability Score and record <strong>1 strike</strong>. Reaching <strong>2 strikes</strong> triggers a temporary reservation freeze.</li>
-              <li>All handoffs are verified via a <strong>6-digit Handoff PIN</strong> to confirm item inspection and completion.</li>
+              <li>Reserving an item is free and holds it for the buyer at an approved <strong>WMSU campus meetup spot</strong>.</li>
+              <li><strong>Cancel for free:</strong> Either person can cancel at least <strong>4 hours before</strong> the meetup.</li>
+              <li><strong>Missed meetups:</strong> If you miss a meetup without a valid reason, we record it. After 2 missed meetups, your ability to reserve items may be paused.</li>
+              <li>Both people check the item and payment, then confirm the meetup with a <strong>6-digit handoff code</strong>.</li>
             </ul>
           </div>
           <div class="p-3 rounded-4" style="background:#EDF3E9;">
-            <h6 class="fw-bold mb-1" style="color:var(--rw-sage-dark);"><i class="bi bi-heart me-2"></i>3. Hygiene Standards &amp; Optional Student Council Donations</h6>
+            <h6 class="fw-bold mb-1" style="color:var(--rw-sage-dark);"><i class="bi bi-heart me-2"></i>3. Clean Items &amp; Student Council Donations</h6>
             <ul class="small mb-0 ps-3">
-              <li>All listed or donated garments must be freshly laundered, wearable, and accurately measured with honest flaw disclosures.</li>
-              <li>Optional donations are handed directly to the <strong>WMSU Student Council</strong> at designated campus drop-off booths; any external community or emergency distribution is coordinated internally by the Student Council.</li>
+              <li>All listed or donated clothes must be clean, wearable, measured correctly, and have any damage clearly described.</li>
+              <li>Donations go to the <strong>WMSU Student Council</strong> at campus drop-off booths. The Student Council handles sharing them with the community.</li>
             </ul>
           </div>
         </div>
@@ -175,13 +175,13 @@
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 rounded-4 mb-3" style="background:var(--rw-cream);" id="resItemSummary"></div>
 
             <div class="mb-3">
-              <label class="rw-form-label">Approved WMSU Campus Handoff Point *</label>
+              <label class="rw-form-label">Campus meetup spot *</label>
               <select class="form-select rw-select" id="resHandoffPoint" required></select>
             </div>
 
             <div class="mb-3">
               <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                <label class="rw-form-label mb-0">Select Campus Meetup Window *</label>
+                <label class="rw-form-label mb-0">Choose a meetup time *</label>
                 <span class="small text-muted" style="font-size:0.74rem;" id="resOverlapSummary"></span>
               </div>
               <div id="resScheduleSlotsBox" class="res-slots-grid mb-2"></div>
@@ -215,13 +215,13 @@
             <div class="form-check p-3 rounded-3" style="background:var(--rw-peach-soft); padding-left:2.2rem !important;">
               <input class="form-check-input" type="checkbox" id="resAgreeTerms" required />
               <label class="form-check-label small" for="resAgreeTerms">
-                I agree to the <a href="#" class="fw-bold text-decoration-underline" style="color:var(--rw-plum);" onclick="openTermsModal(); return false;">ReWear Terms &amp; Agreement</a>: free cancellation at least <strong>4 hours before</strong> meetup, and unexcused no-shows incur a strike under the <strong>2-Strike Reliability Rule</strong>.
+                I agree to the <a href="#" class="fw-bold text-decoration-underline" style="color:var(--rw-plum);" onclick="openTermsModal(); return false;">ReWear Terms &amp; Agreement</a>: I can cancel at least <strong>4 hours before</strong> the meetup. Missing a meetup without a valid reason may limit my ability to reserve items.
               </label>
             </div>
           </div>
           <div class="modal-footer border-0 px-4 pb-4">
             <button type="button" class="btn btn-rw-outline" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-rw-primary">Lock Reservation &amp; Get PIN</button>
+            <button type="submit" class="btn btn-rw-primary">Reserve Item &amp; Get Handoff Code</button>
           </div>
         </form>
       </div>
@@ -233,7 +233,7 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 rounded-4">
         <div class="modal-header border-0 px-4 pt-4 pb-1">
-          <h5 class="modal-title fw-bold" style="color:var(--rw-plum);"><i class="bi bi-qr-code me-2"></i>Campus Handoff Pass</h5>
+          <h5 class="modal-title fw-bold" style="color:var(--rw-plum);"><i class="bi bi-qr-code me-2"></i>Handoff Details</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body px-4 pb-4 text-center" id="handoffSlipBody"></div>
@@ -246,20 +246,20 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 rounded-4">
         <div class="modal-header border-0 px-4 pt-4 pb-1">
-          <h5 class="modal-title fw-bold" style="color:var(--rw-plum);">Verify Buyer Handoff PIN</h5>
+          <h5 class="modal-title fw-bold" style="color:var(--rw-plum);">Confirm Handoff</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <form onsubmit="confirmHandoffPin(event)">
           <div class="modal-body px-4 py-3">
             <input type="hidden" id="verifyResId" />
-            <p class="small text-muted mb-2">Enter the buyer's 6-digit Campus Handoff PIN after handing over the item and receiving payment. This marks the item <strong>Sold</strong> and issues the <strong>Digital Breakdown Receipt</strong>.</p>
+            <p class="small text-muted mb-2">After handing over the item and receiving payment, enter the buyer's 6-digit handoff code. This marks the item <strong>Sold</strong> and creates a receipt.</p>
             <div class="alert alert-light border small py-2 mb-3" id="verifyPinHint"></div>
-            <label class="rw-form-label">6-Digit Handoff PIN *</label>
+            <label class="rw-form-label">6-digit handoff code *</label>
             <input type="text" class="form-control rw-input text-center fw-bold fs-4" id="verifyPinInput" maxlength="6" placeholder="000000" required />
           </div>
           <div class="modal-footer border-0 px-4 pb-4">
             <button type="button" class="btn btn-rw-outline" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-rw-primary">Complete Handoff &amp; Issue Receipt</button>
+            <button type="submit" class="btn btn-rw-primary">Confirm Handoff &amp; Get Receipt</button>
           </div>
         </form>
       </div>
@@ -271,7 +271,7 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 rounded-4">
         <div class="modal-header border-0 px-4 pt-4 pb-2 no-print">
-          <h5 class="modal-title fw-bold" style="color:var(--rw-plum);"><i class="bi bi-receipt-cutoff me-2"></i>Digital Breakdown Receipt</h5>
+          <h5 class="modal-title fw-bold" style="color:var(--rw-plum);"><i class="bi bi-receipt-cutoff me-2"></i>Digital Receipt</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body px-4 pb-4" id="receiptModalBody"></div>
@@ -383,7 +383,7 @@
         </div>
         <form onsubmit="submitVerificationRequest(event)">
           <div class="modal-body px-4 py-3">
-            <p class="small text-muted">Only verified Western Mindanao State University students can reserve, message, sell, or pledge donations. Submit your WMSU details below to join the Admin verification queue.</p>
+            <p class="small text-muted">Only verified WMSU students can reserve items, message sellers, sell, or donate. Enter your WMSU details to request approval.</p>
             <div class="mb-2">
               <label class="rw-form-label">Full Name *</label>
               <input type="text" class="form-control rw-input" id="verName" placeholder="e.g., Khem Paliqueron" required />
@@ -403,7 +403,7 @@
               </div>
             </div>
             <div class="mb-2">
-              <label class="rw-form-label">Upload WMSU ID Photo (Simulated)</label>
+              <label class="rw-form-label">Upload WMSU ID Photo</label>
               <input type="file" class="form-control rw-input" accept="image/*" />
             </div>
           </div>
@@ -444,7 +444,7 @@
               <label class="rw-radio-card">
                 <input type="radio" name="cancelReason" value="Seller Conflict" class="form-check-input mt-0 me-2" onchange="updateCancelStrikeNotice()" />
                 <div>
-                  <div class="fw-bold small" style="color:var(--rw-ink);">Seller Conflict</div>
+                  <div class="fw-bold small" style="color:var(--rw-ink);">Seller can't make it</div>
                   <div class="text-muted" style="font-size:0.76rem;">Unable to make the scheduled meetup or item is no longer available.</div>
                 </div>
               </label>
@@ -472,7 +472,7 @@
         <div class="modal-header border-0 px-4 pt-4 pb-2" style="background:#EDF3E9;">
           <div>
             <span class="rw-eyebrow" style="color:var(--rw-sage-dark);">WMSU STUDENT COUNCIL DROP-OFF</span>
-            <h5 class="modal-title fw-bold mt-1" style="color:var(--rw-plum);">Convert Listing to Donation</h5>
+            <h5 class="modal-title fw-bold mt-1" style="color:var(--rw-plum);">Donate Item Instead</h5>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
@@ -481,11 +481,11 @@
             <input type="hidden" id="convertDonListingId" />
             <div class="p-3 rounded-4 mb-3 small" style="background:var(--rw-cream);" id="convertDonSummary"></div>
             <div class="mb-3">
-              <label class="rw-form-label">WMSU Student Council Drop-Off Drive *</label>
+              <label class="rw-form-label">Choose a Drop-Off Booth *</label>
               <select class="form-select rw-select" id="convertDonDrive" required></select>
             </div>
             <div class="mb-3">
-              <label class="rw-form-label">Preferred Campus Booth Drop-Off Slot *</label>
+              <label class="rw-form-label">Choose a Drop-Off Time *</label>
               <select class="form-select rw-select" id="convertDonSlot" required>
                 <option value="Tomorrow · 9:00 AM – 12:00 PM">Tomorrow · 9:00 AM – 12:00 PM</option>
                 <option value="Tomorrow · 1:00 PM – 4:30 PM" selected>Tomorrow · 1:00 PM – 4:30 PM</option>
@@ -493,12 +493,12 @@
               </select>
             </div>
             <div class="p-3 rounded-4 small" style="background:#EDF3E9; color:var(--rw-sage-dark);">
-              <i class="bi bi-heart-fill me-1"></i>This item will be removed from sale (<strong>₱0 payout</strong>), marked <strong>Donated</strong>, and issued a Student Council Drop-Off Slip.
+              <i class="bi bi-heart-fill me-1"></i>This item will no longer be for sale. It will be donated for free, and you'll get a Student Council Drop-Off Slip.
             </div>
           </div>
           <div class="modal-footer border-0 px-4 pb-4">
             <button type="button" class="btn btn-rw-outline" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-rw-primary">Confirm Donation Pledge</button>
+            <button type="submit" class="btn btn-rw-primary">Confirm Donation</button>
           </div>
         </form>
       </div>
@@ -615,7 +615,7 @@
     </div>
   </div>
 
-  <!-- 16. Student Council: Edit Drive Schedule & Drop-Off Point Modal -->
+  <!-- 16. Student Council: Edit Drop-Off Booth Hours & Location Modal -->
   <div class="modal fade" id="editDriveScheduleModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 rounded-4 overflow-hidden">
@@ -671,7 +671,7 @@
             <input type="hidden" id="adminRemoveListingId" />
             <div class="p-3 rounded-4 mb-3 small" style="background:var(--rw-cream);" id="adminRemoveListingSummary"></div>
             <div class="mb-3">
-              <label class="rw-form-label">Moderation Violation Reason *</label>
+              <label class="rw-form-label">Reason for Removing Item *</label>
               <select class="form-select rw-select" id="adminRemoveReason" required>
                 <option value="Missing or inaccurate flaw disclosure">Missing or inaccurate flaw disclosure</option>
                 <option value="Hygiene & laundering standard violation">Hygiene &amp; laundering standard violation</option>
@@ -680,7 +680,7 @@
               </select>
             </div>
             <div class="small text-muted">
-              <i class="bi bi-shield-exclamation me-1"></i>Removing this listing immediately delists it from Browse, cancels any active pending offers, and logs the action in the Moderation Log.
+              <i class="bi bi-shield-exclamation me-1"></i>Removing this item hides it from Browse, cancels any open offers, and records the action for review.
             </div>
           </div>
           <div class="modal-footer border-0 px-4 pb-4">
