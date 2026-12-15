@@ -31,13 +31,15 @@ let ui = {
   },
   customSchedDayOpen: null,
   accountScheduleTimeEditor: null,
-  sellTab: "create", // create | listings | orders
+  sellTab: "create", // create | listings | orders | history
+  sellOrderHistoryFilter: "All",
+  donateTab: "create", // create | history
+  listingsFilter: "All", // All | Active | Reserved | Completed | Donated | Deleted
   editingListingId: null,
   listingScheduleDraft: null,
   listingScheduleDraftKey: null,
   listingDisabledDays: {},
   listingOneOffOpen: false,
-  listingsFilter: "All", // All | Active | Reserved | Completed | Donated
   listingCopySourceId: null,
   selectedNegoListingId: "itm-10",
   selectedNegoBuyerId: "u-mika",
@@ -124,6 +126,7 @@ function resetDemoData() {
   saveState();
   ui.view = "home";
   ui.sellTab = "create";
+  ui.donateTab = "create";
   ui.editingListingId = null;
   ui.listingScheduleDraft = null;
   ui.listingScheduleDraftKey = null;
@@ -1611,13 +1614,27 @@ function redirectGuestToVerification() {
 
 function getSellerStats(userId) {
   const myListings = state.listings.filter(l => l.sellerId === userId);
+  const deletedListings = (state.archivedListings || []).filter(l => l.sellerId === userId);
   const incomingRes = state.reservations.filter(r => r.sellerId === userId);
   const pendingOrders = incomingRes.filter(r => r.status === "Reserved");
   const completedOrders = incomingRes.filter(r => r.status === "Completed");
+  const historyOrders = incomingRes
+    .filter(r => ["Completed", "Cancelled", "No-Show"].includes(r.status))
+    .sort((a, b) => getOrderHistoryTimestamp(b) - getOrderHistoryTimestamp(a));
   const activeCount = myListings.filter(l => l.status === "Available").length;
   const reservedCount = myListings.filter(l => l.status === "Reserved").length;
   const completedPayouts = completedOrders.reduce((sum, r) => sum + Number(r.sellerPayout || 0), 0);
-  return { myListings, incomingRes, pendingOrders, completedOrders, activeCount, reservedCount, completedPayouts };
+  return { myListings, deletedListings, incomingRes, pendingOrders, completedOrders, historyOrders, activeCount, reservedCount, completedPayouts };
+}
+
+function getOrderHistoryTimestamp(res) {
+  const timestamp = Date.parse(res.completedAt || res.closedAt || res.createdAt || "");
+  return Number.isNaN(timestamp) ? 0 : timestamp;
+}
+
+function setSellOrderHistoryFilter(filter) {
+  ui.sellOrderHistoryFilter = filter;
+  render();
 }
 
 function switchSellTab(tab) {
@@ -1631,6 +1648,80 @@ function switchSellTab(tab) {
     ui.uploadedSellImage = null;
   }
   render();
+}
+
+function switchDonateTab(tab) {
+  ui.donateTab = tab;
+  render();
+}
+
+function goToDonateStep(targetStep) {
+  const form = document.getElementById("donationForm");
+  if (!form) return;
+
+  const sections = Array.from(form.querySelectorAll(".rw-sell-form-section"));
+  const currentStep = Number(form.dataset.donateStep || 0);
+  const nextStep = Math.max(0, Math.min(sections.length - 1, Number(targetStep)));
+  if (!Number.isInteger(nextStep) || nextStep === currentStep) return;
+
+  if (nextStep > currentStep) {
+    for (let step = currentStep; step < nextStep; step += 1) {
+      const invalidControl = Array.from(sections[step].querySelectorAll("input, select, textarea"))
+        .find(control => !control.checkValidity());
+      if (invalidControl) {
+        setDonateStep(step, false);
+        invalidControl.reportValidity();
+        return;
+      }
+    }
+  }
+
+  setDonateStep(nextStep, true);
+}
+
+function setDonateStep(step, focusHeading) {
+  const form = document.getElementById("donationForm");
+  if (!form) return;
+
+  const sections = Array.from(form.querySelectorAll(".rw-sell-form-section"));
+  const stepIndex = Math.max(0, Math.min(sections.length - 1, step));
+  form.dataset.donateStep = String(stepIndex);
+
+  sections.forEach((section, index) => {
+    section.classList.toggle("is-active-step", index === stepIndex);
+    section.hidden = index !== stepIndex;
+  });
+
+  form.querySelectorAll(".rw-sell-step-tab, .rw-sell-page-dot").forEach(button => {
+    const index = Number(button.dataset.donateStep);
+    const active = index === stepIndex;
+    button.classList.toggle("is-active", active);
+    button.classList.toggle("is-done", index < stepIndex);
+    if (active) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+  });
+
+  const progress = form.querySelector(".rw-sell-stepper-track");
+  const progressFill = document.getElementById("donationStepperFill");
+  if (progress) progress.setAttribute("aria-valuenow", String(stepIndex + 1));
+  if (progressFill) progressFill.style.width = `${((stepIndex + 1) / sections.length) * 100}%`;
+
+  const status = document.getElementById("donationStepStatus");
+  if (status) status.textContent = `Step ${stepIndex + 1} of ${sections.length} · ${sections[stepIndex].dataset.stepLabel}`;
+
+  const previous = document.getElementById("donationStepPrevious");
+  const next = document.getElementById("donationStepNext");
+  const finalActions = document.getElementById("donationFinalActions");
+  if (previous) previous.hidden = stepIndex === 0;
+  if (next) next.hidden = stepIndex === sections.length - 1;
+  if (finalActions) finalActions.classList.toggle("rw-sell-submit-hidden", stepIndex !== sections.length - 1);
+
+  if (focusHeading) {
+    const heading = sections[stepIndex].querySelector("h6");
+    heading?.focus({ preventScroll: true });
+    const top = sections[stepIndex].getBoundingClientRect().top + window.scrollY - 110;
+    window.scrollTo({ top, behavior: "smooth" });
+  }
 }
 
 /* ---------- CAMPUS SCHEDULE UTILITIES ---------- */
@@ -1885,6 +1976,8 @@ function renderSell() {
     ? "Manage your clothes, talk with buyers, and arrange campus meetups."
     : ui.sellTab === "orders"
     ? "Review reserved items, confirm meetups with a 6-digit handoff code, and track your earnings."
+    : ui.sellTab === "history"
+    ? "Review completed sales, cancelled orders, and missed meetups."
     : "List for free. ReWear charges a 10% service fee only after a campus meetup is complete.";
 
   return `
@@ -1901,11 +1994,14 @@ function renderSell() {
               ${isEditing ? '<i class="bi bi-pencil-square"></i> Edit Listing' : '<i class="bi bi-plus-lg me-1"></i>Create Listing'}
             </button>
             <button type="button" class="rw-seg-btn ${ui.sellTab === "listings" ? "active" : ""}" onclick="switchSellTab('listings')">
-              My Listings (${stats.myListings.length})
+              My Listings (${stats.myListings.length + stats.deletedListings.length})
             </button>
             <button type="button" class="rw-seg-btn ${ui.sellTab === "orders" ? "active" : ""}" onclick="switchSellTab('orders')">
               Orders &amp; Handoffs (${stats.pendingOrders.length})
               ${stats.pendingOrders.length ? '<span class="rw-seg-badge" aria-hidden="true"></span>' : ""}
+            </button>
+            <button type="button" class="rw-seg-btn ${ui.sellTab === "history" ? "active" : ""}" onclick="switchSellTab('history')">
+              Order History (${stats.historyOrders.length})
             </button>
           </div>
           ${state.currentRole !== "student" ? `
@@ -1919,6 +2015,7 @@ function renderSell() {
       ${ui.sellTab === "create" ? renderSellCreateTab() : ""}
       ${ui.sellTab === "listings" ? renderSellMyListingsTab(u, stats) : ""}
       ${ui.sellTab === "orders" ? renderSellOrdersTab(u, stats) : ""}
+      ${ui.sellTab === "history" ? renderSellOrderHistoryTab(stats) : ""}
     </section>
   `;
 }
@@ -1975,14 +2072,28 @@ function renderSellCreateTab() {
     <div class="rw-create-listing-layout">
       <!-- Left Column Form -->
       <div class="rw-create-form-col">
-        <form class="rw-card p-3 p-sm-4 p-lg-5" id="sellForm" onsubmit="saveOrPublishListing(event)">
+        <form class="rw-card p-3 p-sm-4 p-lg-5 rw-sell-paginated" id="sellForm" data-sell-step="0" onsubmit="saveOrPublishListing(event)">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
             <h4 class="fw-bold mb-0" style="color:var(--rw-plum);">${isEdit ? "Edit listing" : "Create a clothing listing"}</h4>
             ${isEdit ? `<span class="badge-verified"><i class="bi bi-pencil me-1"></i>Editing: ${editItem.title}</span>` : `<span class="badge bg-light text-muted border rounded-pill px-3 py-1 small">Free to list · 10% fee on sale</span>`}
           </div>
 
-          <section class="rw-sell-form-section">
-            <div class="rw-sell-form-section-title"><span>01</span><h5>Photos, details &amp; pricing</h5></div>
+          <div class="rw-sell-stepper" aria-label="Listing steps">
+            <div class="rw-sell-stepper-track" role="progressbar" aria-label="Listing form progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1">
+              <div class="rw-sell-stepper-fill" id="sellStepperFill"></div>
+            </div>
+            <div class="rw-sell-stepper-tabs" role="group" aria-label="Navigate listing steps">
+              ${["Photos & pricing", "Fit & condition", "Campus handoff", "Review & publish"].map((label, index) => `
+                <button type="button" class="rw-sell-step-tab ${index === 0 ? "is-active" : ""}" data-sell-step="${index}" aria-controls="sellStepSection-${index}" ${index === 0 ? 'aria-current="step"' : ""} onclick="goToSellStep(${index})">
+                  <span class="rw-sell-step-num">${index + 1}</span>
+                  <span class="rw-sell-step-label">${label}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <section class="rw-sell-form-section is-active-step" id="sellStepSection-0" aria-labelledby="sellStepTitle-0">
+            <div class="rw-sell-form-section-title"><span>01</span><h5 id="sellStepTitle-0" tabindex="-1">Photos, details &amp; pricing</h5></div>
           <div class="row g-3 mb-3">
             <div class="col-md-5">
               <label class="rw-form-label">Photos *</label>
@@ -2066,8 +2177,8 @@ function renderSellCreateTab() {
 
           </section>
 
-          <section class="rw-sell-form-section">
-            <div class="rw-sell-form-section-title"><span>02</span><h5>Fit, condition &amp; description</h5></div>
+          <section class="rw-sell-form-section" id="sellStepSection-1" aria-labelledby="sellStepTitle-1">
+            <div class="rw-sell-form-section-title"><span>02</span><h5 id="sellStepTitle-1" tabindex="-1">Fit, condition &amp; description</h5></div>
           <!-- Required Exact Measurements -->
           <div class="mb-4">
             <label class="rw-form-label"><i class="bi bi-rulers me-1"></i>Required Exact Measurements (reduces sizing uncertainty) *</label>
@@ -2107,8 +2218,8 @@ function renderSellCreateTab() {
 
           </section>
 
-          <section class="rw-sell-form-section">
-            <div class="rw-sell-form-section-title"><span>03</span><h5>Campus handoff &amp; availability</h5></div>
+          <section class="rw-sell-form-section" id="sellStepSection-2" aria-labelledby="sellStepTitle-2">
+            <div class="rw-sell-form-section-title"><span>03</span><h5 id="sellStepTitle-2" tabindex="-1">Campus handoff &amp; availability</h5></div>
           <div class="sell-meetup-spots mb-3">
             <label class="rw-form-label sell-meetup-spots-label">Meetup spots</label>
             <div class="sell-meetup-spots-list">
@@ -2129,8 +2240,8 @@ function renderSellCreateTab() {
 
           </section>
 
-          <section class="rw-sell-form-section rw-sell-review-section">
-            <div class="rw-sell-form-section-title"><span>04</span><h5>Review &amp; publish</h5></div>
+          <section class="rw-sell-form-section rw-sell-review-section" id="sellStepSection-3" aria-labelledby="sellStepTitle-3">
+            <div class="rw-sell-form-section-title"><span>04</span><h5 id="sellStepTitle-3" tabindex="-1">Review &amp; publish</h5></div>
           <!-- Seller Terms & Agreement Checkbox -->
           <div class="form-check p-3 rounded-3 mb-4" style="background:var(--rw-peach-soft); padding-left:2.2rem !important;">
             <input class="form-check-input" type="checkbox" id="sellAgreeTerms" ${isEdit ? "checked" : ""} onchange="syncSellLivePreview()" required />
@@ -2139,7 +2250,23 @@ function renderSellCreateTab() {
             </label>
           </div>
 
-          <div class="d-flex flex-wrap align-items-center gap-2">
+          </section>
+
+          <div class="rw-sell-pagination" aria-label="Listing form pagination">
+            <div class="rw-sell-page-status" id="sellStepStatus" aria-live="polite">Step 1 of 4 · Photos, details &amp; pricing</div>
+            <div class="rw-sell-page-dots" role="group" aria-label="Go to listing step">
+              ${["Photos & pricing", "Fit & condition", "Campus handoff", "Review & publish"].map((label, index) => `
+                <button type="button" class="rw-sell-page-dot ${index === 0 ? "is-active" : ""}" data-sell-step="${index}" aria-label="Step ${index + 1}: ${label}" ${index === 0 ? 'aria-current="step"' : ""} onclick="goToSellStep(${index})">${index + 1}</button>
+              `).join("")}
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <button type="button" class="btn btn-rw-outline rw-sell-pagination-btn" id="sellStepPrevious" onclick="goToSellStep(Number(document.getElementById('sellForm').dataset.sellStep) - 1)" hidden>
+                <i class="bi bi-arrow-left"></i>Previous
+              </button>
+              <button type="button" class="btn btn-rw-primary rw-sell-pagination-btn" id="sellStepNext" onclick="goToSellStep(Number(document.getElementById('sellForm').dataset.sellStep) + 1)">
+                Next<i class="bi bi-arrow-right"></i>
+              </button>
+              <div id="sellFinalActions" class="d-flex flex-wrap align-items-center gap-2 rw-sell-submit-hidden">
             ${isEdit ? `
               <button type="button" class="btn btn-rw-outline" onclick="cancelEditListing()">Cancel</button>
               <button type="submit" class="btn btn-rw-primary" id="sellSubmitBtn">Save Changes</button>
@@ -2147,8 +2274,9 @@ function renderSellCreateTab() {
               <button type="submit" class="btn btn-rw-primary" id="sellSubmitBtn" disabled>Publish Listing</button>
             `}
             <span class="small text-muted ms-1" id="sellGuardrailHint"></span>
+              </div>
           </div>
-          </section>
+          </div>
         </form>
       </div>
 
@@ -2190,6 +2318,92 @@ function escapeHtml(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function goToSellStep(targetStep) {
+  const form = document.getElementById("sellForm");
+  if (!form) return;
+
+  const sections = Array.from(form.querySelectorAll(".rw-sell-form-section"));
+  const currentStep = Number(form.dataset.sellStep || 0);
+  const nextStep = Math.max(0, Math.min(sections.length - 1, Number(targetStep)));
+  if (!Number.isInteger(nextStep) || nextStep === currentStep) return;
+
+  if (nextStep > currentStep) {
+    for (let step = currentStep; step < nextStep; step += 1) {
+      setSellStep(step, false);
+      const section = sections[step];
+      const invalidControl = Array.from(section.querySelectorAll("input, select, textarea"))
+        .find(control => !control.checkValidity());
+      if (invalidControl) {
+        invalidControl.reportValidity();
+        return;
+      }
+
+      if (step === 0) {
+        const photo = document.querySelector("#sellPhotoPreview img");
+        if (!photo) {
+          showToast("Add a listing photo or choose the sample photo before continuing.", "warning");
+          return;
+        }
+      } else if (step === 2) {
+        const pickupCount = document.querySelectorAll(".sell-pickup-chk:checked").length;
+        const meetupCount = countScheduleBlocks(ui.listingScheduleDraft, ui.listingDisabledDays);
+        if (!pickupCount || !meetupCount) {
+          showToast("Choose at least one campus meetup spot and one available meetup time before continuing.", "warning");
+          return;
+        }
+      }
+    }
+  }
+
+  setSellStep(nextStep, true);
+}
+
+function setSellStep(step, focusHeading) {
+  const form = document.getElementById("sellForm");
+  if (!form) return;
+
+  const sections = Array.from(form.querySelectorAll(".rw-sell-form-section"));
+  const stepIndex = Math.max(0, Math.min(sections.length - 1, step));
+  form.dataset.sellStep = String(stepIndex);
+
+  sections.forEach((section, index) => {
+    section.classList.toggle("is-active-step", index === stepIndex);
+    section.hidden = index !== stepIndex;
+  });
+
+  form.querySelectorAll(".rw-sell-step-tab, .rw-sell-page-dot").forEach(button => {
+    const index = Number(button.dataset.sellStep);
+    const active = index === stepIndex;
+    button.classList.toggle("is-active", active);
+    button.classList.toggle("is-done", index < stepIndex);
+    if (active) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+  });
+
+  const progress = form.querySelector(".rw-sell-stepper-track");
+  const progressFill = document.getElementById("sellStepperFill");
+  if (progress) progress.setAttribute("aria-valuenow", String(stepIndex + 1));
+  if (progressFill) progressFill.style.width = `${((stepIndex + 1) / sections.length) * 100}%`;
+
+  const stepTitle = sections[stepIndex].querySelector("h5")?.textContent || "";
+  const status = document.getElementById("sellStepStatus");
+  if (status) status.textContent = `Step ${stepIndex + 1} of ${sections.length} · ${stepTitle}`;
+
+  const previous = document.getElementById("sellStepPrevious");
+  const next = document.getElementById("sellStepNext");
+  const finalActions = document.getElementById("sellFinalActions");
+  if (previous) previous.hidden = stepIndex === 0;
+  if (next) next.hidden = stepIndex === sections.length - 1;
+  if (finalActions) finalActions.classList.toggle("rw-sell-submit-hidden", stepIndex !== sections.length - 1);
+
+  if (focusHeading) {
+    const heading = sections[stepIndex].querySelector("h5");
+    heading?.focus({ preventScroll: true });
+    const top = sections[stepIndex].getBoundingClientRect().top + window.scrollY - 110;
+    window.scrollTo({ top, behavior: "smooth" });
+  }
 }
 
 function handleSellPhotoUpload(e) {
@@ -2355,11 +2569,11 @@ function syncSellLivePreview() {
   const hasDetailsAndTerms = Boolean(title && color && price >= 50 && flaws && desc && agreeTerms);
 
   const checks = [
-    { label: "Required Photos", ok: hasPhoto, hint: hasPhoto ? "Ready" : "Upload or pick sample" },
-    { label: "Exact Measurements", ok: hasMeasurements, hint: hasMeasurements ? "3/3 filled" : "Fill all 3" },
-    { label: "Hygiene Checklist", ok: hasHygiene, hint: `${hygChecked}/4 checked` },
-    { label: "Handoff & Schedule", ok: hasHandoff, hint: hasHandoff ? `${pickups.length} spot · ${activeMeetupCount} slot${activeMeetupCount === 1 ? "" : "s"}` : "Spot + meetup slot" },
-    { label: "Details, Price & Terms", ok: hasDetailsAndTerms, hint: hasDetailsAndTerms ? "Complete" : "Required fields" }
+    { label: "Required Photos", ok: hasPhoto, hint: hasPhoto ? "Ready" : "Upload or pick sample", step: 0 },
+    { label: "Exact Measurements", ok: hasMeasurements, hint: hasMeasurements ? "3/3 filled" : "Fill all 3", step: 1 },
+    { label: "Hygiene Checklist", ok: hasHygiene, hint: `${hygChecked}/4 checked`, step: 1 },
+    { label: "Handoff & Schedule", ok: hasHandoff, hint: hasHandoff ? `${pickups.length} spot · ${activeMeetupCount} slot${activeMeetupCount === 1 ? "" : "s"}` : "Spot + meetup slot", step: 2 },
+    { label: "Details, Price & Terms", ok: hasDetailsAndTerms, hint: hasDetailsAndTerms ? "Complete" : "Required fields", step: 3 }
   ];
 
   const readyCount = checks.filter(c => c.ok).length;
@@ -2374,10 +2588,10 @@ function syncSellLivePreview() {
   }
   if (listEl) {
     listEl.innerHTML = checks.map(c => `
-      <div class="readiness-item ${c.ok ? "ready" : ""}">
+      <button type="button" class="readiness-item ${c.ok ? "ready" : ""}" style="font:inherit;text-align:left;width:100%;" onclick="goToSellStep(${c.step})" aria-label="Go to step ${c.step + 1}: ${c.label}">
         <span><i class="bi ${c.ok ? "bi-check-circle-fill" : "bi-circle"} me-2"></i>${c.label}</span>
         <span class="fw-semibold" style="font-size:0.72rem;">${c.hint}</span>
-      </div>
+      </button>
     `).join("");
   }
 
@@ -2512,6 +2726,7 @@ function saveOrPublishListing(e) {
     ui.listingOneOffOpen = false;
     ui.uploadedSellImage = null;
     ui.selectedNegoListingId = newItem.id;
+    ui.listingsFilter = "All";
     ui.sellTab = "listings";
     saveState();
     render();
@@ -2534,6 +2749,7 @@ function getPendingOffersForListing(listingId) {
 
 function setListingsFilter(filterName) {
   ui.listingsFilter = filterName;
+  if (filterName === "Deleted") ui.negoChatOpen = false;
   const listingsBox = document.getElementById("sellerListingsScroll");
   if (listingsBox) listingsBox.scrollTop = 0;
   render();
@@ -2597,17 +2813,24 @@ function closeNegotiationChat() {
 }
 
 function renderSellMyListingsTab(u, stats) {
-  const filters = ["All", "Active", "Reserved", "Completed", "Donated"];
-  const filtered = stats.myListings.filter(item => {
+  const filters = ["All", "Active", "Reserved", "Completed", "Donated", "Deleted"];
+  const showingDeleted = ui.listingsFilter === "Deleted";
+  const filtered = showingDeleted ? stats.deletedListings : stats.myListings.filter(item => {
     if (ui.listingsFilter === "All") return true;
     return mapListingDisplayStatus(item.status) === ui.listingsFilter;
   });
   const completedCount = stats.myListings.filter(item => mapListingDisplayStatus(item.status) === "Completed").length;
   const donatedCount = stats.myListings.filter(item => mapListingDisplayStatus(item.status) === "Donated").length;
+  const countForFilter = filter => filter === "All" ? stats.myListings.length
+    : filter === "Active" ? stats.activeCount
+    : filter === "Reserved" ? stats.reservedCount
+    : filter === "Completed" ? completedCount
+    : filter === "Donated" ? donatedCount
+    : stats.deletedListings.length;
 
   // Ensure a valid selected listing for the right-hand chat panel
-  let selectedItem = stats.myListings.find(l => l.id === ui.selectedNegoListingId);
-  if (!selectedItem && stats.myListings.length) {
+  let selectedItem = showingDeleted ? null : stats.myListings.find(l => l.id === ui.selectedNegoListingId);
+  if (!showingDeleted && !selectedItem && stats.myListings.length) {
     selectedItem = stats.myListings[0];
     ui.selectedNegoListingId = selectedItem.id;
   }
@@ -2631,15 +2854,15 @@ function renderSellMyListingsTab(u, stats) {
       </div>
     </div>
 
-    <div class="seller-split-row ${ui.negoChatOpen ? "nego-chat-open" : "nego-chat-closed"}">
+    <div class="seller-split-row ${ui.negoChatOpen && !showingDeleted ? "nego-chat-open" : "nego-chat-closed"}">
       <!-- Left Column: Pinned Summary/Filters + Independently Scrollable Inventory List -->
       <div class="seller-left-pane">
         <div class="seller-left-fixed">
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <h5 class="fw-bold mb-0" style="color:var(--rw-plum);">My Listings <span class="seller-listing-count">(${stats.myListings.length})</span></h5>
+            <h5 class="fw-bold mb-0" style="color:var(--rw-plum);">My Listings <span class="seller-listing-count">(${stats.myListings.length + stats.deletedListings.length})</span></h5>
             <div class="d-flex flex-wrap gap-2">
             ${filters.map(f => `
-              <button type="button" class="rw-filter-pill ${ui.listingsFilter === f ? "active" : ""}" onclick="setListingsFilter('${f}')">${f} (${f === "All" ? stats.myListings.length : f === "Active" ? stats.activeCount : f === "Reserved" ? stats.reservedCount : f === "Completed" ? completedCount : donatedCount})</button>
+              <button type="button" class="rw-filter-pill ${ui.listingsFilter === f ? "active" : ""}" aria-pressed="${ui.listingsFilter === f}" onclick="setListingsFilter('${f}')">${f} (${countForFilter(f)})</button>
             `).join("")}
             </div>
           </div>
@@ -2649,20 +2872,22 @@ function renderSellMyListingsTab(u, stats) {
         <div class="seller-listings-scroll" id="sellerListingsScroll">
           ${filtered.length === 0 ? `
             <div class="rw-card p-5 text-center">
-              <i class="bi bi-bag-x fs-2 text-muted"></i>
-              <h6 class="fw-bold mt-2 mb-1">No ${ui.listingsFilter === "All" ? "" : ui.listingsFilter.toLowerCase() + " "}listings</h6>
-              <p class="small text-muted mb-3">Create a new listing or switch status filters above.</p>
-              <button class="btn btn-sm btn-rw-primary" onclick="switchSellTab('create')">Create Listing</button>
+              <i class="bi ${showingDeleted ? "bi-archive" : "bi-bag-x"} fs-2 text-muted"></i>
+              <h6 class="fw-bold mt-2 mb-1">${showingDeleted ? "No deleted listings" : `No ${ui.listingsFilter === "All" ? "" : ui.listingsFilter.toLowerCase() + " "}listings`}</h6>
+              <p class="small text-muted mb-3">${showingDeleted ? "Listings you delete will remain available here for reference." : "Create a new listing or switch status filters above."}</p>
+              ${showingDeleted ? `<button type="button" class="btn btn-sm btn-rw-outline" onclick="setListingsFilter('All')">View Active Listings</button>` : `<button class="btn btn-sm btn-rw-primary" onclick="switchSellTab('create')">Create Listing</button>`}
             </div>
-          ` : filtered.map(item => renderSellerInventoryCard(item, stats, selectedItem && selectedItem.id === item.id)).join("")}
+          ` : filtered.map(item => showingDeleted
+            ? renderArchivedListingCard(item)
+            : renderSellerInventoryCard(item, stats, selectedItem && selectedItem.id === item.id)).join("")}
         </div>
       </div>
 
       <!-- Right Column: Bounded Negotiation Chat Panel (Pinned Header & Bottom Composer, Scrollable Feed) -->
-      <div class="seller-right-pane" id="negoPanelAnchor" aria-hidden="${ui.negoChatOpen ? "false" : "true"}">
-        ${selectedItem ? renderNegotiationPanel(selectedItem, u) : `
+      <div class="seller-right-pane" id="negoPanelAnchor" aria-hidden="${ui.negoChatOpen && !showingDeleted ? "false" : "true"}">
+        ${selectedItem && !showingDeleted ? renderNegotiationPanel(selectedItem, u) : `
           <div class="rw-card p-5 text-center text-muted small h-100 d-flex align-items-center justify-content-center">
-            Select a listing on the left to view buyer messages and offers.
+            ${showingDeleted ? "Deleted listings are archived for reference and are no longer visible to buyers." : "Select a listing on the left to view buyer messages and offers."}
           </div>
         `}
       </div>
@@ -2736,6 +2961,37 @@ function renderSellerInventoryCard(item, stats, isSelected) {
         </div>
       </div>
     </div>
+  `;
+}
+
+function renderArchivedListingCard(item) {
+  const image = item.images && item.images[0];
+  const deletedAt = item.deletedAt || "Date unavailable";
+  const originalStatus = item.statusAtDeletion || mapListingDisplayStatus(item.status);
+
+  return `
+    <article class="seller-listing-card">
+      <div class="seller-listing-main">
+        ${image
+          ? `<img src="${image}" class="seller-listing-thumb" alt="${escapeHtml(item.title)}" />`
+          : `<div class="seller-listing-thumb d-flex align-items-center justify-content-center bg-light text-muted"><i class="bi bi-image"></i></div>`}
+        <div class="seller-listing-copy">
+          <span class="badge bg-secondary-subtle text-secondary seller-listing-status">Deleted</span>
+          <h6 class="fw-bold mb-0 text-truncate" style="color:var(--rw-ink);">${escapeHtml(item.title)}</h6>
+          <div class="small text-muted">${escapeHtml(item.category)} · Size ${escapeHtml(item.size)} · ${escapeHtml(item.condition)}</div>
+          <div class="seller-listing-price-line">
+            <strong style="color:var(--rw-ink);">${formatPhp(item.price)}</strong>
+            <span class="text-muted"> · Was ${escapeHtml(originalStatus)}</span>
+          </div>
+          <div class="seller-listing-handoff text-truncate">
+            <i class="bi bi-archive"></i> Removed ${escapeHtml(deletedAt)} · ${escapeHtml(item.deletionReason || "Deleted by seller")}
+          </div>
+        </div>
+      </div>
+      <div class="seller-listing-actions">
+        <span class="small text-muted"><i class="bi bi-clock-history me-1"></i>Archived for reference</span>
+      </div>
+    </article>
   `;
 }
 
@@ -3490,23 +3746,42 @@ function openDeleteListingModal(listingId) {
   const item = state.listings.find(l => l.id === listingId);
   if (!item) return;
   document.getElementById("deleteListingId").value = listingId;
-  document.getElementById("deleteListingName").textContent = `Remove "${item.title}" permanently from My Listings and Browse?`;
+  document.getElementById("deleteListingName").textContent = `Remove "${item.title}" from active listings and Browse? It will remain in your Deleted history.`;
   new bootstrap.Modal(document.getElementById("deleteListingModal")).show();
+}
+
+function archiveListing(item, deletionReason, deletedAt) {
+  const archivedItem = JSON.parse(JSON.stringify(item));
+  archivedItem.statusAtDeletion = mapListingDisplayStatus(item.status);
+  archivedItem.deletionReason = deletionReason;
+  archivedItem.deletedAt = deletedAt;
+  if (!Array.isArray(state.archivedListings)) state.archivedListings = [];
+  state.archivedListings.unshift(archivedItem);
 }
 
 function confirmDeleteListing() {
   const listingId = document.getElementById("deleteListingId").value;
   const idx = state.listings.findIndex(l => l.id === listingId);
   if (idx >= 0) {
-    const title = state.listings[idx].title;
+    const item = state.listings[idx];
+    const closedAt = new Date().toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" });
+    archiveListing(item, "Deleted by seller", closedAt);
+    state.reservations.forEach(reservation => {
+      if (reservation.listingId === listingId && reservation.status === "Reserved") {
+        reservation.status = "Cancelled";
+        reservation.cancellationReason = "Listing deleted by seller";
+        reservation.closedAt = closedAt;
+      }
+    });
     state.listings.splice(idx, 1);
-    state.reservations = state.reservations.filter(r => !(r.listingId === listingId && r.status === "Reserved"));
     if (state.offers) state.offers = state.offers.filter(o => o.listingId !== listingId);
     if (ui.selectedNegoListingId === listingId) ui.selectedNegoListingId = null;
+    ui.listingsFilter = "Deleted";
+    ui.negoChatOpen = false;
     saveState();
     bootstrap.Modal.getInstance(document.getElementById("deleteListingModal")).hide();
     render();
-    showToast(`Deleted "${title}".`, "info");
+    showToast("Listing removed from Browse and saved in Deleted history.", "info");
   }
 }
 
@@ -3609,27 +3884,6 @@ function renderSellOrdersTab(u, stats) {
           </div>
         `}
 
-        <!-- Recently Completed Orders -->
-        ${stats.completedOrders.length > 0 ? `
-          <div class="rw-card p-4">
-            <h6 class="fw-bold mb-3" style="color:var(--rw-plum);"><i class="bi bi-receipt-cutoff me-1"></i>Completed Meetups &amp; Receipts</h6>
-            <div class="d-flex flex-column gap-2">
-              ${stats.completedOrders.map(res => {
-                const item = state.listings.find(l => l.id === res.listingId);
-                const buyer = state.users[res.buyerId] || { name: "WMSU Student" };
-                return `
-                  <div class="p-3 rounded-4 d-flex flex-wrap align-items-center justify-content-between gap-2" style="background:var(--rw-cream);">
-                    <div class="small">
-                      <div class="fw-bold">${item ? escapeHtml(item.title) : "Item"} <span class="rw-badge-completed ms-1">Completed</span></div>
-                      <div class="text-muted">Buyer: ${buyer.name} · You earned: <strong style="color:var(--rw-sage-dark);">${formatPhp(res.sellerPayout)}</strong> · ${res.completedAt || res.handoffDate}</div>
-                    </div>
-                    ${res.receiptId ? `<button class="btn btn-sm btn-rw-soft" onclick="openReceiptModal('${res.receiptId}')"><i class="bi bi-receipt me-1"></i>Digital Receipt</button>` : ""}
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          </div>
-        ` : ""}
       </div>
 
       <!-- Right Column: Handoff & Policy Guide -->
@@ -3650,6 +3904,67 @@ function renderSellOrdersTab(u, stats) {
           <button class="btn btn-sm btn-rw-soft w-100" onclick="openTermsModal()">Read full Terms &amp; Agreement</button>
         </div>
       </div>
+    </div>
+  `;
+}
+
+function renderSellOrderHistoryTab(stats) {
+  const historyFilters = [
+    { key: "All", label: "All", count: stats.historyOrders.length },
+    { key: "Completed", label: "Completed", count: stats.historyOrders.filter(res => res.status === "Completed").length },
+    { key: "Cancelled", label: "Cancelled", count: stats.historyOrders.filter(res => res.status === "Cancelled").length },
+    { key: "No-Show", label: "No-shows", count: stats.historyOrders.filter(res => res.status === "No-Show").length }
+  ];
+  const visibleHistory = stats.historyOrders.filter(res => ui.sellOrderHistoryFilter === "All" || res.status === ui.sellOrderHistoryFilter);
+
+  return `
+    <div class="rw-card p-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+          <h4 class="fw-bold mb-0" style="color:var(--rw-plum);"><i class="bi bi-archive me-1"></i>Order History <span class="seller-listing-count">(${stats.historyOrders.length})</span></h4>
+          <p class="small text-muted mb-0 mt-1">Completed, cancelled, and missed meetups stay here for reference.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2" role="group" aria-label="Filter order history">
+          ${historyFilters.map(filter => `
+            <button type="button" class="rw-filter-pill ${ui.sellOrderHistoryFilter === filter.key ? "active" : ""}" aria-pressed="${ui.sellOrderHistoryFilter === filter.key}" onclick="setSellOrderHistoryFilter('${filter.key}')">
+              ${filter.label} (${filter.count})
+            </button>
+          `).join("")}
+        </div>
+      </div>
+      ${visibleHistory.length ? `
+        <div class="d-flex flex-column gap-2">
+          ${visibleHistory.map(res => {
+            const item = state.listings.find(l => l.id === res.listingId)
+              || (state.archivedListings || []).find(l => l.id === res.listingId);
+            const buyer = state.users[res.buyerId] || { name: "WMSU Student" };
+            const statusClass = res.status === "Completed"
+              ? "rw-badge-completed"
+              : res.status === "No-Show"
+              ? "badge bg-warning-subtle text-warning-emphasis"
+              : "badge bg-secondary-subtle text-secondary";
+            const historyDate = res.completedAt || res.closedAt || res.createdAt || res.handoffDate || "Date unavailable";
+            const historyDetail = res.status === "Completed"
+              ? `Buyer: ${escapeHtml(buyer.name)} · You earned: <strong style="color:var(--rw-sage-dark);">${formatPhp(res.sellerPayout)}</strong>`
+              : `${res.status === "No-Show" ? "Buyer missed the meetup" : escapeHtml(res.cancellationReason || "Order cancelled")} · Buyer: ${escapeHtml(buyer.name)}`;
+            return `
+              <div class="p-3 rounded-4 d-flex flex-wrap align-items-center justify-content-between gap-2" style="background:var(--rw-cream);">
+                <div class="small">
+                  <div class="fw-bold">${item ? escapeHtml(item.title) : "Item"} <span class="${statusClass} ms-1">${escapeHtml(res.status)}</span></div>
+                  <div class="text-muted">${historyDetail} · ${escapeHtml(historyDate)}</div>
+                  <div class="text-muted">Meetup: ${escapeHtml(res.handoffPoint || "Campus location unavailable")} · ${escapeHtml(res.handoffDate || "Date unavailable")} ${escapeHtml(res.handoffTime || "")}</div>
+                </div>
+                ${res.status === "Completed" && res.receiptId ? `<button type="button" class="btn btn-sm btn-rw-soft" onclick="openReceiptModal('${res.receiptId}', 'seller')"><i class="bi bi-receipt me-1"></i>Digital Receipt</button>` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : `
+        <div class="py-3 text-center">
+          <i class="bi bi-clock-history fs-4 text-muted"></i>
+          <p class="small text-muted mb-0 mt-1">${stats.historyOrders.length ? `No ${ui.sellOrderHistoryFilter.toLowerCase()} order history yet.` : "Completed, cancelled, and missed meetups will appear here."}</p>
+        </div>
+      `}
     </div>
   `;
 }
@@ -3714,9 +4029,11 @@ function submitSellerCancelOrder(e) {
   const item = state.listings.find(l => l.id === res.listingId);
   const buyer = state.users[res.buyerId];
   const seller = state.users[res.sellerId];
+  res.closedAt = new Date().toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" });
 
   if (reason === "Buyer No-Show") {
     res.status = "No-Show";
+    res.cancellationReason = "Buyer No-Show";
     if (buyer) {
       buyer.strikes = Math.min(REWEAR_CONFIG.maxNoShowStrikes, buyer.strikes + 1);
       buyer.handoffRate = Math.max(50, buyer.handoffRate - 12);
@@ -3733,6 +4050,7 @@ function submitSellerCancelOrder(e) {
     });
   } else {
     res.status = "Cancelled";
+    res.cancellationReason = reason === "Seller Conflict" ? "Seller cancelled the order" : reason;
     if (res.insideFourHourWindow !== false && seller) {
       seller.strikes = Math.min(REWEAR_CONFIG.maxNoShowStrikes, seller.strikes + 1);
       seller.handoffRate = Math.max(50, seller.handoffRate - 10);
@@ -3763,6 +4081,8 @@ function submitSellerCancelOrder(e) {
    ========================================================= */
 function renderDonate() {
   const openDrives = state.drives.filter(d => d.status === "Open");
+  const activeUser = getActiveUser();
+  const myDonations = activeUser ? state.donations.filter(d => d.donorId === activeUser.id) : [];
   const donationVisual = makeGarmentSvg("jacket", "#CFD9C6", "#F7F3EB", "#9EB190", "DONATION");
   return `
     <section class="container pt-4 rw-donate-page">
@@ -3781,22 +4101,48 @@ function renderDonate() {
     </section>
 
     <section class="container pb-5 rw-donate-content">
+      <div class="rw-sell-page-tabs mb-3">
+        <div class="rw-segmented-toggle" role="tablist" aria-label="Donation page sections">
+          <button type="button" class="rw-seg-btn ${ui.donateTab === "create" ? "active" : ""}" onclick="switchDonateTab('create')">
+            <i class="bi bi-plus-lg me-1"></i>Make a Donation
+          </button>
+          <button type="button" class="rw-seg-btn ${ui.donateTab === "history" ? "active" : ""}" onclick="switchDonateTab('history')">
+            My Donation History (${myDonations.length})
+          </button>
+        </div>
+      </div>
+      ${ui.donateTab === "create" ? `
       <div class="row g-4">
         <div class="col-lg-8">
-          <form class="rw-card p-4 p-lg-5" id="donationForm" onsubmit="submitDonation(event)">
+          <form class="rw-card p-4 p-lg-5 rw-sell-paginated" id="donationForm" data-donate-step="0" onsubmit="submitDonation(event)">
             <h3 class="fw-bold mb-1" style="color:var(--rw-plum);">List an item to donate</h3>
             <p class="small text-muted mb-4">No price—just drop off at the designated campus booth and receive a Student Council Drop-Off Slip.</p>
 
-            <h6 class="rw-donate-section-title"><span>01</span>Drop-off details</h6>
+            <div class="rw-sell-stepper" aria-label="Donation steps">
+              <div class="rw-sell-stepper-track" role="progressbar" aria-label="Donation form progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1">
+                <div class="rw-sell-stepper-fill" id="donationStepperFill"></div>
+              </div>
+              <div class="rw-sell-stepper-tabs" role="group" aria-label="Navigate donation steps">
+                ${["Drop-off details", "Item details", "Confirm & submit"].map((label, index) => `
+                  <button type="button" class="rw-sell-step-tab ${index === 0 ? "is-active" : ""}" data-donate-step="${index}" aria-controls="donationStepSection-${index}" ${index === 0 ? 'aria-current="step"' : ""} onclick="goToDonateStep(${index})">
+                    <span class="rw-sell-step-num">${index + 1}</span>
+                    <span class="rw-sell-step-label">${label}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            <section class="rw-sell-form-section is-active-step" id="donationStepSection-0" data-step-label="Drop-off details" aria-labelledby="donationStepTitle-0">
+            <h6 class="rw-donate-section-title" id="donationStepTitle-0" tabindex="-1"><span>01</span>Drop-off details</h6>
             <div class="mb-3">
-              <label class="rw-form-label">Choose a Drop-Off Booth *</label>
+              <label class="rw-form-label" for="donDrive">Choose a Drop-Off Booth *</label>
               <select class="form-select rw-select" id="donDrive" required>
                 ${openDrives.map(d => `<option value="${d.id}">${d.title} (${d.boothLocation})</option>`).join("")}
               </select>
             </div>
 
             <div class="mb-3">
-              <label class="rw-form-label">Campus Booth Drop-Off Slot *</label>
+              <label class="rw-form-label" for="donSlot">Campus Booth Drop-Off Slot *</label>
               <select class="form-select rw-select" id="donSlot" required>
                 <option value="Tomorrow · 9:00 AM – 12:00 PM">Tomorrow · 9:00 AM – 12:00 PM</option>
                 <option value="Tomorrow · 1:00 PM – 4:30 PM">Tomorrow · 1:00 PM – 4:30 PM</option>
@@ -3804,15 +4150,17 @@ function renderDonate() {
                 <option value="This Friday · 1:00 PM – 4:00 PM">This Friday · 1:00 PM – 4:00 PM</option>
               </select>
             </div>
+            </section>
 
-            <h6 class="rw-donate-section-title"><span>02</span>Item details</h6>
+            <section class="rw-sell-form-section" id="donationStepSection-1" data-step-label="Item details" aria-labelledby="donationStepTitle-1" hidden>
+            <h6 class="rw-donate-section-title" id="donationStepTitle-1" tabindex="-1"><span>02</span>Item details</h6>
             <div class="mb-3">
-              <label class="rw-form-label">Item Name *</label>
+              <label class="rw-form-label" for="donName">Item Name *</label>
               <input type="text" class="form-control rw-input" id="donName" placeholder="e.g., Gently worn denim jacket" required />
             </div>
             <div class="row g-3 mb-3">
               <div class="col-md-4">
-                <label class="rw-form-label">Category *</label>
+                <label class="rw-form-label" for="donCategory">Category *</label>
                 <select class="form-select rw-select" id="donCategory" required>
                   <option value="Tops & shirts">Tops &amp; shirts</option>
                   <option value="Pants & skirts">Pants &amp; skirts</option>
@@ -3822,7 +4170,7 @@ function renderDonate() {
                 </select>
               </div>
               <div class="col-md-4">
-                <label class="rw-form-label">Size *</label>
+                <label class="rw-form-label" for="donSize">Size *</label>
                 <select class="form-select rw-select" id="donSize" required>
                   <option value="XS">XS</option>
                   <option value="S">S</option>
@@ -3834,7 +4182,7 @@ function renderDonate() {
                 </select>
               </div>
               <div class="col-md-4">
-                <label class="rw-form-label">Condition *</label>
+                <label class="rw-form-label" for="donCondition">Condition *</label>
                 <select class="form-select rw-select" id="donCondition" required>
                   <option value="Like new">Like new</option>
                   <option value="Very good" selected>Very good</option>
@@ -3844,12 +4192,12 @@ function renderDonate() {
             </div>
 
             <div class="mb-3">
-              <label class="rw-form-label">Note for Student Council Officers (Optional)</label>
+              <label class="rw-form-label" for="donNote">Note for Student Council Officers (Optional)</label>
               <input type="text" class="form-control rw-input" id="donNote" placeholder="e.g., Freshly washed, packed in a clean paper bag" />
             </div>
 
             <div class="mb-3">
-              <label class="rw-form-label">Upload Photos (Optional)</label>
+              <label class="rw-form-label" for="donPhotoInput">Upload Photos (Optional)</label>
               <div class="upload-box" onclick="document.getElementById('donPhotoInput').click()">
                 <div id="donPhotoPreview" class="small text-muted">
                   <i class="bi bi-cloud-upload me-1"></i>Click to attach a photo (JPG/PNG)
@@ -3857,18 +4205,38 @@ function renderDonate() {
                 <input type="file" id="donPhotoInput" class="d-none" accept="image/*" onchange="handleDonatePhotoUpload(event)" />
               </div>
             </div>
+            </section>
 
-            <h6 class="rw-donate-section-title"><span>03</span>Confirm &amp; submit</h6>
+            <section class="rw-sell-form-section rw-sell-review-section" id="donationStepSection-2" data-step-label="Confirm &amp; submit" aria-labelledby="donationStepTitle-2" hidden>
+            <h6 class="rw-donate-section-title" id="donationStepTitle-2" tabindex="-1"><span>03</span>Confirm &amp; submit</h6>
             <div class="form-check p-3 rounded-3 mb-3 donate-confirm-box">
               <input class="form-check-input" type="checkbox" id="donHygiene" required />
               <label class="form-check-label small" for="donHygiene">
                 I confirm this item is <strong>freshly washed, hygienic, and wearable</strong> (no tears/stains) and ready for drop-off at the WMSU Student Council booth.
               </label>
             </div>
-
-            <button type="submit" class="btn btn-rw-primary px-4">
-              <i class="bi bi-box2-heart me-1"></i>Submit Donation &amp; Get Drop-Off Slip
-            </button>
+            </section>
+            <div class="rw-sell-pagination" aria-label="Donation form pagination">
+              <div class="rw-sell-page-status" id="donationStepStatus" aria-live="polite">Step 1 of 3 · Drop-off details</div>
+              <div class="rw-sell-page-dots" role="group" aria-label="Go to donation step">
+                ${["Drop-off details", "Item details", "Confirm & submit"].map((label, index) => `
+                  <button type="button" class="rw-sell-page-dot ${index === 0 ? "is-active" : ""}" data-donate-step="${index}" aria-label="Step ${index + 1}: ${label}" ${index === 0 ? 'aria-current="step"' : ""} onclick="goToDonateStep(${index})">${index + 1}</button>
+                `).join("")}
+              </div>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="button" class="btn btn-rw-outline rw-sell-pagination-btn" id="donationStepPrevious" onclick="goToDonateStep(Number(document.getElementById('donationForm').dataset.donateStep) - 1)" hidden>
+                  <i class="bi bi-arrow-left"></i>Previous
+                </button>
+                <button type="button" class="btn btn-rw-primary rw-sell-pagination-btn" id="donationStepNext" onclick="goToDonateStep(Number(document.getElementById('donationForm').dataset.donateStep) + 1)">
+                  Next<i class="bi bi-arrow-right"></i>
+                </button>
+                <div id="donationFinalActions" class="d-flex flex-wrap align-items-center gap-2 rw-sell-submit-hidden">
+                  <button type="submit" class="btn btn-rw-primary px-4">
+                    <i class="bi bi-box2-heart me-1"></i>Submit Donation &amp; Get Drop-Off Slip
+                  </button>
+                </div>
+              </div>
+            </div>
           </form>
         </div>
 
@@ -3890,6 +4258,14 @@ function renderDonate() {
           </div>
         </div>
       </div>
+      ` : myDonations.length ? renderMyDonationsTab(myDonations) : `
+        <div class="rw-card p-5 text-center">
+          <i class="bi bi-box2-heart fs-2 text-muted"></i>
+          <h5 class="fw-bold mt-2 mb-1" style="color:var(--rw-plum);">No donation history yet</h5>
+          <p class="small text-muted mb-3">Your Student Council drop-off pledges will appear here.</p>
+          <button type="button" class="btn btn-rw-primary" onclick="switchDonateTab('create')">Make a Donation</button>
+        </div>
+      `}
     </section>
   `;
 }
@@ -3934,7 +4310,10 @@ function submitDonation(e) {
   };
   state.donations.unshift(don);
   ui.uploadedDonateImage = null;
+  ui.donateTab = "history";
+  ui.accountPageState.donations = 1;
   saveState();
+  render();
   openDonationSlip(refId);
   showToast("Donation request sent! Show your Drop-Off Slip at the Student Council booth.");
 }
@@ -3955,7 +4334,7 @@ function openDonationSlip(donId) {
       <div><strong>Drop-Off Slot:</strong> ${don.dropOffSlot}</div>
       <div><strong>Status:</strong> ${don.status}</div>
     </div>
-    <button class="btn btn-rw-primary w-100" data-bs-dismiss="modal" onclick="navigate('account', 'donations')">View in My Donations</button>
+    <button class="btn btn-rw-primary w-100" data-bs-dismiss="modal" onclick="switchDonateTab('history')">View in My Donation History</button>
   `;
   new bootstrap.Modal(document.getElementById("donationSlipModal")).show();
 }
@@ -4654,6 +5033,7 @@ function confirmHandoffPin(e) {
 
   res.status = "Completed";
   res.completedAt = nowStr;
+  res.closedAt = nowStr;
   res.receiptId = receiptId;
   item.status = "Sold";
 
@@ -4693,6 +5073,8 @@ function reportNoShow(resId) {
   if (!confirm(`Record that ${buyer.name} missed the meetup without a valid reason? This adds 1 missed meetup to their account and relists "${item.title}" as Available.`)) return;
 
   res.status = "No-Show";
+  res.cancellationReason = "Buyer No-Show";
+  res.closedAt = new Date().toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" });
   item.status = "Available";
   buyer.strikes += 1;
   buyer.handoffRate = Math.max(50, buyer.handoffRate - 12);
@@ -4763,6 +5145,8 @@ function cancelReservation(resId) {
   const item = state.listings.find(l => l.id === res.listingId);
   if (!confirm("Cancel this reservation within the free 4-hour cancellation window? The item will return to Available.")) return;
   res.status = "Cancelled";
+  res.cancellationReason = "Buyer cancelled reservation";
+  res.closedAt = new Date().toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" });
   item.status = "Available";
   saveState();
   render();
@@ -6690,11 +7074,17 @@ function confirmAdminRemoveListing(e) {
 
   const removed = state.listings[idx];
   const seller = state.users[removed.sellerId] || { name: "WMSU Student" };
+  const closedAt = new Date().toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" });
+  archiveListing(removed, `Removed by ReWear Admin: ${reason}`, closedAt);
   state.listings.splice(idx, 1);
 
   // Cancel any active pending reservations/offers on this removed listing
   state.reservations.forEach(r => {
-    if (r.listingId === listingId && r.status === "Reserved") r.status = "Cancelled";
+    if (r.listingId === listingId && r.status === "Reserved") {
+      r.status = "Cancelled";
+      r.cancellationReason = "Listing removed by ReWear Admin";
+      r.closedAt = closedAt;
+    }
   });
   if (state.offers) {
     state.offers.forEach(o => {
@@ -6881,6 +7271,8 @@ function adminForceResolveOrder(resId) {
   if (!res) return;
   const item = state.listings.find(l => l.id === res.listingId);
   res.status = "Cancelled";
+  res.cancellationReason = "Resolved by ReWear Admin";
+  res.closedAt = new Date().toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" });
   if (item) item.status = "Available";
   state.moderationReports.unshift({
     id: "rep-" + Math.floor(100 + Math.random() * 899),

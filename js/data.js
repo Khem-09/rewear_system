@@ -518,6 +518,8 @@ function getInitialSeedState() {
       }
     ],
 
+    archivedListings: [],
+
     offers: [
       {
         id: "off-1",

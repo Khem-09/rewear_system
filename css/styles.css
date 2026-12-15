@@ -3743,11 +3743,12 @@ main .council-shell .council-workspace .table-responsive {
 }
 
 .rw-account-nav-btn:hover {
-  background-color: var(--rw-cream);
+  background-color: #F8F5F8;
   color: var(--rw-plum);
 }
 
 .rw-account-nav-btn.active {
+  border: 1px solid #E8DFEA;
   background-color: var(--rw-plum-soft);
   color: var(--rw-plum);
   font-weight: 600;
@@ -4279,24 +4280,24 @@ main .council-shell .council-workspace .table-responsive {
   }
 
   .rw-account-sidebar-card {
-    padding: 1.3rem 1.15rem;
-    border-radius: 20px;
+    padding: 0.85rem 0.75rem;
+    border-radius: 16px;
   }
 
   .rw-account-sidebar-head {
-    border-bottom: none;
-    padding: 0;
-    margin-bottom: 0.95rem;
+    border-bottom: 1px solid #EEE9E3;
+    padding: 0 0.25rem 0.6rem;
+    margin-bottom: 0.45rem;
   }
 
   .rw-account-sidebar-title {
-    font-size: 1.35rem;
+    font-size: 0.98rem;
     font-weight: 700;
     color: var(--rw-ink);
   }
 
   .rw-account-mobile-profile {
-    display: block;
+    display: none;
   }
 
   .rw-account-mobile-identity {
@@ -4371,31 +4372,32 @@ main .council-shell .council-workspace .table-responsive {
   }
 
   .rw-account-nav#accountTabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.55rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
     overflow: visible;
-    white-space: normal;
+    white-space: nowrap;
   }
 
   .rw-account-nav#accountTabs .rw-account-nav-btn {
     width: 100%;
-    min-height: 46px;
-    padding: 0.78rem 0.88rem;
-    border-radius: 12px;
-    background-color: #F5F2ED;
-    color: var(--rw-plum);
-    font-size: 0.86rem;
-    font-weight: 500;
+    min-height: 36px;
+    padding: 0.5rem 0.62rem;
+    border-radius: 9px;
+    background-color: transparent;
+    color: #5D5360;
+    font-size: 0.8rem;
+    font-weight: 600;
   }
 
   .rw-account-nav#accountTabs .rw-account-nav-btn .rw-account-nav-count {
     color: var(--rw-plum);
     font-weight: 700;
-    font-size: 0.84rem;
+    font-size: 0.76rem;
   }
 
   .rw-account-nav#accountTabs .rw-account-nav-btn.active {
+    border-color: #E8DFEA;
     background-color: var(--rw-plum-soft);
     color: var(--rw-plum);
     font-weight: 600;
@@ -4406,21 +4408,17 @@ main .council-shell .council-workspace .table-responsive {
     font-weight: 700;
   }
 
-  .rw-account-nav#accountTabs .rw-account-nav-btn:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-
   .rw-account-sidebar-footer {
     display: block;
-    border-top: none;
-    padding-top: 0;
-    margin-top: 0.85rem;
+    border-top: 1px solid #EEE9E3;
+    padding-top: 0.65rem;
+    margin-top: 0.5rem;
   }
 
   .rw-account-sidebar-footer .rw-account-seller-btn {
-    min-height: 46px;
-    border-radius: 12px;
-    font-size: 0.9rem;
+    min-height: 40px;
+    border-radius: 10px;
+    font-size: 0.82rem;
     font-weight: 700;
   }
 
@@ -4626,8 +4624,8 @@ main .council-shell .council-workspace .table-responsive {
 }
 
 .rw-create-listing-layout {
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 1.35rem;
 }
 
 .rw-create-listing-layout #sellForm {
@@ -5039,7 +5037,6 @@ main .council-shell .council-workspace .table-responsive {
   .rw-sell-page .seller-split-row.nego-chat-closed .seller-right-pane {
     display: none;
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5095,7 +5092,7 @@ main .council-shell .council-workspace .table-responsive {
   font-weight: 700;
 }
 
-#donationForm > .mb-3 {
+#donationForm .rw-sell-form-section > .mb-3 {
   margin-bottom: 0.6rem !important;
 }
 
@@ -5195,6 +5192,7 @@ main .council-shell .council-workspace .table-responsive {
   .rw-sell-page-tabs {
     align-items: flex-start;
   }
+
   #donationForm .rw-input,
   #donationForm .rw-select {
     font-size: 16px;
@@ -6127,4 +6125,302 @@ main .council-shell .council-workspace .table-responsive {
 .account-record-status .rw-badge-completed,
 .account-record-status .rw-badge-donated {
   font-size: 0.68rem;
+}
+
+/* ==========================================================================
+   CREATE LISTING — COMPACT 4-STEP PAGINATION & SIDEBAR POLISH
+   ========================================================================== */
+
+/* Top Stepper Navigation Bar */
+.rw-sell-stepper {
+  margin: 0.35rem 0 1.2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #EEE8F0;
+}
+
+.rw-sell-stepper-track {
+  height: 4px;
+  width: 100%;
+  border-radius: var(--rw-radius-pill);
+  background: #EFE9F2;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.rw-sell-stepper-fill {
+  height: 100%;
+  width: 25%;
+  border-radius: var(--rw-radius-pill);
+  background: linear-gradient(90deg, var(--rw-plum), #7C6682);
+  transition: width 220ms var(--rw-ease);
+}
+
+.rw-sell-stepper-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+#donationForm .rw-sell-stepper-tabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rw-sell-step-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.52rem 0.65rem;
+  border: 1px solid #E8DFEA;
+  border-radius: 11px;
+  background: #FAF8FC;
+  color: var(--rw-muted);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--rw-t-fast), border-color var(--rw-t-fast), color var(--rw-t-fast), box-shadow var(--rw-t-fast);
+}
+
+.rw-sell-step-tab:hover {
+  border-color: var(--rw-plum-border);
+  background: #F4EFF7;
+  color: var(--rw-plum);
+}
+
+.rw-sell-step-tab.is-active {
+  border-color: var(--rw-plum);
+  background: var(--rw-plum);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(75, 62, 77, 0.16);
+}
+
+.rw-sell-step-tab.is-done:not(.is-active) {
+  border-color: var(--rw-sage-border);
+  background: var(--rw-sage-soft);
+  color: var(--rw-sage-dark);
+}
+
+.rw-sell-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 7px;
+  background: #EFEAF2;
+  color: var(--rw-plum);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.rw-sell-step-tab.is-active .rw-sell-step-num {
+  background: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+}
+
+.rw-sell-step-tab.is-done:not(.is-active) .rw-sell-step-num {
+  background: var(--rw-sage-dark);
+  color: #FFFFFF;
+}
+
+.rw-sell-step-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.73rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Paginated Form Section Visibility */
+#sellForm.rw-sell-paginated .rw-sell-form-section,
+#donationForm.rw-sell-paginated .rw-sell-form-section {
+  display: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+  animation: rwSellStepFade 180ms var(--rw-ease);
+}
+
+#sellForm.rw-sell-paginated .rw-sell-form-section.is-active-step,
+#donationForm.rw-sell-paginated .rw-sell-form-section.is-active-step {
+  display: block;
+}
+
+#sellForm.rw-sell-paginated .rw-sell-submit-hidden,
+#donationForm.rw-sell-paginated .rw-sell-submit-hidden {
+  display: none !important;
+}
+
+@keyframes rwSellStepFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Bottom Step Pagination Controls */
+.rw-sell-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #EEE8F0;
+}
+
+.rw-sell-page-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--rw-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.rw-sell-page-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.rw-sell-page-dot {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--rw-border);
+  border-radius: 50%;
+  background: var(--rw-cream);
+  color: var(--rw-plum);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--rw-t-fast), border-color var(--rw-t-fast), color var(--rw-t-fast);
+}
+
+.rw-sell-page-dot:hover {
+  border-color: var(--rw-plum);
+  background: var(--rw-plum-soft);
+}
+
+.rw-sell-page-dot.is-active {
+  border-color: var(--rw-plum);
+  background: var(--rw-plum);
+  color: #FFFFFF;
+}
+
+.rw-sell-page-dot.is-done:not(.is-active) {
+  border-color: var(--rw-sage-border);
+  background: var(--rw-sage-soft);
+  color: var(--rw-sage-dark);
+}
+
+.rw-sell-pagination-btn {
+  min-height: 38px;
+  padding: 0.44rem 1.05rem;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Compact Step 3 Layout (2-Column Meetup Spots & 2-Column Campus Schedule Grid) */
+@media (min-width: 640px) {
+  #sellForm .sell-meetup-spots-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem 0.9rem;
+  }
+}
+
+@media (min-width: 768px) {
+  #sellForm :has(> .sched-day-row) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem !important;
+  }
+}
+
+#sellForm .sched-day-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.42rem;
+  padding: 0.62rem 0.72rem;
+  border-radius: 12px;
+}
+
+#sellForm .sched-day-badge {
+  min-width: 0;
+  font-size: 0.78rem;
+}
+
+#sellForm .sched-chip {
+  padding: 0.22rem 0.58rem;
+  font-size: 0.69rem;
+}
+
+/* Cleaner Listing Readiness Items in Right Sidebar (Clickable Jump to Step) */
+.rw-sell-preview-sidebar .readiness-item {
+  gap: 0.55rem;
+  padding: 0.48rem 0.68rem;
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: border-color var(--rw-t-fast), background-color var(--rw-t-fast), transform var(--rw-t-fast);
+}
+
+.rw-sell-preview-sidebar .readiness-item:hover {
+  border-color: var(--rw-plum-border);
+  background: #F4EFF7;
+}
+
+.rw-sell-preview-sidebar .readiness-item.ready:hover {
+  border-color: var(--rw-sage-dark);
+  background: #DFECDA;
+}
+
+.rw-sell-preview-sidebar .readiness-item > span:last-child,
+.rw-sell-preview-sidebar .readiness-item > small:last-child {
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+  .rw-sell-stepper-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .rw-sell-step-tab {
+    padding: 0.45rem 0.52rem;
+  }
+
+  .rw-sell-step-label {
+    font-size: 0.7rem;
+  }
+
+  .rw-sell-pagination {
+    gap: 0.5rem;
+  }
+
+  .rw-sell-page-status {
+    width: 100%;
+    justify-content: center;
+    order: -1;
+  }
+
+  .rw-sell-pagination-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }
