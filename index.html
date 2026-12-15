@@ -46,11 +46,11 @@
     </div>
   </div>
 
-  <!-- Primary Navigation Bar (Matched to Figma Header — Responsive <= 768px Mobile Drawer) -->
+  <!-- Primary Navigation Bar -->
   <nav class="navbar navbar-expand-md rw-navbar sticky-top">
     <div class="container rw-navbar-container">
       <a class="navbar-brand d-flex flex-column text-decoration-none me-md-3 order-1" href="#" onclick="navigate('home'); return false;">
-        <span class="rw-brand-name">rewear</span>
+        <span class="rw-brand-name" role="img" aria-label="ReWear"><span class="rw-brand-monogram" aria-hidden="true"><img src="assets/rewear-mark.png" alt="" /></span><span>ewear</span></span>
         <span class="rw-brand-tagline">RELOVE. REUSE. REPEAT.</span>
       </a>
 
@@ -80,7 +80,7 @@
 
         <div class="rw-search-wrap me-md-2 me-lg-3 my-2 my-md-0">
           <i class="bi bi-search"></i>
-          <input type="text" id="globalSearchInput" class="form-control rw-search-input" placeholder="Search pre-loved finds" oninput="handleGlobalSearch(this.value)" />
+          <input type="text" id="globalSearchInput" class="form-control rw-search-input" placeholder="Search clothes" oninput="handleGlobalSearch(this.value)" />
         </div>
       </div>
     </div>

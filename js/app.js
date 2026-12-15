@@ -1853,17 +1853,17 @@ function renderSell() {
     ? "Manage your clothes, negotiate with buyers, and coordinate campus handoffs."
     : ui.sellTab === "orders"
     ? "Review reserved items, verify 6-digit handoff PINs, and track your completed payouts."
-    : "List a pre-loved piece for verified WMSU peers. Free to list—10% service fee only upon completed campus handoff.";
+    : "List for free. ReWear charges a 10% service fee only after a PIN-confirmed campus handoff.";
 
   return `
-    <section class="container py-4">
-      <div class="mb-3">
-        <h1 class="fw-bold mb-1" style="color:var(--rw-plum); letter-spacing:-0.02em;">Give your clothes a new home.</h1>
+    <section class="container py-4 rw-sell-page">
+      <div class="mb-3 rw-sell-page-header">
+        <h1 class="fw-bold mb-1" style="color:var(--rw-plum); letter-spacing:-0.02em;">Sell your clothes</h1>
         <p class="text-muted mb-0">${subtitle}</p>
       </div>
 
       <!-- Three-Tab Segmented Toggle -->
-      <div class="mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2 rw-sell-page-tabs">
         <div class="rw-segmented-toggle" role="tablist">
           <button type="button" class="rw-seg-btn ${ui.sellTab === "create" ? "active" : ""}" onclick="switchSellTab('create')">
             ${isEditing ? '<i class="bi bi-pencil-square"></i> Edit Listing' : "Create Listing"}
@@ -5075,7 +5075,7 @@ function renderCouncilPortal() {
         <div class="px-2 mb-3">
           <div class="d-flex align-items-center justify-content-between">
             <a href="#" class="text-decoration-none d-flex flex-column" onclick="switchCouncilTab('overview'); return false;">
-              <span class="rw-brand-name">rewear</span>
+              <span class="rw-brand-name" role="img" aria-label="ReWear"><span class="rw-brand-monogram" aria-hidden="true"><img src="assets/rewear-mark.png" alt="" /></span><span>ewear</span></span>
               <span class="rw-brand-tagline">RELOVE. REUSE. REPEAT.</span>
             </a>
             <button type="button" class="btn btn-sm btn-link text-muted d-lg-none p-0" onclick="toggleCouncilSidebar(false)">
@@ -5829,7 +5829,7 @@ function renderAdminPortal() {
         <div class="px-2 mb-3">
           <div class="d-flex align-items-center justify-content-between">
             <a href="#" class="text-decoration-none d-flex flex-column" onclick="switchAdminTab('overview'); return false;">
-              <span class="rw-brand-name">rewear</span>
+              <span class="rw-brand-name" role="img" aria-label="ReWear"><span class="rw-brand-monogram" aria-hidden="true"><img src="assets/rewear-mark.png" alt="" /></span><span>ewear</span></span>
               <span class="rw-brand-tagline">RELOVE. REUSE. REPEAT.</span>
             </a>
             <button type="button" class="btn btn-sm btn-link text-muted d-lg-none p-0" onclick="toggleAdminSidebar(false)">
