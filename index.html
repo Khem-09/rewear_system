@@ -371,45 +371,71 @@
   </div>
 
   <!-- 10. WMSU Student Verification Modal (for Guests) -->
-  <div class="modal fade" id="verifyAccountModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content border-0 rounded-4">
-        <div class="modal-header border-0 px-4 pt-4 pb-1">
-          <div>
-            <span class="rw-eyebrow">WMSU-ONLY TRUST GATE</span>
-            <h5 class="modal-title fw-bold" style="color:var(--rw-plum);">Verify Your WMSU Student Account</h5>
+  <div class="modal fade" id="verifyAccountModal" tabindex="-1" aria-labelledby="verifyAccountTitle" aria-describedby="verifyAccountHelp">
+    <div class="modal-dialog modal-dialog-centered verify-account-dialog">
+      <div class="modal-content verify-account-content">
+        <div class="modal-header verify-account-header">
+          <div class="verify-account-heading">
+            <span class="verify-account-eyebrow">WMSU-ONLY TRUST GATE</span>
+            <h5 class="modal-title verify-account-title" id="verifyAccountTitle">Verify Your WMSU Student Account</h5>
+            <p class="verify-account-help" id="verifyAccountHelp">Only verified WMSU students can reserve items, message sellers, sell, or donate. Enter your WMSU details to request approval.</p>
           </div>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close verify-account-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <form onsubmit="submitVerificationRequest(event)">
-          <div class="modal-body px-4 py-3">
-            <p class="small text-muted">Only verified WMSU students can reserve items, message sellers, sell, or donate. Enter your WMSU details to request approval.</p>
-            <div class="mb-2">
-              <label class="rw-form-label">Full Name *</label>
-              <input type="text" class="form-control rw-input" id="verName" placeholder="e.g., Khem Paliqueron" required />
-            </div>
-            <div class="mb-2">
-              <label class="rw-form-label">WMSU Email (@wmsu.edu.ph) *</label>
-              <input type="email" class="form-control rw-input" id="verEmail" placeholder="name@wmsu.edu.ph" required />
-            </div>
-            <div class="row g-2 mb-2">
-              <div class="col-6">
-                <label class="rw-form-label">WMSU Student ID *</label>
-                <input type="text" class="form-control rw-input" id="verStudentId" placeholder="2024-00123" required />
-              </div>
-              <div class="col-6">
-                <label class="rw-form-label">College / Dept *</label>
-                <select class="form-select rw-select" id="verCollege" required></select>
+          <div class="modal-body verify-account-body">
+            <div class="verify-field">
+              <label class="verify-field-label" for="verName">FULL NAME <span class="verify-required">*</span></label>
+              <div class="verify-control">
+                <i class="bi bi-person verify-input-icon" aria-hidden="true"></i>
+                <input type="text" class="form-control verify-control-input" id="verName" placeholder="e.g., Khem Paliqueron" autocomplete="name" required />
               </div>
             </div>
-            <div class="mb-2">
-              <label class="rw-form-label">Upload WMSU ID Photo</label>
-              <input type="file" class="form-control rw-input" accept="image/*" />
+            <div class="verify-field">
+              <label class="verify-field-label" for="verEmail">WMSU EMAIL (@WMSU.EDU.PH) <span class="verify-required">*</span></label>
+              <div class="verify-control">
+                <i class="bi bi-envelope verify-input-icon" aria-hidden="true"></i>
+                <input type="email" class="form-control verify-control-input" id="verEmail" placeholder="name@wmsu.edu.ph" autocomplete="email" required />
+              </div>
+            </div>
+            <div class="verify-field-row">
+              <div class="verify-field">
+                <label class="verify-field-label" for="verStudentId">WMSU STUDENT ID <span class="verify-required">*</span></label>
+                <div class="verify-control">
+                  <i class="bi bi-person-vcard verify-input-icon" aria-hidden="true"></i>
+                  <input type="text" class="form-control verify-control-input" id="verStudentId" placeholder="2024-00123" autocomplete="off" required />
+                </div>
+              </div>
+              <div class="verify-field">
+                <label class="verify-field-label" for="verCollege">COLLEGE / DEPT <span class="verify-required">*</span></label>
+                <div class="verify-control">
+                  <i class="bi bi-layers verify-input-icon" aria-hidden="true"></i>
+                  <select class="form-select verify-control-select" id="verCollege" required></select>
+                </div>
+              </div>
+            </div>
+            <div class="verify-field verify-upload-field">
+              <label class="verify-field-label">UPLOAD WMSU ID PHOTO</label>
+              <div class="verify-dropzone" id="verPhotoDropzone"
+                   ondragover="handleVerificationPhotoDragOver(event)"
+                   ondragleave="handleVerificationPhotoDragLeave(event)"
+                   ondrop="handleVerificationPhotoDrop(event)">
+                <div class="verify-upload-icon" aria-hidden="true"><i class="bi bi-person-vcard"></i></div>
+                <div class="verify-upload-copy">
+                  <strong>Choose a file or drag and drop here</strong>
+                  <span id="verifyPhotoHelp">Upload a clear photo of your WMSU ID (JPG, PNG, or PDF).</span>
+                </div>
+                <button type="button" class="verify-choose-file" id="verChooseFileButton" aria-label="Choose a WMSU ID photo" onclick="document.getElementById('verStudentIdPhoto').click()">
+                  <span aria-hidden="true">↑</span>
+                  <span id="verPhotoFileName">Choose File</span>
+                </button>
+              </div>
+              <input type="file" class="d-none" id="verStudentIdPhoto" accept="image/jpeg,image/png,application/pdf" aria-label="Upload a clear WMSU ID photo" aria-describedby="verifyPhotoHelp" onchange="updateVerificationPhotoName(this)" />
             </div>
           </div>
-          <div class="modal-footer border-0 px-4 pb-4">
-            <button type="button" class="btn btn-rw-outline" onclick="switchRole('student')" data-bs-dismiss="modal">Use Verified Demo Student</button>
-            <button type="submit" class="btn btn-rw-primary">Submit for Approval</button>
+          <div class="modal-footer verify-account-footer">
+            <button type="button" class="verify-action-button verify-demo-button" onclick="switchRole('student')" data-bs-dismiss="modal">Use Verified Demo Student</button>
+            <button type="submit" class="verify-action-button verify-submit-button"><i class="bi bi-check-circle" aria-hidden="true"></i>Submit for Approval</button>
           </div>
         </form>
       </div>

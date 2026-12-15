@@ -268,6 +268,10 @@ function requireVerifiedStudent() {
 }
 
 function navigate(view, param = null) {
+  if (state.currentRole === "guest" && (view === "sell" || view === "account")) {
+    openVerifyModal();
+    return;
+  }
   if (view === "donate" && state.currentRole === "guest") {
     openVerifyModal();
     return;
@@ -328,9 +332,39 @@ function openTermsModal() {
 }
 
 function openVerifyModal() {
+  const modal = document.getElementById("verifyAccountModal");
+  if (modal.classList.contains("show")) return;
   const sel = document.getElementById("verCollege");
   sel.innerHTML = REWEAR_CONFIG.wmsuColleges.map(c => `<option value="${c}">${c}</option>`).join("");
-  new bootstrap.Modal(document.getElementById("verifyAccountModal")).show();
+  new bootstrap.Modal(modal).show();
+}
+
+function updateVerificationPhotoName(input) {
+  const fileLabel = document.getElementById("verPhotoFileName");
+  const file = input && input.files ? input.files[0] : null;
+  if (!fileLabel) return;
+  fileLabel.textContent = file ? file.name : "Choose File";
+  fileLabel.title = file ? file.name : "";
+}
+
+function handleVerificationPhotoDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add("is-dragging");
+}
+
+function handleVerificationPhotoDragLeave(e) {
+  if (e.currentTarget.contains(e.relatedTarget)) return;
+  e.currentTarget.classList.remove("is-dragging");
+}
+
+function handleVerificationPhotoDrop(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove("is-dragging");
+  const input = document.getElementById("verStudentIdPhoto");
+  if (input && e.dataTransfer && e.dataTransfer.files.length) {
+    input.files = e.dataTransfer.files;
+    updateVerificationPhotoName(input);
+  }
 }
 
 function submitVerificationRequest(e) {
@@ -355,6 +389,7 @@ function submitVerificationRequest(e) {
   saveState();
   bootstrap.Modal.getInstance(document.getElementById("verifyAccountModal")).hide();
   e.target.reset();
+  updateVerificationPhotoName(document.getElementById("verStudentIdPhoto"));
   showToast("Verification submitted! Switch to ReWear Admin to approve it live.", "success");
 }
 
@@ -1557,56 +1592,11 @@ function openHandoffSlip(resId) {
    (Create/Edit Listing + My Listings & Negotiation Chat + Orders to Complete)
    ========================================================= */
 
-function renderGuestVerificationFallback(sectionTitle = "Seller Dashboard") {
-  return `
-    <section class="container py-5">
-      <div class="row justify-content-center">
-        <div class="col-lg-7">
-          <div class="rw-card p-4 p-lg-5 text-center">
-            <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-circle" style="width:64px;height:64px;background:var(--rw-plum-soft);color:var(--rw-plum);">
-              <i class="bi bi-shield-lock-fill fs-2"></i>
-            </div>
-            <span class="rw-eyebrow d-block mb-1">WMSU-ONLY TRUST GATE</span>
-            <h2 class="fw-bold mb-2" style="color:var(--rw-plum);">Verify your WMSU account to access ${sectionTitle}</h2>
-            <p class="text-muted small mb-4 mx-auto" style="max-width:480px;">
-              You are browsing as a <strong>guest</strong>. To list clothes, make offers, meet buyers or sellers, or view your purchases, verify your student email and WMSU ID.
-            </p>
-            <div class="row g-2 text-start mb-4 small">
-              <div class="col-sm-4">
-                <div class="p-3 rounded-4 h-100" style="background:var(--rw-cream);">
-                  <i class="bi bi-patch-check-fill d-block mb-1" style="color:var(--rw-plum);"></i>
-                  <strong>Peer-Only Safety</strong>
-                  <div class="text-muted" style="font-size:0.75rem;">Verified WMSU students only.</div>
-                </div>
-              </div>
-              <div class="col-sm-4">
-                <div class="p-3 rounded-4 h-100" style="background:var(--rw-sage-soft);">
-                  <i class="bi bi-geo-alt-fill d-block mb-1" style="color:var(--rw-sage-dark);"></i>
-                  <strong>Safe Campus Spots</strong>
-                  <div class="text-muted" style="font-size:0.75rem;">Confirm meetups with a 6-digit handoff code.</div>
-                </div>
-              </div>
-              <div class="col-sm-4">
-                <div class="p-3 rounded-4 h-100" style="background:var(--rw-peach-soft);">
-                  <i class="bi bi-receipt d-block mb-1" style="color:#8A5300;"></i>
-                  <strong>Free to List</strong>
-                  <div class="text-muted" style="font-size:0.75rem;">10% fee only on completed sale.</div>
-                </div>
-              </div>
-            </div>
-            <div class="d-flex flex-wrap justify-content-center gap-2">
-              <button class="btn btn-rw-primary px-4" onclick="openVerifyModal()">
-                <i class="bi bi-person-badge me-1"></i>Verify WMSU Student Account
-              </button>
-              <button class="btn btn-rw-outline px-4" onclick="switchRole('student')">
-                <i class="bi bi-arrow-left-right me-1"></i>Switch to Demo Student (Zhia M.)
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  `;
+function redirectGuestToVerification() {
+  ui.view = "home";
+  updateChrome();
+  openVerifyModal();
+  return renderHome();
 }
 
 function getSellerStats(userId) {
@@ -1842,10 +1832,10 @@ function addListingOneOffSlot() {
 
 function renderSell() {
   if (state.currentRole === "guest") {
-    return renderGuestVerificationFallback("the Seller Dashboard");
+    return redirectGuestToVerification();
   }
   const u = getActiveUser();
-  if (!u) return renderGuestVerificationFallback("the Seller Dashboard");
+  if (!u) return redirectGuestToVerification();
 
   const stats = getSellerStats(u.id);
   const isEditing = ui.sellTab === "create" && Boolean(ui.editingListingId);
@@ -3835,10 +3825,10 @@ function openDonationSlip(donId) {
    ========================================================= */
 function renderAccount() {
   if (state.currentRole === "guest") {
-    return renderGuestVerificationFallback("My Account");
+    return redirectGuestToVerification();
   }
   const u = getActiveUser();
-  if (!u) return renderGuestVerificationFallback("My Account");
+  if (!u) return redirectGuestToVerification();
 
   const stats = getSellerStats(u.id);
   const myListings = stats.myListings;
