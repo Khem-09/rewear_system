@@ -16,6 +16,8 @@ let ui = {
   cartOpen: false,
   cartReservationQueue: [],
   accountTab: "reservations", // reservations | listings | schedule | donations | receipts | messages | saved
+  accountListingsFilter: "All",
+  accountListingsSearch: "",
   mobileAccountSubViewOpen: false,
   wasMobileViewport: typeof window !== "undefined" ? window.innerWidth <= 768 : false,
   accountPageState: {
@@ -28,6 +30,7 @@ let ui = {
     saved: 1
   },
   customSchedDayOpen: null,
+  accountScheduleTimeEditor: null,
   sellTab: "create", // create | listings | orders
   editingListingId: null,
   listingScheduleDraft: null,
@@ -35,8 +38,10 @@ let ui = {
   listingDisabledDays: {},
   listingOneOffOpen: false,
   listingsFilter: "All", // All | Active | Reserved | Completed | Donated
+  listingCopySourceId: null,
   selectedNegoListingId: "itm-10",
   selectedNegoBuyerId: "u-mika",
+  negoChatOpen: false,
   counterOfferOpenId: null,
   propCounterOpenId: null,
   buyerProposalMode: null, // null | price | spot | time
@@ -125,11 +130,13 @@ function resetDemoData() {
   ui.listingDisabledDays = {};
   ui.listingOneOffOpen = false;
   ui.customSchedDayOpen = null;
+  ui.accountScheduleTimeEditor = null;
   ui.propCounterOpenId = null;
   ui.buyerProposalMode = null;
   ui.listingsFilter = "All";
   ui.selectedNegoListingId = "itm-10";
   ui.selectedNegoBuyerId = "u-mika";
+  ui.negoChatOpen = false;
   ui.counterOfferOpenId = null;
   ui.councilTab = "overview";
   ui.councilSearch = "";
@@ -291,7 +298,10 @@ function navigate(view, param = null) {
     ui.sellTab = param;
     if (param !== "create") {
       ui.editingListingId = null;
+      ui.listingCopySourceId = null;
       ui.uploadedSellImage = null;
+    } else {
+      ui.listingCopySourceId = null;
     }
   }
   if (view === "account") {
@@ -1654,6 +1664,38 @@ function countScheduleBlocks(schedMap, disabledDays = {}) {
   }, 0);
 }
 
+function getScheduleSlotName(slot) {
+  const match = String(slot || "").match(/^(.+?)\s*\([^)]+\)\s*$/);
+  return match ? match[1] : String(slot || "");
+}
+
+function getScheduleTimeInputValue(minutes) {
+  const hour = Math.floor(minutes / 60);
+  const minute = minutes % 60;
+  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}
+
+function getScheduleTimeInputValues(slot) {
+  const range = parseTimeRangeMinutes(slot);
+  return range ? { start: getScheduleTimeInputValue(range[0]), end: getScheduleTimeInputValue(range[1]) } : { start: "", end: "" };
+}
+
+function formatScheduleClock(value) {
+  const [hourValue, minuteValue] = value.split(":").map(Number);
+  const hour = hourValue % 12 || 12;
+  return `${hour}:${String(minuteValue).padStart(2, "0")} ${hourValue >= 12 ? "PM" : "AM"}`;
+}
+
+function getScheduleRangeFromInputs(day) {
+  const start = document.getElementById(`accountScheduleStart-${day}`)?.value || "";
+  const end = document.getElementById(`accountScheduleEnd-${day}`)?.value || "";
+  if (!start || !end || start >= end) {
+    showToast("Choose an end time that is later than the start time.", "warning");
+    return null;
+  }
+  return `${formatScheduleClock(start)} – ${formatScheduleClock(end)}`;
+}
+
 function getListingMeetupWindows(item) {
   if (item && item.meetupWindows) return cloneScheduleMap(item.meetupWindows);
   const seller = item ? state.users[item.sellerId] : null;
@@ -1847,30 +1889,31 @@ function renderSell() {
 
   return `
     <section class="container py-4 rw-sell-page">
-      <div class="mb-3 rw-sell-page-header">
-        <h1 class="fw-bold mb-1" style="color:var(--rw-plum); letter-spacing:-0.02em;">Sell your clothes</h1>
-        <p class="text-muted mb-0">${subtitle}</p>
-      </div>
-
-      <!-- Three-Tab Segmented Toggle -->
-      <div class="mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2 rw-sell-page-tabs">
-        <div class="rw-segmented-toggle" role="tablist">
-          <button type="button" class="rw-seg-btn ${ui.sellTab === "create" ? "active" : ""}" onclick="switchSellTab('create')">
-            ${isEditing ? '<i class="bi bi-pencil-square"></i> Edit Listing' : "Create Listing"}
-          </button>
-          <button type="button" class="rw-seg-btn ${ui.sellTab === "listings" ? "active" : ""}" onclick="switchSellTab('listings')">
-            My Listings (${stats.myListings.length})
-          </button>
-          <button type="button" class="rw-seg-btn ${ui.sellTab === "orders" ? "active" : ""}" onclick="switchSellTab('orders')">
-            Orders to Complete
-            <span class="rw-seg-badge">${stats.pendingOrders.length}</span>
-          </button>
+      <div class="rw-sell-page-hero mb-4">
+        <div class="rw-sell-page-header">
+          <h1 class="fw-bold mb-1" style="color:var(--rw-plum); letter-spacing:-0.02em;">Sell your clothes</h1>
+          <p class="text-muted mb-0">${subtitle}</p>
         </div>
-        ${state.currentRole !== "student" ? `
-          <span class="badge rounded-pill px-3 py-2" style="background:var(--rw-peach-soft);color:var(--rw-ink);">
-            <i class="bi bi-info-circle me-1"></i>Viewing Zhia M.'s Seller Dashboard
-          </span>
-        ` : ""}
+
+        <div class="rw-sell-page-tabs">
+          <div class="rw-segmented-toggle" role="tablist">
+            <button type="button" class="rw-seg-btn ${ui.sellTab === "create" ? "active" : ""}" onclick="switchSellTab('create')">
+              ${isEditing ? '<i class="bi bi-pencil-square"></i> Edit Listing' : '<i class="bi bi-plus-lg me-1"></i>Create Listing'}
+            </button>
+            <button type="button" class="rw-seg-btn ${ui.sellTab === "listings" ? "active" : ""}" onclick="switchSellTab('listings')">
+              My Listings (${stats.myListings.length})
+            </button>
+            <button type="button" class="rw-seg-btn ${ui.sellTab === "orders" ? "active" : ""}" onclick="switchSellTab('orders')">
+              Orders &amp; Handoffs (${stats.pendingOrders.length})
+              ${stats.pendingOrders.length ? '<span class="rw-seg-badge" aria-hidden="true"></span>' : ""}
+            </button>
+          </div>
+          ${state.currentRole !== "student" ? `
+            <span class="badge rounded-pill px-3 py-2" style="background:var(--rw-peach-soft);color:var(--rw-ink);">
+              <i class="bi bi-info-circle me-1"></i>Viewing Zhia M.'s Seller Dashboard
+            </span>
+          ` : ""}
+        </div>
       </div>
 
       ${ui.sellTab === "create" ? renderSellCreateTab() : ""}
@@ -1883,19 +1926,21 @@ function renderSell() {
 /* ---------- TAB 1: CREATE / EDIT LISTING + LIVE RIGHT PREVIEW ---------- */
 function renderSellCreateTab() {
   const editItem = ui.editingListingId ? state.listings.find(l => l.id === ui.editingListingId) : null;
+  const copyItem = ui.listingCopySourceId ? state.listings.find(l => l.id === ui.listingCopySourceId) : null;
+  const templateItem = editItem || copyItem;
   const isEdit = Boolean(editItem);
   ensureListingScheduleDraft(editItem);
 
   const titleVal = editItem ? editItem.title : "";
-  const catVal = editItem ? editItem.category : "Tops & shirts";
-  const sizeVal = editItem ? editItem.size : "M";
-  const condVal = editItem ? editItem.condition : "Very good";
-  const colorVal = editItem ? editItem.color : "";
-  const priceVal = editItem ? (editItem.price || "") : "";
-  const flawsVal = editItem ? editItem.flaws : "None — clean and intact.";
-  const descVal = editItem ? editItem.description : "";
+  const catVal = templateItem ? templateItem.category : "Tops & shirts";
+  const sizeVal = templateItem ? templateItem.size : "M";
+  const condVal = templateItem ? templateItem.condition : "Very good";
+  const colorVal = templateItem ? templateItem.color : "";
+  const priceVal = templateItem ? (templateItem.price || "") : "";
+  const flawsVal = templateItem ? templateItem.flaws : "None — clean and intact.";
+  const descVal = templateItem ? templateItem.description : "";
 
-  const measEntries = editItem ? Object.values(editItem.measurements || {}) : ["", "", ""];
+  const measEntries = templateItem ? Object.values(templateItem.measurements || {}) : ["", "", ""];
   const m1Val = measEntries[0] || "";
   const m2Val = measEntries[1] || "";
   const m3Val = measEntries[2] || "";
@@ -1906,8 +1951,23 @@ function renderSellCreateTab() {
     ? ["Width (e.g., 14 in)", "Height (e.g., 15 in)", "Strap / Depth (e.g., 10 in)"]
     : ["Chest / Bust (e.g., 38 in)", "Length (e.g., 23 in)", "Shoulder / Waist (e.g., 16 in)"];
 
-  const currentPhoto = ui.uploadedSellImage || (editItem ? editItem.images[0] : null);
-  const selectedPickups = editItem ? editItem.pickupPoints : [REWEAR_CONFIG.wmsuHandoffPoints[0], REWEAR_CONFIG.wmsuHandoffPoints[1]];
+  const currentPhoto = ui.uploadedSellImage || (templateItem ? templateItem.images[0] : null);
+  const listingHandoffPoints = [
+    { value: "WMSU Student Council Booth", label: "WMSU Student Council Booth (USC)", icon: "bi-geo-alt" },
+    { value: "WMSU Main Gate (Normal Rd.)", label: "WMSU Main Gate (Normal Rd.)", icon: "bi-geo-alt" },
+    { value: "University Library Lobby", label: "University Library Lobby", icon: "bi-geo-alt" },
+    { value: "CCS Building Ground Lobby", label: "CCS Building Ground Lobby", icon: "bi-house" }
+  ];
+  if (templateItem) {
+    templateItem.pickupPoints.forEach(point => {
+      if (!listingHandoffPoints.some(option => option.value === point)) {
+        listingHandoffPoints.push({ value: point, label: point, icon: "bi-geo-alt" });
+      }
+    });
+  }
+  const selectedPickups = templateItem
+    ? templateItem.pickupPoints
+    : ["WMSU Student Council Booth", "WMSU Main Gate (Normal Rd.)", "CCS Building Ground Lobby"];
 
   const sizeOptions = ["XS", "S", "M", "L", "XL", "28", "30", "32", "Free Size"];
 
@@ -1921,6 +1981,8 @@ function renderSellCreateTab() {
             ${isEdit ? `<span class="badge-verified"><i class="bi bi-pencil me-1"></i>Editing: ${editItem.title}</span>` : `<span class="badge bg-light text-muted border rounded-pill px-3 py-1 small">Free to list · 10% fee on sale</span>`}
           </div>
 
+          <section class="rw-sell-form-section">
+            <div class="rw-sell-form-section-title"><span>01</span><h5>Photos, details &amp; pricing</h5></div>
           <div class="row g-3 mb-3">
             <div class="col-md-5">
               <label class="rw-form-label">Photos *</label>
@@ -2002,6 +2064,10 @@ function renderSellCreateTab() {
             </div>
           </div>
 
+          </section>
+
+          <section class="rw-sell-form-section">
+            <div class="rw-sell-form-section-title"><span>02</span><h5>Fit, condition &amp; description</h5></div>
           <!-- Required Exact Measurements -->
           <div class="mb-4">
             <label class="rw-form-label"><i class="bi bi-rulers me-1"></i>Required Exact Measurements (reduces sizing uncertainty) *</label>
@@ -2029,24 +2095,6 @@ function renderSellCreateTab() {
             </div>
           </div>
 
-          <!-- Preferred WMSU Campus Handoff Points -->
-          <div class="mb-3">
-            <label class="rw-form-label">Preferred WMSU Handoff Points (pick at least 1) *</label>
-            <div class="d-flex flex-wrap gap-2">
-              ${REWEAR_CONFIG.wmsuHandoffPoints.map((p, i) => `
-                <div class="form-check border rounded-pill px-3 py-1 bg-white small">
-                  <input class="form-check-input sell-pickup-chk" type="checkbox" value="${p}" id="sp-${i}" ${selectedPickups.includes(p) ? "checked" : ""} onchange="syncSellLivePreview()">
-                  <label class="form-check-label" for="sp-${i}">${p}</label>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-
-          <!-- Auto-Populated Preferred Campus Meetup Windows (Per-Listing Toggles) -->
-          <div class="mb-4 p-3 rounded-4 border" style="background:#FCFBF9;" id="sellMeetupWindowsBox">
-            ${renderListingMeetupWindowsEditor()}
-          </div>
-
           <div class="mb-3">
             <label class="rw-form-label">Flaw Disclosure *</label>
             <input type="text" class="form-control rw-input" id="sellFlaws" value="${escapeHtml(flawsVal)}" placeholder="e.g., None, or minor fade near pocket" oninput="syncSellLivePreview()" required />
@@ -2057,6 +2105,32 @@ function renderSellCreateTab() {
             <textarea class="form-control rw-textarea" id="sellDesc" rows="3" placeholder="Share fabric, fit, and styling details buyers should know..." oninput="syncSellLivePreview()" required>${escapeHtml(descVal)}</textarea>
           </div>
 
+          </section>
+
+          <section class="rw-sell-form-section">
+            <div class="rw-sell-form-section-title"><span>03</span><h5>Campus handoff &amp; availability</h5></div>
+          <div class="sell-meetup-spots mb-3">
+            <label class="rw-form-label sell-meetup-spots-label">Meetup spots</label>
+            <div class="sell-meetup-spots-list">
+              ${listingHandoffPoints.map((point, i) => `
+                <label class="sell-meetup-spot" for="sp-${i}">
+                  <input class="form-check-input sell-pickup-chk" type="checkbox" value="${escapeHtml(point.value)}" id="sp-${i}" ${selectedPickups.includes(point.value) ? "checked" : ""} onchange="syncSellLivePreview()">
+                  <i class="bi ${point.icon}" aria-hidden="true"></i>
+                  <span>${escapeHtml(point.label)}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Auto-Populated Preferred Campus Meetup Windows (Per-Listing Toggles) -->
+          <div class="mb-4 p-3 rounded-4 border" style="background:#FCFBF9;" id="sellMeetupWindowsBox">
+            ${renderListingMeetupWindowsEditor()}
+          </div>
+
+          </section>
+
+          <section class="rw-sell-form-section rw-sell-review-section">
+            <div class="rw-sell-form-section-title"><span>04</span><h5>Review &amp; publish</h5></div>
           <!-- Seller Terms & Agreement Checkbox -->
           <div class="form-check p-3 rounded-3 mb-4" style="background:var(--rw-peach-soft); padding-left:2.2rem !important;">
             <input class="form-check-input" type="checkbox" id="sellAgreeTerms" ${isEdit ? "checked" : ""} onchange="syncSellLivePreview()" required />
@@ -2074,6 +2148,7 @@ function renderSellCreateTab() {
             `}
             <span class="small text-muted ms-1" id="sellGuardrailHint"></span>
           </div>
+          </section>
         </form>
       </div>
 
@@ -2325,6 +2400,7 @@ function startEditListing(listingId) {
   ui.view = "sell";
   ui.sellTab = "create";
   ui.editingListingId = listingId;
+  ui.listingCopySourceId = null;
   ui.listingScheduleDraft = null;
   ui.listingScheduleDraftKey = null;
   ui.listingDisabledDays = {};
@@ -2335,8 +2411,29 @@ function startEditListing(listingId) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function startSellSimilarListing(listingId) {
+  const item = state.listings.find(listing => listing.id === listingId);
+  if (!item) {
+    showToast("That listing could not be found.", "warning");
+    return;
+  }
+  ui.view = "sell";
+  ui.sellTab = "create";
+  ui.editingListingId = null;
+  ui.listingCopySourceId = item.id;
+  ui.listingScheduleDraft = null;
+  ui.listingScheduleDraftKey = null;
+  ui.listingDisabledDays = {};
+  ui.listingOneOffOpen = false;
+  ui.uploadedSellImage = item.images[0] || null;
+  updateChrome();
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function cancelEditListing() {
   ui.editingListingId = null;
+  ui.listingCopySourceId = null;
   ui.listingScheduleDraft = null;
   ui.listingScheduleDraftKey = null;
   ui.listingDisabledDays = {};
@@ -2408,6 +2505,7 @@ function saveOrPublishListing(e) {
       images: [img]
     };
     state.listings.unshift(newItem);
+    ui.listingCopySourceId = null;
     ui.listingScheduleDraft = null;
     ui.listingScheduleDraftKey = null;
     ui.listingDisabledDays = {};
@@ -2442,6 +2540,7 @@ function setListingsFilter(filterName) {
 }
 
 function selectNegoListing(listingId, buyerId = null, scrollToChatOnMobile = false) {
+  ui.negoChatOpen = true;
   ui.selectedNegoListingId = listingId;
   ui.counterOfferOpenId = null;
   if (buyerId) {
@@ -2470,12 +2569,41 @@ function selectNegoListing(listingId, buyerId = null, scrollToChatOnMobile = fal
   }
 }
 
+function closeNegotiationChat() {
+  const row = document.querySelector(".rw-sell-page .seller-split-row");
+  if (!row || !ui.negoChatOpen) return;
+
+  ui.negoChatOpen = false;
+  document.getElementById("negoPanelAnchor")?.setAttribute("aria-hidden", "true");
+  row.classList.remove("nego-chat-open");
+  row.classList.add("nego-chat-closing");
+
+  const finishClose = () => {
+    if (ui.negoChatOpen || !row.isConnected) return;
+    row.classList.remove("nego-chat-closing");
+    row.classList.add("nego-chat-closed");
+  };
+  const handleTransitionEnd = event => {
+    if (event.target !== row || event.propertyName !== "grid-template-columns") return;
+    row.removeEventListener("transitionend", handleTransitionEnd);
+    finishClose();
+  };
+
+  row.addEventListener("transitionend", handleTransitionEnd);
+  window.setTimeout(() => {
+    row.removeEventListener("transitionend", handleTransitionEnd);
+    finishClose();
+  }, 350);
+}
+
 function renderSellMyListingsTab(u, stats) {
   const filters = ["All", "Active", "Reserved", "Completed", "Donated"];
   const filtered = stats.myListings.filter(item => {
     if (ui.listingsFilter === "All") return true;
     return mapListingDisplayStatus(item.status) === ui.listingsFilter;
   });
+  const completedCount = stats.myListings.filter(item => mapListingDisplayStatus(item.status) === "Completed").length;
+  const donatedCount = stats.myListings.filter(item => mapListingDisplayStatus(item.status) === "Donated").length;
 
   // Ensure a valid selected listing for the right-hand chat panel
   let selectedItem = stats.myListings.find(l => l.id === ui.selectedNegoListingId);
@@ -2485,33 +2613,35 @@ function renderSellMyListingsTab(u, stats) {
   }
 
   return `
-    <div class="row g-4 seller-split-row">
+    <div class="rw-summary-strip rw-sell-summary-strip mb-3">
+      <div class="summary-cell summary-active">
+        <div class="summary-label"><span class="summary-indicator"></span>Active</div>
+        <div class="summary-val">${stats.activeCount} ${stats.activeCount === 1 ? "Item Listed" : "Items Listed"}</div>
+        <div class="summary-caption">Visible in student catalog</div>
+      </div>
+      <div class="summary-cell summary-reserved">
+        <div class="summary-label"><span class="summary-indicator"></span>Reserved</div>
+        <div class="summary-val">${stats.pendingOrders.length} Pending Handoff${stats.pendingOrders.length === 1 ? "" : "s"}</div>
+        <div class="summary-caption">${stats.pendingOrders.length ? "Meetup scheduled" : "No pending meetups"}</div>
+      </div>
+      <div class="summary-cell summary-completed">
+        <div class="summary-label"><span class="summary-indicator"></span>Completed</div>
+        <div class="summary-val">${formatPhp(stats.completedPayouts)} Earned</div>
+        <div class="summary-caption">${stats.completedOrders.length} item${stats.completedOrders.length === 1 ? "" : "s"} successfully sold</div>
+      </div>
+    </div>
+
+    <div class="seller-split-row ${ui.negoChatOpen ? "nego-chat-open" : "nego-chat-closed"}">
       <!-- Left Column: Pinned Summary/Filters + Independently Scrollable Inventory List -->
-      <div class="col-lg-7 seller-left-pane">
+      <div class="seller-left-pane">
         <div class="seller-left-fixed">
-          <h5 class="fw-bold mb-3" style="color:var(--rw-plum);">My Listings</h5>
-
-          <!-- Summary Strip -->
-          <div class="rw-summary-strip mb-3">
-            <div class="summary-cell">
-              <div class="summary-label">Active</div>
-              <div class="summary-val">${stats.activeCount}</div>
-            </div>
-            <div class="summary-cell">
-              <div class="summary-label">Reserved</div>
-              <div class="summary-val">${stats.reservedCount}</div>
-            </div>
-            <div class="summary-cell">
-              <div class="summary-label">Completed payouts</div>
-              <div class="summary-val">${formatPhp(stats.completedPayouts)}</div>
-            </div>
-          </div>
-
-          <!-- Filter Pills -->
-          <div class="d-flex flex-wrap gap-2 mb-3">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h5 class="fw-bold mb-0" style="color:var(--rw-plum);">My Listings <span class="seller-listing-count">(${stats.myListings.length})</span></h5>
+            <div class="d-flex flex-wrap gap-2">
             ${filters.map(f => `
-              <button type="button" class="rw-filter-pill ${ui.listingsFilter === f ? "active" : ""}" onclick="setListingsFilter('${f}')">${f}</button>
+              <button type="button" class="rw-filter-pill ${ui.listingsFilter === f ? "active" : ""}" onclick="setListingsFilter('${f}')">${f} (${f === "All" ? stats.myListings.length : f === "Active" ? stats.activeCount : f === "Reserved" ? stats.reservedCount : f === "Completed" ? completedCount : donatedCount})</button>
             `).join("")}
+            </div>
           </div>
         </div>
 
@@ -2529,7 +2659,7 @@ function renderSellMyListingsTab(u, stats) {
       </div>
 
       <!-- Right Column: Bounded Negotiation Chat Panel (Pinned Header & Bottom Composer, Scrollable Feed) -->
-      <div class="col-lg-5 seller-right-pane" id="negoPanelAnchor">
+      <div class="seller-right-pane" id="negoPanelAnchor" aria-hidden="${ui.negoChatOpen ? "false" : "true"}">
         ${selectedItem ? renderNegotiationPanel(selectedItem, u) : `
           <div class="rw-card p-5 text-center text-muted small h-100 d-flex align-items-center justify-content-center">
             Select a listing on the left to view buyer messages and offers.
@@ -2555,28 +2685,26 @@ function renderSellerInventoryCard(item, stats, isSelected) {
 
   return `
     <div class="seller-listing-card ${isSelected ? "selected" : ""}" onclick="selectNegoListing('${item.id}')" style="cursor:pointer;">
-      <div class="d-flex gap-3">
+      <div class="seller-listing-main">
         <img src="${item.images[0]}" class="seller-listing-thumb" alt="${escapeHtml(item.title)}" />
-        <div class="flex-grow-1 min-w-0">
-          <div class="d-flex justify-content-between align-items-start gap-2">
-            <h6 class="fw-bold mb-0 text-truncate" style="color:var(--rw-ink);">${escapeHtml(item.title)}</h6>
-            <span class="${badgeClass} flex-shrink-0">${dispStatus}</span>
-          </div>
-          <div class="small text-muted mt-1">Size ${item.size} · ${item.condition}</div>
-          <div class="small mt-1">
+        <div class="seller-listing-copy">
+          <span class="${badgeClass} seller-listing-status">${dispStatus}</span>
+          <h6 class="fw-bold mb-0 text-truncate" style="color:var(--rw-ink);">${escapeHtml(item.title)}</h6>
+          <div class="small text-muted">${escapeHtml(item.category)} · Size ${escapeHtml(item.size)} · ${escapeHtml(item.condition)}</div>
+          <div class="seller-listing-price-line">
             ${dispStatus === "Donated" ? `
               <span class="fw-semibold" style="color:var(--rw-sage-dark);">Donation · ₱0 payout</span>
             ` : `
               <strong style="color:var(--rw-ink);">${formatPhp(item.price)}</strong>
-              <span class="text-muted"> (−${formatPhp(fee)} fee · </span><strong style="color:var(--rw-sage-dark);">${formatPhp(net)} net payout</strong><span class="text-muted">)</span>
+              <span class="text-muted"> (−${formatPhp(fee)} platform fee · ${formatPhp(net)} net payout)</span>
             `}
           </div>
-          <div class="text-muted mt-1 text-truncate" style="font-size:0.76rem;">
-            <strong class="text-dark">Handoff:</strong> ${(item.pickupPoints || []).join(" · ")}
+          <div class="seller-listing-handoff text-truncate">
+            <i class="bi bi-geo-alt"></i> ${(item.pickupPoints || []).join(" · ")}
           </div>
 
           ${pendingOffers.length > 0 && dispStatus === "Active" ? `
-            <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+            <div class="seller-listing-offers">
               <span class="rw-offer-alert-pill"><i class="bi bi-tag-fill"></i>${pendingOffers.length} Offer${pendingOffers.length > 1 ? "s" : ""} Pending</span>
               <button type="button" class="btn-seller-action btn-seller-sage" onclick="event.stopPropagation(); selectNegoListing('${item.id}', null, true)">
                 <i class="bi bi-chat-dots me-1"></i>View Chat &amp; Offers (${pendingOffers.length})
@@ -2586,26 +2714,26 @@ function renderSellerInventoryCard(item, stats, isSelected) {
         </div>
       </div>
 
-      <!-- Primary Actions Row -->
-      <div class="mt-3 pt-2 border-top d-flex flex-wrap align-items-center gap-2" onclick="event.stopPropagation()">
+      <div class="seller-listing-actions" onclick="event.stopPropagation()">
+        <div class="seller-listing-action-stack">
         ${dispStatus === "Active" ? `
-          <button type="button" class="btn-seller-action btn-seller-plum" onclick="startEditListing('${item.id}')">Edit</button>
+          ${pendingOffers.length > 0 ? `<button type="button" class="btn-seller-action btn-seller-plum" onclick="selectNegoListing('${item.id}', null, true)">Review Offers (${pendingOffers.length})</button>` : ""}
           <button type="button" class="btn-seller-action" onclick="openMarkReservedModal('${item.id}')">Mark Reserved</button>
           <button type="button" class="btn-seller-action" onclick="openConvertDonationModal('${item.id}')">Donate Item Instead</button>
-          <button type="button" class="btn-seller-delete ms-auto" onclick="openDeleteListingModal('${item.id}')">Delete</button>
         ` : dispStatus === "Reserved" ? `
           <button type="button" class="btn-seller-action btn-seller-plum" onclick="switchSellTab('orders')">Manage Order</button>
           <button type="button" class="btn-seller-action" onclick="selectNegoListing('${item.id}', null, true)">Message Buyer</button>
-          <button type="button" class="btn-seller-action" onclick="startEditListing('${item.id}')">Edit</button>
-          <button type="button" class="btn-seller-delete ms-auto" onclick="openDeleteListingModal('${item.id}')">Delete</button>
         ` : dispStatus === "Completed" ? `
           ${doneRes && doneRes.receiptId ? `<button type="button" class="btn-seller-action btn-seller-plum" onclick="openReceiptModal('${doneRes.receiptId}')"><i class="bi bi-receipt me-1"></i>View Digital Receipt</button>` : ""}
           <button type="button" class="btn-seller-action" onclick="navigate('detail', '${item.id}')">View Item</button>
-          <button type="button" class="btn-seller-delete ms-auto" onclick="openDeleteListingModal('${item.id}')">Delete</button>
         ` : `
           ${item.donationRefId ? `<button type="button" class="btn-seller-action btn-seller-sage" onclick="openDonationSlip('${item.donationRefId}')"><i class="bi bi-qr-code me-1"></i>View Drop-Off Slip</button>` : ""}
-          <button type="button" class="btn-seller-delete ms-auto" onclick="openDeleteListingModal('${item.id}')">Delete</button>
         `}
+        </div>
+        <div class="seller-listing-secondary-actions">
+          ${dispStatus !== "Donated" ? `<button type="button" class="btn-seller-text" onclick="startEditListing('${item.id}')">Edit Details</button>` : ""}
+          <button type="button" class="btn-seller-text btn-seller-text-danger" onclick="openDeleteListingModal('${item.id}')">Delete Listing</button>
+        </div>
       </div>
     </div>
   `;
@@ -2668,9 +2796,12 @@ function renderNegotiationPanel(item, sellerUser) {
   return `
     <div class="nego-panel">
       <!-- Anchored Top Title Bar -->
-      <div class="nego-top-bar d-flex justify-content-between align-items-center">
+      <div class="nego-top-bar d-flex justify-content-between align-items-center gap-2">
         <span class="fw-bold" style="color:var(--rw-plum);font-size:0.95rem;">Negotiation Chat</span>
-        ${buyerIds.length > 0 ? `<span class="small text-muted" style="font-size:0.75rem;">${buyerIds.length} active thread${buyerIds.length > 1 ? "s" : ""}</span>` : ""}
+        <div class="nego-top-actions">
+          <span class="small text-muted" style="font-size:0.75rem;">${buyerIds.length} active thread${buyerIds.length === 1 ? "" : "s"}</span>
+          <button type="button" class="nego-close-button" aria-label="Close Negotiation Chat" title="Close chat" onclick="closeNegotiationChat()">×</button>
+        </div>
       </div>
 
       <!-- Anchored Item & Buyer Info Header -->
@@ -2812,7 +2943,7 @@ function renderSellerProposalCard(prop, item, buyer) {
     const spot = prop.status === "Countered" && prop.counterValue ? prop.counterValue : prop.proposedSpot;
     headerLabel = prop.status === "Countered" ? "COUNTER HANDOFF SPOT" : "SUGGESTED HANDOFF SPOT";
     mainDisplay = `
-      <div class="p-2 px-3 rounded-3 mb-3 small" style="background:var(--rw-cream);border:1px solid var(--rw-border);">
+      <div class="nego-handoff-spot p-2 px-3 rounded-3 mb-3 small">
         <i class="bi bi-geo-alt-fill me-1" style="color:var(--rw-plum);"></i><strong>${escapeHtml(spot)}</strong>
         <div class="text-muted" style="font-size:0.71rem;">Verified WMSU campus handoff hub</div>
       </div>
@@ -3390,18 +3521,21 @@ function renderSellOrdersTab(u, stats) {
         </div>
 
         <!-- Summary Strip -->
-        <div class="rw-summary-strip mb-4">
-          <div class="summary-cell">
-            <div class="summary-label">Awaiting handoff</div>
+        <div class="rw-summary-strip rw-sell-summary-strip mb-4">
+          <div class="summary-cell summary-reserved">
+            <div class="summary-label"><span class="summary-indicator"></span>Awaiting handoff</div>
             <div class="summary-val">${stats.pendingOrders.length}</div>
+            <div class="summary-caption">Items scheduled to meet</div>
           </div>
-          <div class="summary-cell">
-            <div class="summary-label">You Earned (PHP)</div>
+          <div class="summary-cell summary-completed">
+            <div class="summary-label"><span class="summary-indicator"></span>You Earned</div>
             <div class="summary-val">${formatPhp(stats.completedPayouts)}</div>
+            <div class="summary-caption">${stats.completedOrders.length} completed meetup${stats.completedOrders.length === 1 ? "" : "s"}</div>
           </div>
-          <div class="summary-cell">
-            <div class="summary-label">Missed meetups</div>
+          <div class="summary-cell summary-active">
+            <div class="summary-label"><span class="summary-indicator"></span>Missed meetups</div>
             <div class="summary-val ${u.strikes > 0 ? "text-danger" : ""}">${u.strikes} <span class="fs-6 fw-normal text-muted">/ ${REWEAR_CONFIG.maxNoShowStrikes}</span></div>
+            <div class="summary-caption">Strikes before account pause</div>
           </div>
         </div>
 
@@ -3629,25 +3763,31 @@ function submitSellerCancelOrder(e) {
    ========================================================= */
 function renderDonate() {
   const openDrives = state.drives.filter(d => d.status === "Open");
+  const donationVisual = makeGarmentSvg("jacket", "#CFD9C6", "#F7F3EB", "#9EB190", "DONATION");
   return `
-    <!-- Plum Banner (Matched to Figma 05) -->
-    <section class="donate-banner py-5">
-      <div class="container">
-        <span class="rw-eyebrow" style="color:var(--rw-peach);">PASS IT FORWARD · WMSU STUDENT COUNCIL DRIVES</span>
-        <h1 class="fw-bold mt-1 mb-2">A little kindness goes a long way.</h1>
-        <p class="mb-0 text-white-50" style="max-width:650px;">
-          Donate clean, wearable clothes at active WMSU Student Council booths. The Council handles any community or emergency distribution.
-        </p>
+    <section class="container pt-4 rw-donate-page">
+      <div class="donate-banner">
+        <div class="donate-banner-content">
+          <div>
+            <span class="rw-eyebrow">PASS IT FORWARD · WMSU STUDENT COUNCIL DRIVES</span>
+            <h1 class="fw-bold mt-1 mb-2">A little kindness goes a long way.</h1>
+            <p class="mb-0">
+              Donate clean, wearable clothes at active WMSU Student Council booths. The Council handles any community or emergency distribution.
+            </p>
+          </div>
+          <img src="${donationVisual}" class="donate-banner-image" alt="Clothing donation illustration" />
+        </div>
       </div>
     </section>
 
-    <section class="container py-5">
+    <section class="container pb-5 rw-donate-content">
       <div class="row g-4">
         <div class="col-lg-8">
-          <form class="rw-card p-4 p-lg-5" onsubmit="submitDonation(event)">
+          <form class="rw-card p-4 p-lg-5" id="donationForm" onsubmit="submitDonation(event)">
             <h3 class="fw-bold mb-1" style="color:var(--rw-plum);">List an item to donate</h3>
             <p class="small text-muted mb-4">No price—just drop off at the designated campus booth and receive a Student Council Drop-Off Slip.</p>
 
+            <h6 class="rw-donate-section-title"><span>01</span>Drop-off details</h6>
             <div class="mb-3">
               <label class="rw-form-label">Choose a Drop-Off Booth *</label>
               <select class="form-select rw-select" id="donDrive" required>
@@ -3655,11 +3795,22 @@ function renderDonate() {
               </select>
             </div>
 
+            <div class="mb-3">
+              <label class="rw-form-label">Campus Booth Drop-Off Slot *</label>
+              <select class="form-select rw-select" id="donSlot" required>
+                <option value="Tomorrow · 9:00 AM – 12:00 PM">Tomorrow · 9:00 AM – 12:00 PM</option>
+                <option value="Tomorrow · 1:00 PM – 4:30 PM">Tomorrow · 1:00 PM – 4:30 PM</option>
+                <option value="This Friday · 9:00 AM – 12:00 PM">This Friday · 9:00 AM – 12:00 PM</option>
+                <option value="This Friday · 1:00 PM – 4:00 PM">This Friday · 1:00 PM – 4:00 PM</option>
+              </select>
+            </div>
+
+            <h6 class="rw-donate-section-title"><span>02</span>Item details</h6>
+            <div class="mb-3">
+              <label class="rw-form-label">Item Name *</label>
+              <input type="text" class="form-control rw-input" id="donName" placeholder="e.g., Gently worn denim jacket" required />
+            </div>
             <div class="row g-3 mb-3">
-              <div class="col-md-5">
-                <label class="rw-form-label">Item Name *</label>
-                <input type="text" class="form-control rw-input" id="donName" placeholder="e.g., Gently worn denim jacket" required />
-              </div>
               <div class="col-md-4">
                 <label class="rw-form-label">Category *</label>
                 <select class="form-select rw-select" id="donCategory" required>
@@ -3670,7 +3821,7 @@ function renderDonate() {
                   <option value="Accessories">Accessories</option>
                 </select>
               </div>
-              <div class="col-md-3">
+              <div class="col-md-4">
                 <label class="rw-form-label">Size *</label>
                 <select class="form-select rw-select" id="donSize" required>
                   <option value="XS">XS</option>
@@ -3682,24 +3833,12 @@ function renderDonate() {
                   <option value="Free Size">Free Size</option>
                 </select>
               </div>
-            </div>
-
-            <div class="row g-3 mb-3">
-              <div class="col-md-6">
+              <div class="col-md-4">
                 <label class="rw-form-label">Condition *</label>
                 <select class="form-select rw-select" id="donCondition" required>
                   <option value="Like new">Like new</option>
                   <option value="Very good" selected>Very good</option>
                   <option value="Good">Good</option>
-                </select>
-              </div>
-              <div class="col-md-6">
-                <label class="rw-form-label">Campus Booth Drop-Off Slot *</label>
-                <select class="form-select rw-select" id="donSlot" required>
-                  <option value="Tomorrow · 9:00 AM – 12:00 PM">Tomorrow · 9:00 AM – 12:00 PM</option>
-                  <option value="Tomorrow · 1:00 PM – 4:30 PM">Tomorrow · 1:00 PM – 4:30 PM</option>
-                  <option value="This Friday · 9:00 AM – 12:00 PM">This Friday · 9:00 AM – 12:00 PM</option>
-                  <option value="This Friday · 1:00 PM – 4:00 PM">This Friday · 1:00 PM – 4:00 PM</option>
                 </select>
               </div>
             </div>
@@ -3709,7 +3848,7 @@ function renderDonate() {
               <input type="text" class="form-control rw-input" id="donNote" placeholder="e.g., Freshly washed, packed in a clean paper bag" />
             </div>
 
-            <div class="mb-4">
+            <div class="mb-3">
               <label class="rw-form-label">Upload Photos (Optional)</label>
               <div class="upload-box" onclick="document.getElementById('donPhotoInput').click()">
                 <div id="donPhotoPreview" class="small text-muted">
@@ -3719,7 +3858,8 @@ function renderDonate() {
               </div>
             </div>
 
-            <div class="form-check p-3 rounded-3 mb-4" style="background:#EDF3E9; padding-left:2.2rem !important;">
+            <h6 class="rw-donate-section-title"><span>03</span>Confirm &amp; submit</h6>
+            <div class="form-check p-3 rounded-3 mb-3 donate-confirm-box">
               <input class="form-check-input" type="checkbox" id="donHygiene" required />
               <label class="form-check-label small" for="donHygiene">
                 I confirm this item is <strong>freshly washed, hygienic, and wearable</strong> (no tears/stains) and ready for drop-off at the WMSU Student Council booth.
@@ -3733,20 +3873,20 @@ function renderDonate() {
         </div>
 
         <div class="col-lg-4">
-          <div class="rw-card-peach p-4 mb-4">
-            <img src="${makeGarmentSvg("jacket", "#CFD9C6", "#F7F3EB", "#9EB190", "DONATION")}" class="w-100 rounded-4 mb-3" alt="Donation visual" />
-            <h4 class="fw-bold" style="color:var(--rw-plum);">Good clothes deserve another chapter.</h4>
-            <p class="small mb-0">The WMSU Student Council inspects and logs your drop-off on campus, then handles any external community or relief coordination internally.</p>
-          </div>
-          <div class="rw-card p-4">
-            <h6 class="fw-bold mb-2" style="color:var(--rw-plum);">Active Campus Booths</h6>
+          <div class="rw-card p-4 mb-3 donate-booths-card">
+            <h6 class="fw-bold mb-1" style="color:var(--rw-plum);">Active Campus Booths</h6>
+            <p class="small text-muted mb-3">Current locations and hours for campus drop-offs.</p>
             ${openDrives.map(d => `
-              <div class="small pb-2 mb-2 border-bottom">
+              <div class="donate-booth-item small">
                 <div class="fw-bold">${d.title}</div>
                 <div class="text-muted"><i class="bi bi-geo-alt me-1"></i>${d.boothLocation}</div>
                 <div class="text-muted"><i class="bi bi-clock me-1"></i>${d.schedule}</div>
               </div>
             `).join("")}
+          </div>
+          <div class="rw-card-sage p-4 donate-story-card">
+            <h4 class="fw-bold mb-2" style="color:var(--rw-plum);">Good clothes deserve another chapter.</h4>
+            <p class="small mb-0">The WMSU Student Council inspects and logs your drop-off on campus, then handles any external community or relief coordination internally.</p>
           </div>
         </div>
       </div>
@@ -4015,7 +4155,7 @@ function renderAccount() {
           <div class="rw-account-content">
             ${ui.accountTab === "reservations" ? renderMyReservationsTab(myReservations) : ""}
             ${ui.accountTab === "schedule" ? renderMyScheduleTab(u) : ""}
-            ${ui.accountTab === "listings" ? renderMyListingsTab(myListings, incomingReservations, stats) : ""}
+            ${ui.accountTab === "listings" ? renderMyListingsTab(myListings, incomingReservations) : ""}
             ${ui.accountTab === "donations" ? renderMyDonationsTab(myDonations) : ""}
             ${ui.accountTab === "receipts" ? renderReceiptsTab(myReceipts) : ""}
             ${ui.accountTab === "messages" ? renderMessagesTab(myMsgs) : ""}
@@ -4033,73 +4173,102 @@ function renderMyScheduleTab(u) {
   const page = getAccountPage(REWEAR_CONFIG.campusDays, "schedule");
 
   return `
-    <div class="rw-card p-4">
-      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
-        <div>
-          <span class="rw-eyebrow">RECURRING WEEKLY FREE BLOCKS</span>
-          <h5 class="fw-bold mt-1 mb-1" style="color:var(--rw-plum);">Saved Campus Handoff Schedule</h5>
-          <p class="small text-muted mb-0">
-            Configure your weekly WMSU class breaks (Mon–Sat). Your free windows auto-fill when you list clothes and highlight <strong>Best Match · Both Free</strong> slots when you reserve items from peers.
-          </p>
-        </div>
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <span class="rw-badge-active"><i class="bi bi-check2-circle me-1"></i>${totalBlocks} weekly block${totalBlocks === 1 ? "" : "s"} saved</span>
-          <button type="button" class="btn btn-sm btn-rw-outline py-1 px-3" onclick="syncScheduleToMyActiveListings()">
-            <i class="bi bi-arrow-repeat me-1"></i>Apply to My Active Listings
-          </button>
+    <div class="rw-card account-schedule-card">
+      <div class="account-schedule-toolbar">
+        <h5>Configure Free Time Slots (Mon–Sat)</h5>
+        <div class="account-schedule-toolbar-actions">
+          <button type="button" class="btn btn-rw-outline account-schedule-apply" onclick="syncScheduleToMyActiveListings()">Apply to All Active Listings</button>
+          <button type="button" class="btn btn-rw-primary account-schedule-save" onclick="saveAccountScheduleChanges()"><i class="bi bi-check2 me-1"></i>Save Changes</button>
         </div>
       </div>
 
-      <div class="d-flex flex-column gap-2">
+      <div class="account-schedule-planner-label">
+        <span class="rw-eyebrow">WEEKLY SCHEDULE PLANNER</span>
+        <span>${totalBlocks} selected slot${totalBlocks === 1 ? "" : "s"} · Set times per day</span>
+      </div>
+
+      <div class="account-schedule-scroll">
+        <div class="account-schedule-planner">
+          <div class="account-schedule-grid account-schedule-grid-head">
+            <span></span>
+            ${REWEAR_CONFIG.campusSchedulePresets.map(preset => {
+              const shortName = preset.replace(/\s*\([^)]+\)/, "").replace(/^Morning Break$/, "Morning").replace(/^Afternoon Vacant$/, "Afternoon");
+              return `<span>${escapeHtml(shortName)}</span>`;
+            }).join("")}
+          </div>
+
         ${page.items.map(day => {
           const daySlots = sched[day] || [];
           const customSlots = daySlots.filter(s => !REWEAR_CONFIG.campusSchedulePresets.includes(s));
           const isAddingCustom = ui.customSchedDayOpen === day;
+          const editor = ui.accountScheduleTimeEditor && ui.accountScheduleTimeEditor.day === day
+            ? ui.accountScheduleTimeEditor
+            : null;
+          const editorTimes = editor ? getScheduleTimeInputValues(editor.slot) : { start: "", end: "" };
+          const presetSlots = REWEAR_CONFIG.campusSchedulePresets.map(preset => {
+            const exactSlot = daySlots.includes(preset) ? preset : null;
+            const matchingCustomSlot = customSlots.find(slot => getScheduleSlotName(slot) === getScheduleSlotName(preset));
+            const activeSlot = exactSlot || matchingCustomSlot;
+            return { preset, activeSlot, isCustomOverride: !exactSlot && Boolean(matchingCustomSlot) };
+          });
+          const customOverrides = new Set(presetSlots.filter(slot => slot.isCustomOverride).map(slot => slot.activeSlot));
+          const visibleCustomSlots = customSlots.filter(slot => !customOverrides.has(slot));
 
           return `
-            <div class="sched-day-row">
-              <div class="sched-day-badge">
-                <span>${day}</span>
-                <span class="text-muted fw-normal" style="font-size:0.72rem;">${daySlots.length ? `(${daySlots.length})` : ""}</span>
-              </div>
-
-              <div class="d-flex flex-wrap align-items-center gap-1 flex-grow-1">
-                ${REWEAR_CONFIG.campusSchedulePresets.map(preset => {
-                  const active = daySlots.includes(preset);
-                  return `
-                    <button
-                      type="button"
-                      class="sched-chip ${active ? "active" : ""}"
-                      onclick="toggleAccountScheduleBlock('${day}', '${escapeHtml(preset)}')"
-                    >
-                      ${active ? '<i class="bi bi-check2"></i>' : ""}${escapeHtml(preset)}
+            <div class="account-schedule-grid account-schedule-day-row">
+              <span class="account-schedule-day">${day}</span>
+              ${presetSlots.map(({ preset, activeSlot }) => {
+                const displayedSlot = activeSlot || preset;
+                const active = Boolean(activeSlot);
+                return `
+                  <div class="account-schedule-preset-cell">
+                    <button type="button" class="account-schedule-slot ${active ? "active" : ""}"
+                      aria-pressed="${active}" onclick="toggleAccountScheduleBlock('${day}', '${escapeHtml(displayedSlot)}')">
+                      <span class="account-schedule-checkbox" aria-hidden="true">${active ? '<i class="bi bi-check2"></i>' : ""}</span>
+                      <span>${escapeHtml(displayedSlot)}</span>
                     </button>
-                  `;
-                }).join("")}
+                    <button type="button" class="account-schedule-edit-time" title="Customize this time for ${REWEAR_CONFIG.campusDayLabels[day]}"
+                      aria-label="Customize ${escapeHtml(preset)} for ${REWEAR_CONFIG.campusDayLabels[day]}"
+                      onclick="openAccountScheduleTimeEditor('${day}', '${escapeHtml(displayedSlot)}')">
+                      <i class="bi bi-pencil" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                `;
+              }).join("")}
 
-                ${customSlots.map(cs => `
-                  <span class="sched-chip custom-active">
-                    <i class="bi bi-clock"></i>${escapeHtml(cs)}
-                    <button type="button" class="btn btn-link p-0 ms-1 text-decoration-none" style="color:inherit;font-size:0.82rem;line-height:1;" onclick="removeAccountCustomTime('${day}', '${escapeHtml(cs)}')" title="Remove custom time">×</button>
-                  </span>
+              <div class="account-schedule-custom-row">
+                <span class="account-schedule-custom-label">Custom times</span>
+                <div class="account-schedule-custom-list">
+                ${visibleCustomSlots.map(slot => `
+                  <div class="account-schedule-custom-time">
+                    <span>${escapeHtml(slot)}</span>
+                    <div class="account-schedule-custom-actions">
+                      <button type="button" class="account-schedule-edit-time" title="Edit time"
+                        onclick="openAccountScheduleTimeEditor('${day}', '${escapeHtml(slot)}')" aria-label="Edit ${escapeHtml(slot)}">
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" onclick="removeAccountCustomTime('${day}', '${escapeHtml(slot)}')" aria-label="Remove ${escapeHtml(slot)}">×</button>
+                    </div>
+                  </div>
                 `).join("")}
-
-                <button type="button" class="sched-chip-add" onclick="openAccountCustomTime('${day}')">
-                  + Custom Time
-                </button>
+                <button type="button" class="account-schedule-add" onclick="openAccountCustomTime('${day}')">+ Add Time</button>
+                </div>
               </div>
 
-              ${isAddingCustom ? `
-                <div class="w-100 mt-2 pt-2 border-top d-flex flex-wrap align-items-center gap-2">
-                  <span class="small fw-semibold" style="color:var(--rw-plum);">${REWEAR_CONFIG.campusDayLabels[day]} vacant period:</span>
-                  <input type="text" class="form-control rw-input form-control-sm" id="customSchedInput-${day}" style="max-width:230px;" placeholder="e.g., 10:30 AM – 11:30 AM" />
-                  <button type="button" class="btn btn-sm btn-rw-primary py-1 px-3" onclick="addAccountCustomTime('${day}')">Save Slot</button>
-                  <button type="button" class="btn btn-sm btn-rw-outline py-1 px-2" onclick="openAccountCustomTime(null)">Cancel</button>
+              ${isAddingCustom || editor ? `
+                <div class="account-schedule-custom-form">
+                  <span>${editor ? `Edit ${escapeHtml(getScheduleSlotName(editor.slot))}` : `Add ${REWEAR_CONFIG.campusDayLabels[day]} time`}:</span>
+                  <input type="time" class="form-control rw-input form-control-sm" id="accountScheduleStart-${day}" value="${editorTimes.start}" aria-label="Start time" />
+                  <span>to</span>
+                  <input type="time" class="form-control rw-input form-control-sm" id="accountScheduleEnd-${day}" value="${editorTimes.end}" aria-label="End time" />
+                  <button type="button" class="btn btn-sm btn-rw-primary" onclick="${editor ? `saveAccountScheduleTime('${day}')` : `addAccountCustomTime('${day}')`}">Save Time</button>
+                  <button type="button" class="btn btn-sm btn-rw-outline" onclick="openAccountCustomTime(null)">Cancel</button>
                 </div>
               ` : ""}
             </div>
           `;
         }).join("")}
+        </div>
       </div>
       ${renderAccountPagination("schedule", REWEAR_CONFIG.campusDays.length, page)}
     </div>
@@ -4180,6 +4349,8 @@ function toggleAccountScheduleBlock(day, preset) {
   if (idx >= 0) arr.splice(idx, 1);
   else arr.push(preset);
   sched[day] = arr;
+  ui.customSchedDayOpen = null;
+  ui.accountScheduleTimeEditor = null;
   ui.listingScheduleDraft = null;
   saveState();
   render();
@@ -4187,28 +4358,56 @@ function toggleAccountScheduleBlock(day, preset) {
 
 function openAccountCustomTime(day) {
   ui.customSchedDayOpen = ui.customSchedDayOpen === day ? null : day;
+  ui.accountScheduleTimeEditor = null;
   render();
   if (ui.customSchedDayOpen) {
-    setTimeout(() => document.getElementById(`customSchedInput-${day}`)?.focus(), 30);
+    setTimeout(() => document.getElementById(`accountScheduleStart-${day}`)?.focus(), 30);
   }
+}
+
+function openAccountScheduleTimeEditor(day, slot) {
+  const times = getScheduleTimeInputValues(slot);
+  ui.customSchedDayOpen = null;
+  ui.accountScheduleTimeEditor = { day, slot, ...times };
+  render();
+  setTimeout(() => document.getElementById(`accountScheduleStart-${day}`)?.focus(), 30);
 }
 
 function addAccountCustomTime(day) {
   const u = getActiveUser();
   if (!u) return;
-  const raw = (document.getElementById(`customSchedInput-${day}`)?.value || "").trim();
-  if (!raw) {
-    showToast("Please enter a vacant time range (e.g., 10:30 AM – 11:30 AM).", "warning");
-    return;
-  }
-  const label = raw.includes("(") ? raw : `Vacant (${raw})`;
+  const range = getScheduleRangeFromInputs(day);
+  if (!range) return;
   const sched = ensureUserSchedule(u);
+  const label = `Vacant (${range})`;
   if (!sched[day].includes(label)) sched[day].push(label);
   ui.customSchedDayOpen = null;
+  ui.accountScheduleTimeEditor = null;
   ui.listingScheduleDraft = null;
   saveState();
   render();
   showToast(`Saved custom ${day} handoff window to your profile!`);
+}
+
+function saveAccountScheduleTime(day) {
+  const u = getActiveUser();
+  const editor = ui.accountScheduleTimeEditor;
+  if (!u || !editor || editor.day !== day) return;
+  const range = getScheduleRangeFromInputs(day);
+  if (!range) return;
+
+  const sched = ensureUserSchedule(u);
+  const updatedSlot = `${getScheduleSlotName(editor.slot)} (${range})`;
+  const slotIndex = sched[day].indexOf(editor.slot);
+  if (slotIndex >= 0) sched[day][slotIndex] = updatedSlot;
+  else sched[day].push(updatedSlot);
+  sched[day] = Array.from(new Set(sched[day]));
+
+  ui.accountScheduleTimeEditor = null;
+  ui.listingScheduleDraft = null;
+  saveState();
+  render();
+  showToast(`Updated ${REWEAR_CONFIG.campusDayLabels[day]} time.`);
 }
 
 function removeAccountCustomTime(day, slot) {
@@ -4216,6 +4415,9 @@ function removeAccountCustomTime(day, slot) {
   if (!u) return;
   const sched = ensureUserSchedule(u);
   sched[day] = (sched[day] || []).filter(s => s !== slot);
+  if (ui.accountScheduleTimeEditor && ui.accountScheduleTimeEditor.day === day && ui.accountScheduleTimeEditor.slot === slot) {
+    ui.accountScheduleTimeEditor = null;
+  }
   ui.listingScheduleDraft = null;
   saveState();
   render();
@@ -4238,86 +4440,167 @@ function syncScheduleToMyActiveListings() {
   showToast(`Applied your saved weekly schedule to ${updated} active listing${updated === 1 ? "" : "s"}.`);
 }
 
-function renderMyListingsTab(myListings, incomingRes, stats) {
-  const pendingOrdersCount = stats ? stats.pendingOrders.length : incomingRes.filter(r => r.status === "Reserved").length;
-  const page = getAccountPage(myListings, "listings");
+function saveAccountScheduleChanges() {
+  const u = getActiveUser();
+  if (!u) return;
+  ensureUserSchedule(u);
+  saveState();
+  showToast("Your weekly schedule is saved.");
+}
+
+function setAccountListingsFilter(filter) {
+  ui.accountListingsFilter = filter;
+  ui.accountPageState.listings = 1;
+  render();
+}
+
+function setAccountListingsSearch(value) {
+  const searchInput = document.getElementById("accountListingsSearch");
+  const cursorPosition = searchInput ? searchInput.selectionStart : value.length;
+  ui.accountListingsSearch = value;
+  ui.accountPageState.listings = 1;
+  render();
+  const updatedInput = document.getElementById("accountListingsSearch");
+  if (updatedInput) {
+    updatedInput.focus();
+    updatedInput.setSelectionRange(cursorPosition, cursorPosition);
+  }
+}
+
+function clearAccountListingsFilters() {
+  ui.accountListingsFilter = "All";
+  ui.accountListingsSearch = "";
+  ui.accountPageState.listings = 1;
+  render();
+}
+
+function formatAccountListingDate(value) {
+  const dateParts = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s])/);
+  if (!dateParts) return String(value || "");
+  const date = new Date(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3]));
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(date);
+}
+
+function renderMyListingsTab(myListings, incomingRes) {
+  const statuses = ["All", "Active", "Reserved", "Completed", "Donated"];
+  const search = ui.accountListingsSearch.trim().toLowerCase();
+  const filteredListings = myListings.filter(item => {
+    const status = mapListingDisplayStatus(item.status);
+    const matchesStatus = ui.accountListingsFilter === "All" || status === ui.accountListingsFilter;
+    const searchText = [
+      item.title,
+      item.category,
+      item.size,
+      item.condition,
+      ...(item.pickupPoints || [])
+    ].join(" ").toLowerCase();
+    return matchesStatus && (!search || searchText.includes(search));
+  });
+  const page = getAccountPage(filteredListings, "listings");
+
   return `
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 rounded-4 mb-3" style="background:var(--rw-sage-soft);border:1px solid #D2E1CD;">
-      <div class="small">
-        <strong style="color:var(--rw-plum);">Synced with your Seller Dashboard</strong>
-        <span class="text-muted"> · ${myListings.length} listings · ${pendingOrdersCount} pending handoff${pendingOrdersCount === 1 ? "" : "s"}</span>
+    <div class="account-listings-toolbar">
+      <div class="account-listings-filters" role="group" aria-label="Filter listings by status">
+        ${statuses.map(status => {
+          const count = status === "All"
+            ? myListings.length
+            : myListings.filter(item => mapListingDisplayStatus(item.status) === status).length;
+          const label = status === "All" ? "All Listings" : status;
+          return `
+            <button type="button" class="account-listings-filter ${ui.accountListingsFilter === status ? "active" : ""}"
+              aria-pressed="${ui.accountListingsFilter === status}" onclick="setAccountListingsFilter('${status}')">
+              ${label} (${count})
+            </button>
+          `;
+        }).join("")}
       </div>
-      <div class="d-flex flex-wrap gap-2">
-        <button class="btn btn-sm btn-rw-primary py-1 px-3" onclick="navigate('sell', 'listings')"><i class="bi bi-chat-dots me-1"></i>Open My Listings &amp; Offers</button>
-        <button class="btn btn-sm btn-rw-outline py-1 px-3" onclick="navigate('sell', 'orders')">Orders to Complete (${pendingOrdersCount})</button>
-      </div>
+      <label class="account-listings-search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="search" id="accountListingsSearch" value="${escapeHtml(ui.accountListingsSearch)}"
+          oninput="setAccountListingsSearch(this.value)" placeholder="Search my listings..." aria-label="Search my listings" />
+      </label>
     </div>
+
     ${!myListings.length ? `
       <div class="rw-card p-5 text-center">
         <p class="text-muted mb-3">You haven't listed any items yet.</p>
         <button class="btn btn-rw-primary" onclick="navigate('sell', 'create')">Create your first listing</button>
       </div>
+    ` : !filteredListings.length ? `
+      <div class="rw-card p-4 text-center">
+        <p class="text-muted mb-2">No listings match these filters.</p>
+        <button type="button" class="btn btn-sm btn-rw-outline" onclick="clearAccountListingsFilters()">Clear filters</button>
+      </div>
     ` : `
-      <div class="row g-3 rw-account-cards-row">${page.items.map(item => {
-        const activeRes = incomingRes.find(r => r.listingId === item.id && r.status === "Reserved");
-        const doneRes = incomingRes.find(r => r.listingId === item.id && r.status === "Completed");
-        const fee = Math.round(item.price * REWEAR_CONFIG.platformFeeRate);
-        const dispStatus = mapListingDisplayStatus(item.status);
-        const badgeClass = dispStatus === "Active" ? "rw-badge-active"
-          : dispStatus === "Reserved" ? "rw-badge-reserved"
-          : dispStatus === "Completed" ? "rw-badge-completed"
-          : "rw-badge-donated";
-        const pendingOffers = getPendingOffersForListing(item.id);
-        return `
-          <div class="col-md-6">
-            <div class="rw-card p-3 h-100 d-flex flex-column">
-              <div class="d-flex gap-3">
-                <img src="${item.images[0]}" style="width:86px;height:80px;object-fit:cover;border-radius:12px;cursor:pointer;" onclick="navigate('detail','${item.id}')" />
-                <div class="flex-grow-1">
-                  <div class="d-flex justify-content-between align-items-start gap-2">
-                    <h6 class="fw-bold mb-0">${escapeHtml(item.title)}</h6>
-                    <span class="${badgeClass}">${dispStatus}</span>
-                  </div>
-                  <div class="small fw-semibold mt-1" style="color:var(--rw-plum);">
-                    ${dispStatus === "Donated" ? "Donation · ₱0 payout" : `${formatPhp(item.price)} <span class="text-muted fw-normal">(−${formatPhp(fee)} fee · Net: ${formatPhp(item.price - fee)})</span>`}
-                  </div>
-                  <div class="small text-muted">Size ${item.size} · ${item.condition}</div>
-                  ${pendingOffers.length > 0 && dispStatus === "Active" ? `
-                    <div class="mt-1"><span class="rw-offer-alert-pill">${pendingOffers.length} Offer${pendingOffers.length > 1 ? "s" : ""} Pending</span></div>
-                  ` : ""}
+      <div class="account-listings-list">
+        ${page.items.map(item => {
+          const dispStatus = mapListingDisplayStatus(item.status);
+          const badgeClass = dispStatus === "Active" ? "rw-badge-active"
+            : dispStatus === "Reserved" ? "rw-badge-reserved"
+            : dispStatus === "Completed" ? "rw-badge-completed"
+            : "rw-badge-donated";
+          const fee = Math.round(item.price * REWEAR_CONFIG.platformFeeRate);
+          const netPayout = Math.max(0, item.price - fee);
+          const pendingOffers = getPendingOffersForListing(item.id);
+          const topOffer = (state.offers || [])
+            .filter(offer => offer.listingId === item.id && (offer.status === "Pending" || offer.status === "Countered"))
+            .sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))[0];
+          const activeRes = incomingRes.find(reservation => reservation.listingId === item.id && reservation.status === "Reserved");
+          const doneRes = incomingRes.find(reservation => reservation.listingId === item.id && reservation.status === "Completed");
+          const buyer = activeRes ? state.users[activeRes.buyerId] : doneRes ? state.users[doneRes.buyerId] : null;
+          const donation = item.donationRefId ? state.donations.find(entry => entry.id === item.donationRefId) : null;
+          const donationBooth = donation ? getDonationBooth(donation) : "";
+
+          return `
+            <article class="account-listing-row">
+              <div class="account-listing-product">
+                <img src="${item.images[0]}" alt="${escapeHtml(item.title)}" onclick="navigate('detail','${item.id}')" />
+                <div class="account-listing-product-copy">
+                  <button type="button" class="account-listing-title" onclick="navigate('detail','${item.id}')">${escapeHtml(item.title)}</button>
+                  <div>Size ${escapeHtml(item.size)} · ${escapeHtml(item.condition)} · ${escapeHtml(item.category)}</div>
                 </div>
               </div>
-
-              ${activeRes ? `
-                <div class="mt-3 p-3 rounded-3 small" style="background:var(--rw-peach-soft);">
-                  <div class="fw-bold mb-1"><i class="bi bi-clock-history me-1"></i>Reserved by ${state.users[activeRes.buyerId].name}</div>
-                  <div>${activeRes.handoffPoint} · ${activeRes.handoffDate} at ${activeRes.handoffTime}</div>
-                  <div class="d-flex flex-wrap gap-2 mt-2">
-                    <button class="btn btn-sm btn-rw-primary" onclick="openVerifyPinModal('${activeRes.id}')"><i class="bi bi-check2-circle me-1"></i>Confirm Handoff</button>
-                    <button class="btn btn-sm btn-rw-outline" onclick="openCancelOrderModal('${activeRes.id}')">Cancel Order</button>
-                  </div>
-                </div>
-              ` : doneRes ? `
-                <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center small">
-                  <span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Handoff Completed</span>
-                  <button class="btn btn-sm btn-rw-soft" onclick="openReceiptModal('${doneRes.receiptId}')"><i class="bi bi-receipt me-1"></i>View Receipt</button>
-                </div>
-              ` : dispStatus === "Donated" ? `
-                <div class="mt-auto pt-3 d-flex flex-wrap gap-2">
-                  ${item.donationRefId ? `<button class="btn btn-sm btn-rw-soft" onclick="openDonationSlip('${item.donationRefId}')"><i class="bi bi-qr-code me-1"></i>View Drop-Off Slip</button>` : ""}
-                </div>
-              ` : `
-                <div class="mt-auto pt-3 d-flex flex-wrap gap-2">
-                  <button class="btn btn-sm btn-rw-primary" onclick="startEditListing('${item.id}')">Edit</button>
-                  ${pendingOffers.length > 0 ? `<button class="btn btn-sm btn-rw-soft" onclick="ui.selectedNegoListingId='${item.id}'; navigate('sell','listings');">View Offers (${pendingOffers.length})</button>` : ""}
-                  <button class="btn btn-sm btn-rw-outline" onclick="openConvertDonationModal('${item.id}')"><i class="bi bi-box2-heart me-1"></i>Donate Item Instead</button>
-                </div>
-              `}
-            </div>
-          </div>
-        `;
-      }).join("")}</div>
-      ${renderAccountPagination("listings", myListings.length, page)}
+              <div class="account-listing-status"><span class="${badgeClass}">${dispStatus}</span></div>
+              <div class="account-listing-price">
+                <strong>${dispStatus === "Donated" ? "Donation" : formatPhp(item.price)}</strong>
+                <span>${dispStatus === "Donated" ? "(₱0 payout)" : `${formatPhp(netPayout)} net payout after 10% fee`}</span>
+              </div>
+              <div class="account-listing-info">
+                ${dispStatus === "Active" ? `
+                  <strong>${pendingOffers.length} Offer${pendingOffers.length === 1 ? "" : "s"} Pending</strong>
+                  <span>Top Offer: ${topOffer ? formatPhp(topOffer.amount) : "—"}</span>
+                ` : dispStatus === "Reserved" && activeRes ? `
+                  <strong>Meetup: ${escapeHtml(activeRes.handoffDate)}, ${escapeHtml(activeRes.handoffTime)}</strong>
+                  <span>at ${escapeHtml(activeRes.handoffPoint)}</span>
+                  <span>Buyer: ${escapeHtml(buyer ? buyer.name : "WMSU buyer")}</span>
+                ` : dispStatus === "Completed" && doneRes ? `
+                  <strong>Handoff Completed on ${escapeHtml(formatAccountListingDate(doneRes.completedAt || doneRes.handoffDate))}</strong>
+                  <span>Buyer: ${escapeHtml(buyer ? buyer.name : "WMSU buyer")}</span>
+                ` : dispStatus === "Donated" ? `
+                  <strong>${donation && donation.status === "Received on Campus" ? "Dropped off at" : "Drop-off arranged at"} ${escapeHtml(donationBooth || "WMSU Student Council Booth")}</strong>
+                  <span>${donation && donation.status === "Received on Campus" ? "Received by USC Welfare Officer" : "Awaiting campus drop-off"}</span>
+                ` : `<span>No meetup details available.</span>`}
+              </div>
+              <div class="account-listing-actions">
+                ${dispStatus === "Active" ? `
+                  ${pendingOffers.length ? `<button type="button" class="account-listing-action account-listing-action-primary" onclick="ui.negoChatOpen=true; ui.selectedNegoListingId='${item.id}'; navigate('sell','listings');">Review Offers (${pendingOffers.length})</button>` : ""}
+                  <button type="button" class="account-listing-action" onclick="startEditListing('${item.id}')">Edit Listing</button>
+                  <button type="button" class="account-listing-action" onclick="openConvertDonationModal('${item.id}')">Donate Item</button>
+                ` : dispStatus === "Reserved" && activeRes ? `
+                  <button type="button" class="account-listing-action account-listing-action-primary" onclick="openVerifyPinModal('${activeRes.id}')">Confirm Handoff (PIN)</button>
+                  <button type="button" class="account-listing-action" onclick="openCancelOrderModal('${activeRes.id}')">Cancel Reservation</button>
+                ` : dispStatus === "Completed" ? `
+                  ${doneRes && doneRes.receiptId ? `<button type="button" class="account-listing-action" onclick="openReceiptModal('${doneRes.receiptId}')">View Receipt</button>` : ""}
+                  <button type="button" class="account-listing-action" onclick="startSellSimilarListing('${item.id}')">Sell Similar</button>
+                ` : dispStatus === "Donated" ? `
+                  ${item.donationRefId ? `<button type="button" class="account-listing-action" onclick="openDonationSlip('${item.donationRefId}')">View Drop-Off Slip</button>` : ""}
+                ` : ""}
+              </div>
+            </article>
+          `;
+        }).join("")}
+      </div>
+      ${renderAccountPagination("listings", filteredListings.length, page)}
     `}
   `;
 }
@@ -4431,39 +4714,46 @@ function reportNoShow(resId) {
 function renderMyReservationsTab(myRes) {
   const page = getAccountPage(myRes, "reservations");
   if (!myRes.length) return `<div class="rw-card p-5 text-center"><p class="text-muted mb-3">No campus reservations yet.</p><button class="btn btn-rw-primary" onclick="navigate('browse')">Browse WMSU Finds</button></div>`;
-  return `<div class="row g-3 rw-account-cards-row">${page.items.map(res => {
+  return `<div class="account-record-list">${page.items.map(res => {
     const item = state.listings.find(l => l.id === res.listingId);
     const seller = state.users[res.sellerId];
+    const badgeClass = res.status === "Completed" ? "rw-badge-completed"
+      : res.status === "Reserved" ? "rw-badge-reserved"
+      : "rw-badge-donated";
     return `
-      <div class="col-md-6">
-        <div class="rw-card p-3 h-100">
-          <div class="d-flex gap-3 mb-2">
-            <img src="${item.images[0]}" style="width:82px;height:72px;object-fit:cover;border-radius:12px;" />
-            <div class="flex-grow-1">
-              <div class="d-flex justify-content-between">
-                <h6 class="fw-bold mb-0">${item.title}</h6>
-                <span class="tag-status position-static ${res.status === "Completed" ? "status-available" : res.status === "Reserved" ? "status-reserved" : "status-sold"}">${res.status}</span>
-              </div>
-              <div class="small fw-bold" style="color:var(--rw-plum);">${formatPhp(res.price)} · ${res.paymentMethod}</div>
-              <div class="small text-muted">Seller: ${seller.name}</div>
-            </div>
-          </div>
-          <div class="small p-2 px-3 rounded-3 mb-3" style="background:var(--rw-cream);">
-            <div><i class="bi bi-geo-alt me-1"></i>${res.handoffPoint}</div>
-            <div><i class="bi bi-calendar me-1"></i>${res.handoffDate} at ${res.handoffTime}</div>
-          </div>
-          <div class="d-flex flex-wrap gap-2">
-            ${res.status === "Reserved" ? `
-              <button class="btn btn-sm btn-rw-primary" onclick="openHandoffSlip('${res.id}')"><i class="bi bi-qr-code me-1"></i>View Handoff Details</button>
-              <button class="btn btn-sm btn-rw-soft" onclick="openVerifyPinModal('${res.id}')"><i class="bi bi-check2-circle me-1"></i>Confirm Handoff</button>
-              <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="cancelReservation('${res.id}')">Cancel (free until 4 hours before)</button>
-            ` : res.status === "Completed" ? `
-              <button class="btn btn-sm btn-rw-primary" onclick="openReceiptModal('${res.receiptId}', 'buyer')"><i class="bi bi-receipt me-1"></i>Digital Receipt</button>
-              ${!res.rated ? `<button class="btn btn-sm btn-rw-outline" onclick="openRatingModal('${res.id}')"><i class="bi bi-star me-1"></i>Rate Handoff</button>` : `<span class="small text-success fw-semibold align-self-center">★ Rated ${res.ratingGiven}/5</span>`}
-            ` : `<span class="small text-muted">Closed (${res.status})</span>`}
+      <article class="account-record-row account-purchase-row">
+        <div class="account-record-product">
+          ${item && item.images && item.images[0]
+            ? `<img src="${item.images[0]}" alt="${escapeHtml(item.title)}" onclick="navigate('detail','${item.id}')" />`
+            : `<div class="account-record-thumb-placeholder"><i class="bi bi-bag"></i></div>`}
+          <div class="account-record-product-copy">
+            ${item
+              ? `<button type="button" class="account-record-title" onclick="navigate('detail','${item.id}')">${escapeHtml(item.title)}</button>`
+              : `<strong class="account-record-title-text">Reserved item</strong>`}
+            <span>${item ? `Size ${escapeHtml(item.size)} · ${escapeHtml(item.condition)} · ${escapeHtml(item.category)}` : "WMSU marketplace item"}</span>
           </div>
         </div>
-      </div>
+        <div class="account-record-status"><span class="${badgeClass}">${escapeHtml(res.status)}</span></div>
+        <div class="account-record-value">
+          <strong>${formatPhp(res.price)}</strong>
+          <span>${escapeHtml(res.paymentMethod || "Cash on Handoff")}</span>
+        </div>
+        <div class="account-record-info">
+          <strong><i class="bi bi-geo-alt me-1"></i>${escapeHtml(res.handoffPoint)}</strong>
+          <span><i class="bi bi-calendar-event me-1"></i>${escapeHtml(formatAccountListingDate(res.handoffDate))} at ${escapeHtml(res.handoffTime)}</span>
+          <span>Seller: ${escapeHtml(seller ? seller.name : "WMSU student")}</span>
+        </div>
+        <div class="account-record-actions">
+            ${res.status === "Reserved" ? `
+              <button type="button" class="account-record-action account-record-action-primary" onclick="openHandoffSlip('${res.id}')"><i class="bi bi-qr-code me-1"></i>View Handoff Details</button>
+              <button type="button" class="account-record-action" onclick="openVerifyPinModal('${res.id}')"><i class="bi bi-check2-circle me-1"></i>Confirm Handoff</button>
+              <button type="button" class="account-record-action" onclick="cancelReservation('${res.id}')">Cancel Reservation</button>
+            ` : res.status === "Completed" ? `
+              <button type="button" class="account-record-action account-record-action-primary" onclick="openReceiptModal('${res.receiptId}', 'buyer')"><i class="bi bi-receipt me-1"></i>Digital Receipt</button>
+              ${!res.rated ? `<button type="button" class="account-record-action" onclick="openRatingModal('${res.id}')"><i class="bi bi-star me-1"></i>Rate Handoff</button>` : `<span class="account-record-action-note">★ Rated ${res.ratingGiven}/5</span>`}
+            ` : `<span class="small text-muted">Closed (${res.status})</span>`}
+        </div>
+      </article>
     `;
   }).join("")}</div>${renderAccountPagination("reservations", myRes.length, page)}`;
 }
@@ -4540,24 +4830,41 @@ function openReceiptModal(receiptId, forcePerspective = null) {
 function renderMyDonationsTab(myDonations) {
   const page = getAccountPage(myDonations, "donations");
   if (!myDonations.length) return `<div class="rw-card p-5 text-center"><p class="text-muted mb-3">You haven't donated any items to the Student Council yet.</p><button class="btn btn-rw-primary" onclick="navigate('donate')">Donate via Student Council</button></div>`;
-  return `<div class="row g-3 rw-account-cards-row">${page.items.map(d => {
-    const drive = state.drives.find(dr => dr.id === d.driveId) || state.drives[0];
+  return `<div class="account-record-list">${page.items.map(d => {
+    const itemTitle = String(d.itemName || "Donated item").replace(/\s*\([^)]+\)\s*$/, "");
+    const boothLabel = getDonationBooth(d).replace("WMSU Student Council Booth", "WMSU USC Booth");
+    const statusLabel = d.status === "Pledged" ? "Waiting for Drop-Off"
+      : d.status === "Received on Campus" ? "Received at Booth"
+      : "Distributed";
+    const badgeClass = d.status === "Pledged" ? "rw-badge-reserved"
+      : d.status === "Received on Campus" ? "rw-badge-active"
+      : "rw-badge-donated";
     return `
-      <div class="col-md-6">
-        <div class="rw-card p-3 h-100">
-          <div class="d-flex justify-content-between align-items-start mb-1">
-            <h6 class="fw-bold mb-0">${d.itemName}</h6>
-            <span class="badge rounded-pill ${d.status === "Pledged" ? "status-reserved" : d.status === "Received on Campus" ? "status-available" : "status-donated"}">${d.status === "Pledged" ? "Waiting for Drop-Off" : d.status === "Received on Campus" ? "Received at Booth" : "Distributed"}</span>
+      <article class="account-record-row account-donation-row">
+        <div class="account-record-product">
+          ${d.image
+            ? `<img src="${d.image}" alt="${escapeHtml(itemTitle)}" />`
+            : `<div class="account-record-thumb-placeholder"><i class="bi bi-box2-heart"></i></div>`}
+          <div class="account-record-product-copy">
+            <strong class="account-record-title-text">${escapeHtml(itemTitle)}</strong>
+            <span>${[d.category, d.size ? `Size ${d.size}` : "", d.condition].filter(Boolean).map(escapeHtml).join(" · ") || "Campus clothing donation"}</span>
           </div>
-          <div class="small text-muted mb-2">${drive.title}</div>
-          <div class="small p-2 px-3 rounded-3 mb-2" style="background:var(--rw-cream);">
-            <div><strong>Ref Code:</strong> <code>${d.id}</code></div>
-            <div><strong>Drop-Off:</strong> ${d.dropOffSlot}</div>
-            ${d.turnoverNote ? `<div class="text-success mt-1"><i class="bi bi-check2-all me-1"></i>${d.turnoverNote}</div>` : ""}
-          </div>
-          <button class="btn btn-sm btn-rw-soft" onclick="openDonationSlip('${d.id}')"><i class="bi bi-qr-code me-1"></i>Open Drop-Off Slip</button>
         </div>
-      </div>
+        <div class="account-record-status"><span class="${badgeClass}">${statusLabel}</span></div>
+        <div class="account-record-value">
+          <strong>Donation</strong>
+          <span>Free drop-off</span>
+        </div>
+        <div class="account-record-info">
+          <strong>Drop-Off: ${escapeHtml(d.dropOffSlot || "To be scheduled")}</strong>
+          <span>${escapeHtml(boothLabel)}</span>
+          <span>Ref Code: ${escapeHtml(d.id)}</span>
+          ${d.turnoverNote ? `<span class="account-record-success"><i class="bi bi-check2-all me-1"></i>${escapeHtml(d.turnoverNote)}</span>` : ""}
+        </div>
+        <div class="account-record-actions">
+          <button type="button" class="account-record-action account-record-action-primary" onclick="openDonationSlip('${d.id}')"><i class="bi bi-qr-code me-1"></i>Open Drop-Off Slip</button>
+        </div>
+      </article>
     `;
   }).join("")}</div>${renderAccountPagination("donations", myDonations.length, page)}`;
 }
@@ -4567,35 +4874,42 @@ function renderReceiptsTab(myReceipts) {
   if (!myReceipts.length) return `<div class="rw-card p-5 text-center text-muted">Complete a campus meetup to get your first receipt.</div>`;
   const activeUser = getActiveUser();
   return `
-    <div class="row g-3 rw-account-cards-row">
+    <div class="account-record-list">
       ${page.items.map(rc => {
         const isSellerRow = state.currentRole === "admin" || (activeUser && rc.sellerName === activeUser.name);
+        const item = state.listings.find(listing => listing.id === rc.listingId);
         return `
-          <div class="col-md-6">
-            <div class="rw-card p-3 h-100">
-              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                <div>
-                  <div class="small text-muted">Receipt ID</div>
-                  <div class="fw-bold">${escapeHtml(rc.id)}</div>
-                </div>
-                <span class="${isSellerRow ? "rw-badge-completed" : "rw-badge-active"}">${isSellerRow ? "Sale" : "Purchase"}</span>
-              </div>
-              <div class="fw-semibold">${escapeHtml(rc.itemTitle)}</div>
-              <div class="small fw-bold mb-2" style="color:var(--rw-plum);">${formatPhp(rc.itemPrice)}</div>
-              <div class="small mb-2">
-                ${isSellerRow ? `
-                  <span class="text-danger">−${formatPhp(rc.platformFee)} (10%)</span> ·
-                  <strong class="text-success">You earned ${formatPhp(rc.netSellerPayout)}</strong>
-                ` : `
-                  <span class="text-success fw-semibold">Meetup Fee ₱0 · Paid ${formatPhp(rc.buyerTotal)}</span>
-                `}
-              </div>
-              <div class="d-flex justify-content-between align-items-center gap-2 mt-auto pt-2 border-top">
-                <span class="small text-muted">${escapeHtml(rc.completedAt)}</span>
-                <button class="btn btn-sm btn-rw-soft" onclick="openReceiptModal('${rc.id}', '${isSellerRow ? "seller" : "buyer"}')">View Receipt</button>
+          <article class="account-record-row account-receipt-row">
+            <div class="account-record-product">
+              ${item && item.images && item.images[0]
+                ? `<img src="${item.images[0]}" alt="${escapeHtml(rc.itemTitle)}" onclick="navigate('detail','${item.id}')" />`
+                : `<div class="account-record-thumb-placeholder"><i class="bi bi-receipt"></i></div>`}
+              <div class="account-record-product-copy">
+                <strong class="account-record-title-text">${escapeHtml(rc.itemTitle)}</strong>
+                <span>${escapeHtml(rc.itemMeta || rc.id)}</span>
               </div>
             </div>
-          </div>
+            <div class="account-record-status"><span class="${isSellerRow ? "rw-badge-completed" : "rw-badge-active"}">${isSellerRow ? "Sale" : "Purchase"}</span></div>
+            <div class="account-record-value">
+              <strong>${formatPhp(rc.itemPrice)}</strong>
+              ${isSellerRow ? `
+                <span>−${formatPhp(rc.platformFee)} service fee</span>
+                <span class="account-record-success">You earned ${formatPhp(rc.netSellerPayout)}</span>
+              ` : `
+                <span>Paid ${formatPhp(rc.buyerTotal)}</span>
+                <span>Meetup fee ₱0</span>
+              `}
+            </div>
+            <div class="account-record-info">
+              <strong>Completed: ${escapeHtml(rc.completedAt)}</strong>
+              <span>Handoff: ${escapeHtml(rc.handoffPoint)}</span>
+              <span>${isSellerRow ? "Buyer" : "Seller"}: ${escapeHtml(isSellerRow ? rc.buyerName : rc.sellerName)}</span>
+              <span>Receipt ID: ${escapeHtml(rc.id)}</span>
+            </div>
+            <div class="account-record-actions">
+              <button type="button" class="account-record-action account-record-action-primary" onclick="openReceiptModal('${rc.id}', '${isSellerRow ? "seller" : "buyer"}')"><i class="bi bi-receipt me-1"></i>View Receipt</button>
+            </div>
+          </article>
         `;
       }).join("")}
     </div>

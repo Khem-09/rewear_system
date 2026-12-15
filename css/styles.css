@@ -307,6 +307,256 @@ main {
   }
 }
 
+.rw-sell-page .rw-sell-summary-strip {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.rw-sell-page .rw-sell-summary-strip .summary-cell {
+  min-width: 0;
+  padding: 0.68rem 0.8rem;
+  border: 1px solid #D8DED3;
+  border-radius: 10px;
+  background: #EDF3E9;
+}
+
+.rw-sell-page .rw-sell-summary-strip .summary-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.15rem;
+  color: #53724E;
+  font-size: 0.75rem;
+}
+
+.rw-sell-page .rw-sell-summary-strip .summary-val {
+  overflow: hidden;
+  color: #2B222C;
+  font-size: 1.05rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rw-sell-page .rw-sell-summary-strip .summary-caption {
+  margin-top: 0.12rem;
+  color: #706873;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.rw-sell-page .rw-sell-summary-strip .summary-indicator {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.rw-sell-page .rw-sell-summary-strip .summary-reserved {
+  border-color: #E8D9BE;
+  background: #F8F0E2;
+}
+
+.rw-sell-page .rw-sell-summary-strip .summary-reserved .summary-label {
+  color: #A36A20;
+}
+
+.rw-sell-page .rw-sell-summary-strip .summary-completed {
+  border-color: #DED9DF;
+  background: #F0EFF0;
+}
+
+.rw-sell-page .rw-sell-summary-strip .summary-completed .summary-label {
+  color: #766E79;
+}
+
+.rw-sell-page .seller-listing-count {
+  color: #706873;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.rw-sell-page .seller-split-row.nego-chat-closed .seller-listing-card.selected {
+  border-color: #E1DAD2;
+  box-shadow: none;
+}
+
+.rw-sell-page .seller-listing-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(138px, 150px);
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #E1DAD2;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(47, 36, 48, 0.04);
+}
+
+.rw-sell-page .seller-listing-card:hover {
+  border-color: #CFC3B8;
+  box-shadow: 0 4px 12px rgba(47, 36, 48, 0.08);
+}
+
+.rw-sell-page .seller-listing-main {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.rw-sell-page .seller-listing-thumb {
+  width: 88px;
+  height: 88px;
+  border-radius: 9px;
+}
+
+.rw-sell-page .seller-listing-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.14rem;
+}
+
+.rw-sell-page .seller-listing-status {
+  padding: 0.2rem 0.45rem;
+  font-size: 0.75rem;
+}
+
+.rw-sell-page .seller-listing-copy h6 {
+  max-width: 100%;
+  font-size: 0.95rem;
+}
+
+.rw-sell-page .seller-listing-copy > .small {
+  font-size: 0.75rem;
+}
+
+.rw-sell-page .seller-listing-price-line {
+  color: #4C454F;
+  font-size: 0.8rem;
+}
+
+.rw-sell-page .seller-listing-handoff {
+  max-width: 100%;
+  color: #706873;
+  font-size: 0.75rem;
+}
+
+.rw-sell-page .seller-listing-handoff i {
+  color: #807584;
+}
+
+.rw-sell-page .seller-listing-offers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.12rem;
+}
+
+.rw-sell-page .seller-listing-offers .rw-offer-alert-pill,
+.rw-sell-page .seller-listing-offers .btn-seller-action {
+  padding: 0.22rem 0.42rem;
+  font-size: 0.75rem;
+}
+
+.rw-sell-page .seller-listing-actions,
+.rw-sell-page .seller-listing-action-stack {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.rw-sell-page .seller-listing-actions {
+  align-self: stretch;
+  justify-content: center;
+}
+
+.rw-sell-page .seller-listing-action-stack .btn-seller-action {
+  min-height: 26px;
+  padding: 0.28rem 0.42rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.rw-sell-page .seller-listing-action-stack .btn-seller-plum {
+  background: #4B3E4D;
+  color: #FFFFFF;
+}
+
+.rw-sell-page .seller-listing-secondary-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  padding-top: 0.2rem;
+  border-top: 1px solid #EEE9E3;
+}
+
+.rw-sell-page .btn-seller-text {
+  padding: 0.1rem 0.15rem;
+  border: 0;
+  background: transparent;
+  color: #4B3E4D;
+  font-size: 0.75rem;
+  text-decoration: underline;
+}
+
+.rw-sell-page .btn-seller-text-danger {
+  color: #9B3B2E;
+}
+
+@media (max-width: 767.98px) {
+  .rw-sell-page-tabs .rw-segmented-toggle {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.3rem;
+  }
+
+  .rw-sell-page-tabs .rw-seg-btn {
+    min-height: 38px;
+    padding: 0.35rem 0.25rem;
+    font-size: 0.62rem;
+    white-space: normal;
+  }
+
+  .rw-sell-page .rw-sell-summary-strip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+
+  .rw-sell-page .seller-listing-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+  }
+
+  .rw-sell-page .seller-listing-main {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 0.65rem;
+  }
+
+  .rw-sell-page .seller-listing-thumb {
+    width: 72px;
+    height: 72px;
+  }
+
+  .rw-sell-page .seller-listing-action-stack {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .rw-sell-page .seller-listing-secondary-actions {
+    justify-content: flex-start;
+  }
+}
+
 .rw-brand-name {
   display: inline-flex;
   align-items: center;
@@ -338,6 +588,24 @@ main {
   object-position: top center;
   mix-blend-mode: multiply;
   pointer-events: none;
+}
+
+@media (min-width: 992px) {
+  .rw-sell-page .seller-split-row.nego-chat-closed {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .rw-sell-page .seller-split-row.nego-chat-closed .seller-left-pane {
+    height: auto;
+  }
+
+  .rw-sell-page .seller-split-row.nego-chat-closed .seller-listings-scroll {
+    flex: 0 1 auto;
+    overflow: visible;
+    padding: 0;
+  }
 }
 
 .rw-brand-tagline {
@@ -519,32 +787,62 @@ main {
 .rw-cart-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1080;
+  z-index: 9998;
   display: flex;
   justify-content: flex-end;
-  background: var(--rw-backdrop);
+  background: rgba(34, 27, 36, 0.45);
 }
 
 .rw-cart-drawer {
-  width: min(420px, 100vw);
-  max-width: 100%;
-  height: 100%;
-  height: 100dvh;
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 9999;
+  width: min(420px, calc(100% - 24px));
+  max-width: calc(100% - 24px);
+  height: calc(100vh - 24px);
+  height: calc(100dvh - 24px);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  border-radius: 24px;
   background: var(--rw-cream);
   box-shadow: var(--rw-shadow-lg);
 }
 
+.modal {
+  z-index: 9999;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(34, 27, 36, 0.45);
+}
+
+.modal-backdrop.show {
+  opacity: 1;
+}
+
+.modal-dialog-centered .modal-content {
+  border-radius: 24px !important;
+}
+
 .rw-cart-drawer-header {
+  flex: 0 0 auto;
   padding: 1.25rem 1.35rem 1rem;
   border-bottom: 1px solid var(--rw-border);
   background: var(--rw-surface);
 }
 
 .rw-cart-drawer-items {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 1rem 1.2rem;
 }
 
@@ -598,6 +896,7 @@ main {
 }
 
 .rw-cart-drawer-footer {
+  flex: 0 0 auto;
   padding: 1rem 1.2rem 1.2rem;
   border-top: 1px solid var(--rw-border);
   background: var(--rw-surface);
@@ -857,6 +1156,13 @@ main h1 {
   line-height: 1.35;
 }
 
+.account-listing-info {
+  min-height: 40px;
+  justify-content: center;
+  padding-left: 0.65rem;
+  border-left: 1px solid #ECE6E0;
+}
+
 .badge-condition {
   background-color: var(--rw-sage-soft);
   color: var(--rw-sage-dark);
@@ -971,7 +1277,7 @@ main h1 {
   position: relative;
   overflow: hidden;
   border: 1px solid #EAE3DB;
-  border-radius: 20px;
+  border-radius: 24px;
   background: #F8F5F0;
   box-shadow: 0 18px 48px rgba(39, 31, 41, 0.2);
 }
@@ -2086,13 +2392,19 @@ main .council-shell .council-workspace .table-responsive {
 
 /* Split-View Negotiation Workspace */
 .seller-split-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 1.5rem;
   align-items: stretch;
+  transition: grid-template-columns 0.28s ease;
 }
 
 .seller-left-pane,
 .seller-right-pane {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .seller-listings-scroll {
@@ -3116,7 +3428,7 @@ main .council-shell .council-workspace .table-responsive {
 
   /* Full-width cart drawer */
   .rw-cart-drawer {
-    width: 100%;
+    width: calc(100% - 24px);
   }
 
   .rw-cart-drawer-header {
@@ -3409,7 +3721,7 @@ main .council-shell .council-workspace .table-responsive {
 .rw-account-nav {
   display: flex;
   flex-direction: column;
-  gap: 0.22rem;
+  gap: 0.12rem;
 }
 
 .rw-account-nav-btn {
@@ -4221,4 +4533,1598 @@ main .council-shell .council-workspace .table-responsive {
     padding: 0.72rem 0.72rem;
     font-size: 0.82rem;
   }
+}
+
+/* Seller and donation page layouts */
+.rw-sell-page {
+  padding-top: 1.25rem !important;
+}
+
+.rw-sell-page-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 0 0.85rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.rw-sell-page-header {
+  min-width: 0;
+  margin: 0 !important;
+}
+
+.rw-sell-page-header h1 {
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  line-height: 1.15;
+}
+
+.rw-sell-page-header p {
+  max-width: 600px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.rw-sell-page-tabs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+  margin: 0 !important;
+}
+
+.rw-sell-page-tabs .rw-segmented-toggle {
+  display: flex;
+  width: auto;
+  min-width: 0;
+  gap: 0.45rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.rw-sell-page-tabs .rw-seg-btn {
+  min-width: 0;
+  min-height: 34px;
+  padding: 0.42rem 0.72rem;
+  border: 1px solid #D9D0C8;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #4B3E4D;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.rw-sell-page-tabs .rw-seg-btn.active {
+  border-color: var(--rw-plum);
+  background: var(--rw-plum);
+  color: #FFFFFF;
+}
+
+.rw-sell-page-tabs .rw-seg-btn.active .rw-seg-badge {
+  background: #FFFFFF;
+  color: var(--rw-plum);
+}
+
+.rw-sell-page-tabs .rw-seg-btn .rw-seg-badge {
+  width: 7px;
+  min-width: 7px;
+  height: 7px;
+  padding: 0;
+  border-radius: 50%;
+  background: #BE862D;
+  color: transparent;
+  font-size: 0;
+}
+
+.rw-sell-page-tabs .rw-seg-btn.active .rw-seg-badge {
+  background: #FFFFFF;
+}
+
+.rw-create-listing-layout {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 1.25rem;
+}
+
+.rw-create-listing-layout #sellForm {
+  padding: 1.5rem !important;
+  border-radius: 16px;
+}
+
+.rw-sell-form-section {
+  padding-bottom: 0.25rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #EEE8F0;
+}
+
+.rw-sell-form-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.95rem;
+}
+
+.rw-sell-form-section-title > span {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 26px;
+  border-radius: 8px;
+  background: #F1ECF5;
+  color: var(--rw-plum);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.rw-sell-form-section-title h5 {
+  margin: 0;
+  color: var(--rw-plum);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.rw-sell-form-section .rw-form-label {
+  margin-bottom: 0.35rem;
+  color: #746A78;
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+.rw-sell-form-section .form-control,
+.rw-sell-form-section .form-select,
+#donationForm .form-control,
+#donationForm .form-select {
+  min-height: 38px;
+  border-color: #E8DFEA;
+  border-radius: 9px;
+  background-color: #FAF7FB;
+  font-size: 0.78rem;
+}
+
+.rw-sell-form-section textarea.form-control {
+  min-height: 86px;
+}
+
+.rw-sell-form-section .upload-box {
+  min-height: 88px;
+  border-color: #E1D8E4;
+  border-radius: 12px;
+  background: #FAF7FB;
+}
+
+.rw-sell-form-section .fee-box {
+  border-color: #E8DFEA;
+  border-radius: 12px;
+  background: #F8F3F8;
+}
+
+.rw-sell-review-section {
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.rw-sell-preview-sidebar {
+  display: flex;
+  flex-direction: column;
+}
+
+.rw-sell-preview-sidebar > .rw-card:first-child {
+  order: 2;
+}
+
+.rw-sell-preview-sidebar > .rw-card:last-child {
+  order: 1;
+}
+
+.rw-sell-preview-sidebar .rw-card {
+  border-radius: 15px;
+}
+
+.rw-donate-page {
+  padding-top: 1.25rem !important;
+}
+
+.donate-banner {
+  overflow: hidden;
+  padding: 1.35rem 1.65rem;
+  border-radius: 18px;
+  background: var(--rw-plum);
+}
+
+.donate-banner-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.donate-banner .rw-eyebrow {
+  color: var(--rw-peach);
+}
+
+.donate-banner h1 {
+  max-width: 600px;
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  line-height: 1.15;
+}
+
+.donate-banner p {
+  max-width: 650px;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.donate-banner-image {
+  width: 160px;
+  height: 112px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  background: var(--rw-sage-soft);
+  object-fit: cover;
+}
+
+.rw-donate-content {
+  padding-top: 1.25rem !important;
+}
+
+#donationForm {
+  border-radius: 16px;
+}
+
+#donationForm h3 {
+  font-size: 1.35rem;
+}
+
+.rw-donate-section-title {
+  padding-bottom: 0.45rem;
+  margin: 1rem 0 0.85rem;
+  border-bottom: 1px solid #EEE8F0;
+  color: var(--rw-plum);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.donate-story-card {
+  border: 1px solid #E5DCE9;
+  border-radius: 16px;
+  background: #F2EDF5;
+}
+
+.donate-story-card h4 {
+  font-size: 1.15rem;
+}
+
+@media (max-width: 960px) {
+  .rw-create-listing-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .rw-sell-page .row.g-4.align-items-start {
+    margin-left: -8px;
+    margin-right: -8px;
+  }
+
+  .rw-sell-page .seller-listing-card .flex-grow-1 {
+    min-width: 0;
+  }
+
+  .rw-sell-page-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.95rem;
+    padding: 1.1rem;
+  }
+
+  .rw-sell-page-tabs {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .rw-sell-page-tabs .rw-segmented-toggle {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .rw-sell-page-tabs .rw-seg-btn {
+    min-height: 42px;
+    padding: 0.4rem 0.25rem;
+    font-size: 0.74rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  .rw-create-listing-layout #sellForm {
+    padding: 1rem !important;
+  }
+
+  .donate-banner {
+    padding: 1.15rem;
+  }
+
+  .donate-banner-content {
+    grid-template-columns: minmax(0, 1fr) 100px;
+    gap: 0.8rem;
+  }
+
+  .donate-banner-image {
+    width: 100px;
+    height: 88px;
+  }
+}
+
+@media (max-width: 420px) {
+  .donate-banner-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .donate-banner-image {
+    width: 88px;
+    height: 68px;
+  }
+}
+
+.rw-sell-page .seller-split-row {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  min-width: 0;
+}
+
+.rw-sell-page .seller-split-row.nego-chat-closing {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+}
+
+.rw-sell-page .seller-split-row.nego-chat-closing .seller-right-pane {
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.rw-sell-page .seller-split-row.nego-chat-closed {
+  grid-template-columns: 1fr;
+}
+
+.rw-sell-page .seller-split-row.nego-chat-closed .seller-right-pane {
+  position: absolute;
+  top: 0;
+  left: -9999px;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.rw-sell-page .seller-split-row > .seller-left-pane,
+.rw-sell-page .seller-split-row > .seller-right-pane {
+  width: auto;
+  max-width: none;
+  padding: 0;
+}
+
+.nego-panel {
+  min-width: 0;
+  background: #FCFBF9;
+  border: 1.5px solid #D4C9BE;
+  box-shadow: 0 8px 24px rgba(47, 36, 48, 0.08);
+}
+
+.nego-top-bar {
+  background: #EFE9E2;
+  border-bottom-color: #D8CEC3;
+}
+
+.nego-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 0 0 auto;
+}
+
+.nego-close-button {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 2px;
+  border: 1px solid #CFC3B8;
+  border-radius: 50%;
+  background: #FCFBF9;
+  color: #4B3E4D;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.nego-close-button:hover,
+.nego-close-button:focus-visible {
+  border-color: #4B3E4D;
+  background: #4B3E4D;
+  color: #FFFFFF;
+}
+
+.nego-close-button:focus-visible {
+  outline: 2px solid #4B3E4D;
+  outline-offset: 2px;
+}
+
+.nego-buyer-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  overflow: visible;
+  padding: 12px 16px;
+  border-bottom: 1px solid #DDD4CA;
+  background: #F8F5F0;
+}
+
+.nego-buyer-tab {
+  flex: 0 1 auto;
+  min-width: max-content;
+  border-color: #D6CCC2;
+  background: #FFFFFF;
+  color: #2B222C;
+}
+
+.nego-buyer-tab.active {
+  border-color: #4B3E4D;
+  background: #4B3E4D;
+  color: #FFFFFF;
+}
+
+.nego-feed {
+  min-width: 0;
+  background: #F8F5F0;
+}
+
+.nego-bubble.buyer,
+.nego-offer-card,
+.chat-proposal-card {
+  background: #FFFFFF;
+  border: 1px solid #D6CCC2;
+  color: #2B222C;
+}
+
+.nego-bubble.seller,
+.chat-proposal-card.from-me {
+  border-color: #4B3E4D;
+  background: #4B3E4D;
+  color: #FFFFFF;
+}
+
+.chat-proposal-card.from-me .text-muted {
+  color: rgba(255, 255, 255, 0.76) !important;
+}
+
+.nego-offer-breakdown {
+  border: 1px solid #C8D2C3;
+  background: #EEF2EC;
+}
+
+.nego-handoff-spot {
+  border: 1px solid #C8D2C3;
+  background: #EEF2EC;
+  color: #2B222C;
+}
+
+.nego-handoff-spot .text-muted {
+  color: #625B60 !important;
+}
+
+@media (max-width: 991.98px) {
+  .rw-sell-page .seller-split-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .rw-sell-page .seller-split-row.nego-chat-closing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rw-sell-page .seller-split-row.nego-chat-closing .seller-right-pane,
+  .rw-sell-page .seller-split-row.nego-chat-closed .seller-right-pane {
+    display: none;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rw-sell-page .seller-split-row,
+  .nego-close-button {
+    transition: none;
+  }
+}
+
+.rw-sell-page.container {
+  width: calc(100% - 64px);
+  max-width: 1320px;
+  padding-right: 0 !important;
+  padding-left: 0 !important;
+}
+
+#donationForm {
+  padding: 1.5rem !important;
+}
+
+#donationForm > h3 {
+  font-size: 1.2rem;
+}
+
+#donationForm > p {
+  max-width: 620px;
+  margin-bottom: 0.8rem !important;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+#donationForm .rw-donate-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0;
+  margin: 0.75rem 0 0.6rem;
+  border: 0;
+  font-size: 0.78rem;
+}
+
+#donationForm .rw-donate-section-title > span {
+  display: inline-flex;
+  width: 23px;
+  height: 23px;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 23px;
+  border-radius: 7px;
+  background: #F1ECF5;
+  color: #4B3E4D;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+#donationForm > .mb-3 {
+  margin-bottom: 0.6rem !important;
+}
+
+#donationForm .row.g-3 {
+  --bs-gutter-x: 0.75rem;
+  --bs-gutter-y: 0.55rem;
+  margin-bottom: 0.6rem !important;
+}
+
+#donationForm .rw-form-label {
+  margin-bottom: 0.28rem;
+  font-size: 0.63rem;
+  letter-spacing: 0.045em;
+}
+
+#donationForm .rw-input,
+#donationForm .rw-select {
+  min-height: 36px;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+  font-size: 0.76rem;
+}
+
+#donationForm .upload-box {
+  min-height: 54px;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+}
+
+#donationForm .donate-confirm-box {
+  padding: 0.8rem 0.9rem 0.8rem 2.4rem !important;
+  margin-bottom: 0.8rem !important;
+  border: 1px solid #D4DDCF;
+  background: #EEF2EC;
+  line-height: 1.45;
+}
+
+#donationForm .donate-confirm-box .form-check-input {
+  margin-top: 0.18rem;
+}
+
+.donate-booths-card {
+  padding: 1.15rem !important;
+}
+
+.donate-booths-card > p {
+  font-size: 0.7rem;
+}
+
+.donate-booth-item {
+  padding: 0.55rem 0.65rem;
+  margin-bottom: 0.55rem;
+  border: 1px solid #E8E1D9;
+  border-radius: 10px;
+  background: #FBF9F6;
+  line-height: 1.4;
+}
+
+.donate-booth-item:last-child {
+  margin-bottom: 0;
+}
+
+.donate-booth-item .fw-bold {
+  margin-bottom: 0.12rem;
+  color: #4B3E4D;
+  font-size: 0.72rem;
+}
+
+.donate-booth-item .text-muted {
+  font-size: 0.66rem;
+}
+
+.donate-story-card {
+  padding: 1.15rem !important;
+}
+
+.donate-story-card h4 {
+  font-size: 1rem;
+}
+
+.donate-story-card p {
+  font-size: 0.73rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 767.98px) {
+  .rw-sell-page.container {
+    width: calc(100% - 16px);
+    padding-right: 8px !important;
+    padding-left: 8px !important;
+  }
+
+  .rw-sell-page-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rw-sell-page-tabs {
+    align-items: flex-start;
+  }
+  #donationForm .rw-input,
+  #donationForm .rw-select {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  #donationForm {
+    padding: 1rem !important;
+  }
+}
+
+.sell-meetup-spots {
+  padding: 0.65rem 0 0.8rem;
+  border-top: 1px solid #E8E3DE;
+  border-bottom: 1px solid #E8E3DE;
+}
+
+.sell-meetup-spots-label {
+  margin-bottom: 0.35rem !important;
+  color: #2B222C !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+.sell-meetup-spots-list {
+  display: grid;
+  gap: 0.42rem;
+}
+
+.sell-meetup-spot {
+  display: grid;
+  grid-template-columns: 13px 15px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 18px;
+  color: #2B222C;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.sell-meetup-spot .form-check-input {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  border-radius: 3px;
+  accent-color: #4B3E4D;
+}
+
+.sell-meetup-spot > i {
+  color: #766C76;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.account-listings-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.55rem;
+  padding: 0.3rem;
+  border: 1px solid #E5DFD7;
+  border-radius: 11px;
+  background: #FFFFFF;
+}
+
+.account-listings-filters {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.2rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.account-listings-filter {
+  flex: 0 0 auto;
+  padding: 0.46rem 0.7rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #4B3E4D;
+  font-size: 0.76rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.account-listings-filter:hover {
+  background: #F5F1F6;
+}
+
+.account-listings-filter.active {
+  background: #4B3E4D;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.account-listings-search {
+  display: flex;
+  flex: 0 0 235px;
+  min-width: 0;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.43rem 0.65rem;
+  border: 1px solid #E5DFD7;
+  border-radius: 8px;
+  background: #FAF8F5;
+  color: #817782;
+}
+
+.account-listings-search i {
+  font-size: 0.72rem;
+}
+
+.account-listings-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #2B222C;
+  font-size: 0.72rem;
+}
+
+.account-listings-search input::placeholder {
+  color: #817782;
+  opacity: 1;
+}
+
+.account-listings-list {
+  overflow: hidden;
+  border: 1px solid #E7E1D9;
+  border-radius: 12px;
+  background: #FFFFFF;
+}
+
+.account-listing-row {
+  display: grid;
+  grid-template-columns: minmax(195px, 1.45fr) 78px minmax(100px, 0.72fr) minmax(150px, 1.1fr) minmax(126px, 0.9fr);
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 78px;
+  padding: 0.45rem 0.85rem;
+  border-bottom: 1px solid #EAE5DE;
+  background: #FFFFFF;
+}
+
+.account-listing-row:last-child {
+  border-bottom: 0;
+}
+
+.account-listing-product {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.account-listing-product > img {
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  border: 1px solid #E8E1D8;
+  border-radius: 8px;
+  background: #F6F2EB;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.account-listing-product-copy {
+  min-width: 0;
+  color: #706873;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.account-listing-title {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #2B222C;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.account-listing-title:hover {
+  color: #4B3E4D;
+  text-decoration: underline;
+}
+
+.account-listing-status {
+  justify-self: start;
+}
+
+.account-listing-row .rw-badge-active,
+.account-listing-row .rw-badge-reserved,
+.account-listing-row .rw-badge-completed,
+.account-listing-row .rw-badge-donated {
+  padding: 0.28rem 0.58rem;
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.account-listing-price,
+.account-listing-info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  color: #4C454F;
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+
+.account-listing-price strong,
+.account-listing-info strong {
+  color: #2B222C;
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+
+.account-listing-price span,
+.account-listing-info span {
+  overflow-wrap: anywhere;
+}
+
+.account-listing-actions {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.2rem;
+}
+
+.account-listing-action {
+  min-height: 21px;
+  padding: 0.16rem 0.5rem;
+  border: 1px solid #D9D0C8;
+  border-radius: 7px;
+  background: #FFFFFF;
+  color: #4B3E4D;
+  font-size: 0.66rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.account-listing-action:hover {
+  border-color: #4B3E4D;
+  background: #F5F1F6;
+}
+
+.account-listing-action-primary {
+  border-color: #4B3E4D;
+  background: #4B3E4D;
+  color: #FFFFFF;
+}
+
+.account-listing-action-primary:hover {
+  background: #3F3341;
+  color: #FFFFFF;
+}
+
+@media (max-width: 1024px) {
+  .account-listing-row {
+    grid-template-columns: minmax(0, 1.4fr) minmax(90px, 0.8fr) minmax(132px, 0.95fr);
+    gap: 0.6rem;
+  }
+
+  .account-listing-product {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .account-listing-status {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .account-listing-price {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .account-listing-info {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .account-listing-actions {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .account-listings-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.35rem;
+  }
+
+  .account-listings-filters {
+    width: 100%;
+  }
+
+  .account-listings-search {
+    flex-basis: auto;
+    width: 100%;
+  }
+
+  .account-listing-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.55rem 0.75rem;
+    padding: 0.85rem;
+  }
+
+  .account-listing-product {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .account-listing-status {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .account-listing-price {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .account-listing-info {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .account-listing-actions {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .account-listing-info {
+    min-height: 0;
+    padding-top: 0.4rem;
+    padding-left: 0;
+    border-top: 1px solid #ECE6E0;
+    border-left: 0;
+  }
+
+  .account-listing-action {
+    min-height: 32px;
+    padding: 0.4rem 0.6rem;
+  }
+}
+
+.account-record-list {
+  overflow: hidden;
+  border: 1px solid #E7E1D9;
+  border-radius: 13px;
+  background: #FFFFFF;
+}
+
+.account-record-row {
+  display: grid;
+  grid-template-columns: minmax(190px, 1.35fr) minmax(96px, 0.7fr) minmax(100px, 0.7fr) minmax(150px, 1.05fr) minmax(128px, 0.88fr);
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 82px;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid #EAE5DE;
+  background: #FFFFFF;
+}
+
+.account-record-row:last-child {
+  border-bottom: 0;
+}
+
+.account-record-product {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.account-record-product > img,
+.account-record-thumb-placeholder {
+  display: flex;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #E8E1D8;
+  border-radius: 9px;
+  background: #F6F2EB;
+  object-fit: cover;
+}
+
+.account-record-product > img {
+  cursor: pointer;
+}
+
+.account-record-thumb-placeholder {
+  color: #807584;
+  font-size: 1rem;
+}
+
+.account-record-product-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.15rem;
+  color: #706873;
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+
+.account-record-title,
+.account-record-title-text {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #2B222C;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-record-title {
+  cursor: pointer;
+}
+
+.account-record-title:hover {
+  color: #4B3E4D;
+  text-decoration: underline;
+}
+
+.account-record-status {
+  min-width: 0;
+  justify-self: start;
+}
+
+.account-record-status .rw-badge-active,
+.account-record-status .rw-badge-reserved,
+.account-record-status .rw-badge-completed,
+.account-record-status .rw-badge-donated {
+  max-width: 100%;
+  padding: 0.26rem 0.55rem;
+  font-size: 0.66rem;
+  text-align: center;
+  white-space: normal;
+}
+
+.account-record-value,
+.account-record-info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  color: #4C454F;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.account-record-value strong,
+.account-record-info strong {
+  color: #2B222C;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.account-record-info {
+  min-height: 52px;
+  justify-content: center;
+  padding-left: 0.7rem;
+  border-left: 1px solid #ECE6E0;
+}
+
+.account-record-actions {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.28rem;
+}
+
+.account-record-action {
+  min-height: 25px;
+  padding: 0.26rem 0.45rem;
+  border: 1px solid #D9D0C8;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #4B3E4D;
+  font-size: 0.67rem;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+}
+
+.account-record-action:hover {
+  border-color: #4B3E4D;
+  background: #F5F1F6;
+}
+
+.account-record-action-primary {
+  border-color: #4B3E4D;
+  background: #4B3E4D;
+  color: #FFFFFF;
+}
+
+.account-record-action-primary:hover {
+  background: #3F3341;
+  color: #FFFFFF;
+}
+
+.account-record-action-note,
+.account-record-success {
+  color: #53724E;
+  font-weight: 600;
+}
+
+@media (max-width: 1024px) {
+  .account-record-row {
+    grid-template-columns: minmax(0, 1.35fr) minmax(130px, 0.95fr) minmax(136px, 0.9fr);
+    gap: 0.65rem;
+  }
+
+  .account-record-product {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .account-record-status {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .account-record-value {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .account-record-info {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .account-record-actions {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .account-record-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.6rem 0.75rem;
+    padding: 0.8rem;
+  }
+
+  .account-record-product {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .account-record-status {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .account-record-value {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .account-record-info {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    min-height: 0;
+    padding-top: 0.55rem;
+    padding-left: 0;
+    border-top: 1px solid #ECE6E0;
+    border-left: 0;
+  }
+
+  .account-record-actions {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .account-record-action {
+    min-height: 34px;
+    padding: 0.42rem 0.65rem;
+  }
+}
+
+.account-schedule-card {
+  padding: 1.25rem;
+}
+
+.account-schedule-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.2rem;
+}
+
+.account-schedule-toolbar h5 {
+  margin: 0;
+  color: var(--rw-plum);
+  font-size: 1.18rem;
+  font-weight: 700;
+}
+
+.account-schedule-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.account-schedule-toolbar-actions .btn {
+  min-height: 38px;
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.account-schedule-planner-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.55rem;
+  color: var(--rw-muted);
+  font-size: 0.72rem;
+}
+
+.account-schedule-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.account-schedule-planner {
+  min-width: 720px;
+}
+
+.account-schedule-grid {
+  display: grid;
+  grid-template-columns: 35px repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.account-schedule-grid-head {
+  min-height: 42px;
+  padding: 0 0.3rem 0.5rem;
+  border-bottom: 1px solid #E6DED6;
+  color: #655A65;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.account-schedule-day-row {
+  padding: 0.62rem 0.3rem;
+  border-bottom: 1px solid #EEE9E3;
+}
+
+.account-schedule-day {
+  color: var(--rw-plum);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.account-schedule-preset-cell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+}
+
+.account-schedule-slot {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.28rem;
+  width: 100%;
+  min-height: 38px;
+  padding: 0.38rem 0.42rem;
+  border: 1px solid #DCD4CC;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: var(--rw-plum);
+  font-size: 0.67rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  transition: background-color var(--rw-t-fast), border-color var(--rw-t-fast), color var(--rw-t-fast);
+}
+
+.account-schedule-slot:hover {
+  border-color: var(--rw-plum);
+}
+
+.account-schedule-slot.active {
+  border-color: var(--rw-plum);
+  background: var(--rw-plum);
+  color: #FFFFFF;
+}
+
+.account-schedule-checkbox {
+  display: inline-flex;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+  border: 1px solid #AAA1AA;
+  border-radius: 3px;
+  font-size: 0.62rem;
+}
+
+.account-schedule-slot.active .account-schedule-checkbox {
+  border-color: #FFFFFF;
+  background: #FFFFFF;
+  color: var(--rw-plum);
+}
+
+.account-schedule-edit-time {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  min-width: 26px;
+  min-height: 34px;
+  padding: 0;
+  border: 1px solid #DCD4CC;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #756B76;
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.account-schedule-edit-time:hover,
+.account-schedule-edit-time:focus-visible {
+  border-color: var(--rw-plum);
+  color: var(--rw-plum);
+}
+
+.account-schedule-custom-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  align-items: start;
+  gap: 0.45rem;
+  padding-top: 0.35rem;
+}
+
+.account-schedule-custom-label {
+  padding-top: 0.35rem;
+  color: #756B76;
+  font-size: 0.66rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.account-schedule-custom-list {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.account-schedule-custom-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.38rem 0.55rem;
+  border: 1px solid #C8D2C3;
+  border-radius: 9px;
+  background: #EEF2EC;
+  color: #435B42;
+  font-size: 0.68rem;
+  line-height: 1.3;
+}
+
+.account-schedule-custom-time > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.account-schedule-custom-time button {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.account-schedule-custom-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.account-schedule-custom-actions .account-schedule-edit-time {
+  width: 22px;
+  min-width: 22px;
+  min-height: 22px;
+  border: 0;
+  background: transparent;
+  font-size: 0.55rem;
+}
+
+.account-schedule-custom-actions > button:last-child {
+  min-width: 20px;
+  font-size: 0.9rem;
+}
+
+.account-schedule-add {
+  min-height: 34px;
+  padding: 0.38rem 0.65rem;
+  border: 1px dashed #C9C0B8;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--rw-plum);
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.account-schedule-add:hover {
+  border-color: var(--rw-plum);
+  background: #F7F3F8;
+}
+
+.account-schedule-custom-form {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.65rem 0 0.15rem;
+  border-top: 1px solid #EEE9E3;
+  color: var(--rw-plum);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.account-schedule-custom-form .form-control {
+  max-width: 145px;
+}
+
+@media (max-width: 767.98px) {
+  .account-schedule-card {
+    padding: 1rem;
+  }
+
+  .account-schedule-toolbar {
+    align-items: flex-start;
+  }
+
+  .account-schedule-toolbar-actions {
+    width: 100%;
+  }
+
+  .account-schedule-toolbar-actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .account-listing-row,
+  .account-record-row,
+  .account-schedule-day-row {
+    min-height: 118px;
+  }
+}
+
+.account-listing-product-copy {
+  font-size: 0.7rem;
+}
+
+.account-listing-action {
+  min-height: 25px;
+  font-size: 0.67rem;
+}
+
+.account-listing-row .rw-badge-active,
+.account-listing-row .rw-badge-reserved,
+.account-listing-row .rw-badge-completed,
+.account-listing-row .rw-badge-donated,
+.account-record-status .rw-badge-active,
+.account-record-status .rw-badge-reserved,
+.account-record-status .rw-badge-completed,
+.account-record-status .rw-badge-donated {
+  font-size: 0.68rem;
 }
